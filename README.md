@@ -39,24 +39,7 @@ In India, a large number of farmers depend on middlemen due to lack of real-time
 
 ## 📂 Project Structure
 
-```
 
-PU-code-hackathon/
-│
-├── src/
-│   ├── app/
-│   │   ├── page.tsx        # Landing page
-│   │   ├── layout.tsx     # Root layout
-│   │   ├── globals.css    # Global styles
-│   │
-│   ├── components/        # Reusable UI components
-│
-├── public/                # Static assets
-├── package.json
-├── tsconfig.json
-└── README.md
-
-````
 
 ---
 
