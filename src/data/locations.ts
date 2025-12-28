@@ -32,7 +32,8 @@ export const LOCATION_DATA: LocationData = {
         "Indore": ["Indore Mandi", "Mhow", "Sanwer", "Depalpur"],
         "Bhopal": ["Bhopal Mandi", "Berasia"],
         "Ujjain": ["Ujjain Mandi", "Badnagar", "Mahidpur", "Nagda"],
-        "Jabalpur": ["Jabalpur Mandi", "Patan", "Sihora", "Panagar"]
+        "Jabalpur": ["Jabalpur Mandi", "Patan", "Sihora", "Panagar"],
+        "Ratlam": ["Ratlam Mandi"]
     },
     "Gujarat": {
         "Ahmedabad": ["Ahmedabad Mandi", "Sanand", "Dholka", "Viramgam"],
