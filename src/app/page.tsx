@@ -391,7 +391,7 @@ export default function Home() {
               © 2025 SmartFasal. All rights reserved.
             </p>
             <p className="text-green-300 text-sm flex items-center gap-2">
-              Made with <span className="text-red-400">♥</span> for Indian Farmers
+              Made with <span className="text-red-400">♥</span> for Indian Farmers.
             </p>
           </div>
         </div>
