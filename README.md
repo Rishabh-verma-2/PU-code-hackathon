@@ -1,10 +1,6 @@
-
-```md
 # 🌾 Farmer Copilot
 
-Farmer Copilot is a frontend MVP built to address **Farmer Pricing Disadvantages** by improving transparency and accessibility of crop price information.
-
-This project is developed as part of a hackathon to demonstrate how real-time price visibility can help farmers reduce dependency on middlemen and make informed selling decisions.
+Farmer Copilot is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
 
 ---
 
@@ -15,7 +11,7 @@ Many farmers face losses due to:
 - Information asymmetry controlled by middlemen
 - Lack of easy-to-use digital tools
 
-**Farmer Copilot** aims to solve this with a simple, fast, and mobile-friendly web application.
+**Farmer Copilot** aims to solve this by providing a simple, fast, and mobile-friendly platform where farmers can view and compare crop prices, helping them make informed selling decisions.
 
 ---
 
@@ -72,9 +68,15 @@ Follow these steps **exactly**.
 git clone https://github.com/Rishabh-verma-2/PU-code-hackathon.git
 ```
 
----
+### 2️⃣ Move into the Project Directory
 
-### 2️⃣ Open Project Folder
+```bash
+cd farmer-copilot
+```
+
+### 3️⃣ Switch to Development Branch
+
+⚠️ Do NOT work on `main`
 
 ```bash
 cd PU-code-hackathon
