@@ -1,10 +1,3 @@
-Got you bro 👍
-Here is **ONE SINGLE, COMPLETE README.md** — **no breaks, no parts, no explanations in between**.
-Just **copy–paste this once** into `README.md` and you’re done.
-
----
-
-```md
 # 🌾 Farmer Copilot
 
 Farmer Copilot is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
