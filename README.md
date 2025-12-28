@@ -1,6 +1,6 @@
-# 🌾 Farmer Copilot
+# 🌾 Farmer Copilot (SmartFasal)
 
-Farmer Copilot is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
+**Farmer Copilot** (branded as **SmartFasal**) is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
 
 ---
 
@@ -11,56 +11,52 @@ Many farmers face losses due to:
 - Information asymmetry controlled by middlemen
 - Lack of easy-to-use digital tools
 
-**Farmer Copilot** aims to solve this by providing a simple, fast, and mobile-friendly platform where farmers can view and compare crop prices, helping them make informed selling decisions.
+**SmartFasal** aims to solve this by providing a simple, fast, and mobile-friendly platform where farmers can view and compare crop prices, helping them make informed selling decisions.
 
 ---
 
 ## 🎯 Key Goals
 
-- Improve price transparency
-- Enable mandi-wise price comparison
-- Reduce exploitation by middlemen
-- Build a clean, farmer-friendly UI
+- **Improve price transparency**: Real-time mandi prices.
+- **Enable mandi-wise price comparison**: Check prices across multiple locations.
+- **Reduce exploitation by middlemen**: Empower farmers with data.
+- **Build a clean, farmer-friendly UI**: Mobile-first design with local language support.
 
 ---
 
 ## 🛠 Tech Stack
 
-- Next.js (App Router)
-- TypeScript
-- Tailwind CSS
-- Node.js (v18+)
+- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Font**: Geist / Geist Mono
 
 ---
 
-## 📂 Project Structure
+## 🚀 Features Implemented
 
-```
-<img width="362" height="444" alt="image" src="https://github.com/user-attachments/assets/51b8c5a2-3fbc-4926-a5ed-026487bf5b4a" />
+### ✅ Landing Page
+- **Hero Section**: Value proposition with clear CTA.
+- **Problem Section**: Visual breakdown of current farmer challenges.
+- **Solution Section**: How SmartFasal acts as a partner.
+- **Features Grid**: Live Markets, Alerts, Trends, and Interface accessibility.
+- **How It Works**: 3-step visual guide for users.
+- **Responsive Footer**: Full navigation and support links.
 
 ---
 
 ## ⚙️ Prerequisites
 
 Make sure you have the following installed:
-
 - Node.js v18 or higher
 - npm
 - Git
-- VS Code (recommended)
-
-Check versions:
-```bash
-node -v
-npm -v
-git -v
-````
 
 ---
 
-## 🚀 How to Run the Project (For Teammates)
+## 🚀 How to Run the Project
 
-Follow these steps **exactly**.
+Follow these steps exactly to run the app locally.
 
 ### 1️⃣ Clone the Repository
 
@@ -71,18 +67,8 @@ git clone https://github.com/Rishabh-verma-2/PU-code-hackathon.git
 ### 2️⃣ Move into the Project Directory
 
 ```bash
-cd farmer-copilot
-```
-
-### 3️⃣ Switch to Development Branch
-
-⚠️ Do NOT work on `main`
-
-```bash
 cd PU-code-hackathon
 ```
-
----
 
 ### 3️⃣ Install Dependencies
 
@@ -90,106 +76,55 @@ cd PU-code-hackathon
 npm install
 ```
 
----
-
 ### 4️⃣ Start Development Server
 
 ```bash
 npm run dev
 ```
 
-Open in browser:
-
-```
-http://localhost:3000
-```
-
-✅ The app should now be running locally.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 👥 Collaboration Workflow (IMPORTANT)
+## 👥 Collaboration Workflow
 
 ### 🚫 Rules
-
-* Do NOT push directly to `main`
-* Always work on your own branch
-
----
+* **No direct pushes to `main`**.
+* Always create a new branch for your feature.
 
 ### 🌱 Create a Feature Branch
 
 ```bash
-git checkout -b feature-name
+git checkout -b feature/your-feature-name
 ```
 
-Example:
-
-```bash
-git checkout -b prices-page
-```
-
----
-
-### 💾 Commit Your Work
+### 💾 Commit & Push
 
 ```bash
 git add .
-git commit -m "Describe your changes clearly"
+git commit -m "feat: Add new pricing component"
+git push origin feature/your-feature-name
 ```
-
----
-
-### 🚀 Push Your Branch
-
-```bash
-git push origin feature-name
-```
-
----
 
 ### 🔁 Create Pull Request
-
-* Base branch: `main`
-* Get review before merging
-
----
-
-## 🌿 Branch Strategy
-
-| Branch    | Purpose                        |
-| --------- | ------------------------------ |
-| main      | Stable, runnable code          |
-| feature-* | Individual feature development |
+Open a PR against `main` for review.
 
 ---
 
 ## 📌 Current Status
 
-* Next.js setup complete
-* Tailwind CSS configured
-* Core UI in progress
-* Features under active development
+- [x] Next.js & Tailwind Configuration
+- [x] **Complete Landing Page UI** (Hero, Features, How-to, Footer)
+- [ ] Connect Backend / API Integration
+- [ ] Implement Dashboard & Price Views
 
 ---
 
 ## 🌱 Vision
 
-To empower farmers with transparent pricing tools and reduce unfair trade practices using simple technology.
+To empower farmers with transparent pricing tools and reduce unfair trade practices using simple, accessible technology.
 
 ---
 
 Happy coding 🚀
-
-````
-
----
-
-## ✅ FINAL STEP (DO THIS ONCE)
-
-```bash
-git add README.md
-git commit -m "Update README with correct access and collaboration guide"
-git push origin main
-````
 
