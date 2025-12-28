@@ -1,6 +1,6 @@
-# 🌾 Farmer Copilot
+# 🌾 SmartFasal
 
-Farmer Copilot is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
+SmartFasal is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
 
 ---
 
@@ -8,7 +8,7 @@ Farmer Copilot is a frontend MVP built to address the problem of **Farmer Pricin
 
 In India, a large number of farmers depend on middlemen due to lack of real-time price visibility. APMC mandi prices are often delayed, and private buyers exploit this information gap.
 
-**Farmer Copilot** aims to solve this by providing a simple, fast, and mobile-friendly platform where farmers can view and compare crop prices, helping them make informed selling decisions.
+**SmartFasal** aims to solve this by providing a simple, fast, and mobile-friendly platform where farmers can view and compare crop prices, helping them make informed selling decisions.
 
 ---
 
