@@ -67,7 +67,7 @@ git clone https://github.com/Rishabh-verma-2/PU-code-hackathon.git
 ### 2️⃣ Move into the Project Directory
 
 ```bash
-cd PU-code-hackathon
+cd farmer-copilot
 ```
 
 ### 3️⃣ Switch to Development Branch
