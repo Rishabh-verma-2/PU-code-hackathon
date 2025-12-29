@@ -1,130 +1,183 @@
 # 🌾 Farmer Copilot (SmartFasal)
 
-**Farmer Copilot** (branded as **SmartFasal**) is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
+SmartFasal is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
 
 ---
 
 ## 📌 Project Overview
 
-Many farmers face losses due to:
-- Delayed APMC mandi price updates
-- Information asymmetry controlled by middlemen
-- Lack of easy-to-use digital tools
+In India, a large number of farmers depend on middlemen due to lack of real-time price visibility. APMC mandi prices are often delayed, and private buyers exploit this information gap.
 
 **SmartFasal** aims to solve this by providing a simple, fast, and mobile-friendly platform where farmers can view and compare crop prices, helping them make informed selling decisions.
 
 ---
 
-## 🎯 Key Goals
+## 🎯 Objectives
 
-- **Improve price transparency**: Real-time mandi prices.
-- **Enable mandi-wise price comparison**: Check prices across multiple locations.
-- **Reduce exploitation by middlemen**: Empower farmers with data.
-- **Build a clean, farmer-friendly UI**: Mobile-first design with local language support.
+- Reduce dependency on middlemen  
+- Improve price transparency  
+- Enable mandi-wise price comparison  
+- Build an easy-to-use MVP suitable for farmers  
 
 ---
 
 ## 🛠 Tech Stack
 
-- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Font**: Geist / Geist Mono
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- Node.js (v18+)
 
 ---
 
-## 🚀 Features Implemented
+## 📂 Project Structure
 
-### ✅ Landing Page
-- **Hero Section**: Value proposition with clear CTA.
-- **Problem Section**: Visual breakdown of current farmer challenges.
-- **Solution Section**: How SmartFasal acts as a partner.
-- **Features Grid**: Live Markets, Alerts, Trends, and Interface accessibility.
-- **How It Works**: 3-step visual guide for users.
-- **Responsive Footer**: Full navigation and support links.
+
 
 ---
 
 ## ⚙️ Prerequisites
 
-Make sure you have the following installed:
+Make sure the following are installed on your system:
+
 - Node.js v18 or higher
 - npm
 - Git
+- VS Code (recommended)
+
+Check versions:
+```bash
+node -v
+npm -v
+git -v
+````
 
 ---
 
-## 🚀 How to Run the Project
+## 🚀 How to Run the Project (For Collaborators)
 
-Follow these steps exactly to run the app locally.
+Follow these steps exactly.
 
-### 1️⃣ Clone the Repository
-
+### 1️⃣ Clone & Install
 ```bash
 git clone https://github.com/Rishabh-verma-2/PU-code-hackathon.git
 ```
 
-### 2️⃣ Move into the Project Directory
+### 2️⃣ Switch to Development Branch
+
+⚠️ Do NOT work on `main`
 
 ```bash
-cd PU-code-hackathon
+git checkout setup-ui
 ```
 
-### 3️⃣ Install Dependencies
+Confirm branch:
+
+```bash
+git branch
+```
+
+You should see:
+
+```
+* setup-ui
+```
+
+---
+
+### 4️⃣ Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 4️⃣ Start Development Server
+---
+
+### 5️⃣ Start Development Server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open in browser:
+
+```
+http://localhost:3000
+```
+
+The application should now be running locally.
 
 ---
 
-## 👥 Collaboration Workflow
+## 👥 Collaboration Rules (IMPORTANT)
 
-### 🚫 Rules
-* **No direct pushes to `main`**.
-* Always create a new branch for your feature.
+* Never push directly to `main`
+* Always create a new branch for your work
 
-### 🌱 Create a Feature Branch
+### Create a Feature Branch
 
 ```bash
-git checkout -b feature/your-feature-name
+git checkout -b feature-name
 ```
 
-### 💾 Commit & Push
+Example:
+
+```bash
+git checkout -b prices-page
+```
+
+---
+
+### Commit Your Changes
 
 ```bash
 git add .
-git commit -m "feat: Add new pricing component"
-git push origin feature/your-feature-name
+git commit -m "Describe your changes clearly"
 ```
 
-### 🔁 Create Pull Request
-Open a PR against `main` for review.
+---
+
+### Push Your Branch
+
+```bash
+git push origin feature-name
+```
+
+---
+
+### Create Pull Request
+
+* Base branch: `setup-ui`
+* Get approval before merging
+
+---
+
+## 🌿 Branch Strategy
+
+| Branch Name | Purpose                |
+| ----------- | ---------------------- |
+| main        | Stable / final version |
+| setup-ui    | Base MVP development   |
+| feature-*   | Individual features    |
 
 ---
 
 ## 📌 Current Status
 
-- [x] Next.js & Tailwind Configuration
-- [x] **Complete Landing Page UI** (Hero, Features, How-to, Footer)
-- [ ] Connect Backend / API Integration
-- [ ] Implement Dashboard & Price Views
+* Next.js project initialized
+* App Router configured
+* Tailwind CSS integrated
+* UI and features under active development
 
 ---
 
-## 🌱 Vision
+## ✅ Final Step (DON’T FORGET)
 
-To empower farmers with transparent pricing tools and reduce unfair trade practices using simple, accessible technology.
+Run this once:
 
----
-
-Happy coding 🚀
+```bash
+git add README.md
+git commit -m "Added complete project README"
+git push origin setup-ui
+````
 
