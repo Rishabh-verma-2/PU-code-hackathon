@@ -1,184 +1,84 @@
 # 🌾 SmartFasal
 
-SmartFasal is a frontend MVP built to address the problem of **Farmer Pricing Disadvantages** by improving transparency and access to crop price information.
+SmartFasal is a comprehensive platform empowering farmers with price transparency, direct market access, and vital agricultural information. This codebase represents the Frontend MVP built with Next.js.
 
 ---
 
-## 📌 Project Overview
+## 📌 Features
 
-In India, a large number of farmers depend on middlemen due to lack of real-time price visibility. APMC mandi prices are often delayed, and private buyers exploit this information gap.
+### 🚜 Farmer Dashboard
+A central hub for farmers to manage their activities:
+- **Responsive Navigation**:
+    - **Mobile**: Dedicated Bottom Navigation bar for easy thumb access.
+    - **Desktop**: Collapsible Sidebar for efficient screen real estate usage.
+- **Scroll-Aware Navbar**: Automatically hides on scroll down to maximize view area on mobile.
 
-**SmartFasal** aims to solve this by providing a simple, fast, and mobile-friendly platform where farmers can view and compare crop prices, helping them make informed selling decisions.
+### 📋 Key Modules
+- **Market Prices**: View real-time prices from different Mandis (`/dashboard/prices`).
+- **My Listings**: Manage crop sales with 'Active' and 'Sold' history tabs (`/dashboard/listings`).
+- **Buyer Requests**: View and accept matched offers from buyers.
+- **Agri News**: Stay informed with categorized news (Market, Government, Weather) at `/dashboard/news`.
+- **Profile**: manage personal details and app settings (`/dashboard/profile`).
+- **Notifications**: Alerts for bids, price changes, and system updates.
 
----
-
-## 🎯 Objectives
-
-- Reduce dependency on middlemen  
-- Improve price transparency  
-- Enable mandi-wise price comparison  
-- Build an easy-to-use MVP suitable for farmers  
+### 🌐 Internationalization
+- **Language Support**: UI-ready language toggle (English/Hindi) integrated into the Navbar.
 
 ---
 
 ## 🛠 Tech Stack
 
-- Next.js (App Router)
-- TypeScript
-- Tailwind CSS
-- Node.js (v18+)
+- **Framework**: Next.js 14+ (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **Icons**: SVG / Heroicons (via code)
+- **State Management**: React Hooks (`useState`, `useEffect`, `useContext`)
 
 ---
 
-## 📂 Project Structure
+## 🚀 Getting Started
 
-
-
----
-
-## ⚙️ Prerequisites
-
-Make sure the following are installed on your system:
-
-- Node.js v18 or higher
-- npm
-- Git
-- VS Code (recommended)
-
-Check versions:
-```bash
-node -v
-npm -v
-git -v
-````
-
----
-
-## 🚀 How to Run the Project (For Collaborators)
-
-Follow these steps exactly.
-
-### 1️⃣ Clone the Repository
-
+### 1️⃣ Clone & Install
 ```bash
 git clone https://github.com/Rishabh-verma-2/PU-code-hackathon.git
-```
-
-### 2️⃣ Switch to Development Branch
-
-⚠️ Do NOT work on `main`
-
-```bash
-git checkout setup-ui
-```
-
-Confirm branch:
-
-```bash
-git branch
-```
-
-You should see:
-
-```
-* setup-ui
-```
-
----
-
-### 4️⃣ Install Dependencies
-
-```bash
+cd PU-code-hackathon
 npm install
 ```
 
----
-
-### 5️⃣ Start Development Server
-
+### 2️⃣ Run Development Server
 ```bash
 npm run dev
 ```
 
-Open in browser:
-
-```
-http://localhost:3000
-```
-
-The application should now be running locally.
+Open [http://localhost:3000](http://localhost:3000) with your browser.
 
 ---
 
-## 👥 Collaboration Rules (IMPORTANT)
+## � Project Structure
 
-* Never push directly to `main`
-* Always create a new branch for your work
-
-### Create a Feature Branch
-
-```bash
-git checkout -b feature-name
-```
-
-Example:
-
-```bash
-git checkout -b prices-page
-```
+- `src/app`: App Router pages and layouts.
+    - `dashboard/`: Protected farmer routes.
+    - `(auth)/`: Authentication routes (login/signup).
+- `src/components`: Reusable UI components.
+    - `Navbar.tsx`: Main top navigation.
+    - `Sidebar.tsx`: Desktop left navigation.
+    - `BottomNav.tsx`: Mobile bottom navigation.
+- `src/context`: React contexts (e.g., Language).
 
 ---
 
-### Commit Your Changes
-
-```bash
-git add .
-git commit -m "Describe your changes clearly"
-```
-
----
-
-### Push Your Branch
-
-```bash
-git push origin feature-name
-```
-
----
-
-### Create Pull Request
-
-* Base branch: `setup-ui`
-* Get approval before merging
-
----
-
-## 🌿 Branch Strategy
+## 👥 Branch Strategy
 
 | Branch Name | Purpose                |
 | ----------- | ---------------------- |
-| main        | Stable / final version |
-| setup-ui    | Base MVP development   |
-| feature-*   | Individual features    |
+| `main`      | Stable / Production    |
+| `setup-ui`  | Active Development     |
 
 ---
 
-## 📌 Current Status
+## 🤝 Contribution
 
-* Next.js project initialized
-* App Router configured
-* Tailwind CSS integrated
-* UI and features under active development
-
----
-
-## ✅ Final Step (DON’T FORGET)
-
-Run this once:
-
-```bash
-git add README.md
-git commit -m "Added complete project README"
-git push origin setup-ui
-````
-
+1. Create a new branch: `git checkout -b feature/your-feature`
+2. Commit changes: `git commit -m "Add amazing feature"`
+3. Push to branch: `git push origin feature/your-feature`
+4. Open a Pull Request.
