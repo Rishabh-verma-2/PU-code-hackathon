@@ -123,7 +123,7 @@ export default function DashboardPage() {
                         ].map((offer, index) => (
                             <div key={index} className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-blue-500 relative overflow-hidden">
                                 <div className="absolute top-0 right-0 bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-1 rounded-bl-lg">
-                                    BUYER OFFER
+                                    BUYER OFFERS
                                 </div>
                                 <div className="flex justify-between items-start mb-4">
                                     <div>
