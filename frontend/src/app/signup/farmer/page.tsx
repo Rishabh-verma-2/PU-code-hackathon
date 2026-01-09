@@ -1,0 +1,388 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { LOCATION_DATA } from "../../../data/locations";
+import axios from "axios";
+
+export default function FarmerSignupPage() {
+    const router = useRouter();
+    const [isLoading, setIsLoading] = useState(false);
+    const [locationLoading, setLocationLoading] = useState(false);
+
+    // Form State
+    const [name, setName] = useState("");
+    const [mobileNumber, setMobileNumber] = useState("");
+    const [password, setPassword] = useState("");
+    const [otp, setOtp] = useState("");
+    const [selectedState, setSelectedState] = useState("");
+    const [selectedDistrict, setSelectedDistrict] = useState("");
+    const [selectedMandi, setSelectedMandi] = useState("");
+
+    // Flow State
+    const [isOtpSent, setIsOtpSent] = useState(false);
+    const [isOtpVerified, setIsOtpVerified] = useState(false);
+
+    // API Base URL
+    const API_URL = "http://localhost:5000/api/auth";
+
+    const handleSendOtp = async () => {
+        if (!mobileNumber || mobileNumber.length !== 10) {
+            alert("Please enter a valid 10-digit mobile number");
+            return;
+        }
+
+        setIsLoading(true);
+        try {
+            await axios.post(`${API_URL}/send-otp`, { mobileNumber });
+            setIsOtpSent(true);
+            alert("OTP sent successfully!");
+        } catch (error) {
+            console.error(error);
+            alert("Failed to send OTP. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleVerifyOtp = async () => {
+        if (!otp) {
+            alert("Please enter the OTP");
+            return;
+        }
+
+        setIsLoading(true);
+        try {
+            await axios.post(`${API_URL}/verify-otp`, { mobileNumber, otp });
+            setIsOtpVerified(true);
+            alert("OTP Verified Successfully!");
+        } catch (error) {
+            console.error(error);
+            alert("Invalid OTP or Expired.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleUseCurrentLocation = () => {
+        if (!navigator.geolocation) {
+            alert("Geolocation is not supported by your browser");
+            return;
+        }
+
+        setLocationLoading(true);
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const { latitude, longitude } = position.coords;
+                // Mocking reverse geocoding for demo
+                setTimeout(() => {
+                    setSelectedState("Maharashtra");
+                    setSelectedDistrict("Pune");
+                    setSelectedMandi("Pune Mandi");
+                    setLocationLoading(false);
+                    console.log(`Location detected: ${latitude}, ${longitude}`);
+                    alert("Location detected: Pune, Maharashtra");
+                }, 1500);
+            },
+            (error) => {
+                console.error(error);
+                alert("Unable to retrieve your location. Please enter manually.");
+                setLocationLoading(false);
+            }
+        );
+    };
+
+    const handleFarmerSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (!isOtpVerified) {
+            alert("Please verify your mobile number first.");
+            return;
+        }
+
+        if (!name || !password || !selectedState || !selectedDistrict || !selectedMandi) {
+            alert("Please fill all required fields.");
+            return;
+        }
+
+        setIsLoading(true);
+
+        const payload = {
+            name,
+            role: "farmer",
+            mobileNumber,
+            password,
+            farmLocation: `${selectedMandi}, ${selectedDistrict}, ${selectedState}`,
+            location: {
+                state: selectedState,
+                district: selectedDistrict,
+                mandi: selectedMandi // Assuming backend might store structured loc later
+            },
+            crops: [] // To be added later
+        };
+
+        try {
+            const response = await axios.post(`${API_URL}/register`, payload);
+            console.log("Registration Success:", response.data);
+
+            // Store token if needed
+            if (response.data.token) {
+                localStorage.setItem("token", response.data.token);
+                localStorage.setItem("user", JSON.stringify(response.data.user));
+            }
+
+            alert("Registration Successful!");
+            router.push("/dashboard");
+        } catch (error: any) {
+            console.error("Registration Error:", error);
+            alert(error.response?.data?.message || "Registration failed. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // Helper for location lists
+    const getDistricts = (state: string) => state ? Object.keys(LOCATION_DATA[state] || {}) : [];
+    const getMandis = (state: string, district: string) => (state && district) ? (LOCATION_DATA[state]?.[district] || []) : [];
+
+    // Calculated lists
+    const farmerDistricts = getDistricts(selectedState);
+    const farmerMandis = getMandis(selectedState, selectedDistrict);
+
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-24 font-sans text-gray-900">
+            {/* Background Decor */}
+            <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+                <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-green-200/20 rounded-full blur-[100px]" />
+                <div className="absolute bottom-[10%] left-[0%] w-[400px] h-[400px] bg-emerald-100/30 rounded-full blur-[80px]" />
+            </div>
+
+            {/* Back Button */}
+            <button
+                onClick={() => router.push('/')}
+                className="absolute top-24 left-4 z-20 p-2 bg-white/80 backdrop-blur-sm rounded-full shadow-sm border border-gray-100 text-gray-600 hover:text-green-700 transition-all"
+            >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            </button>
+
+            <div className="relative z-10 w-full max-w-lg bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+
+                {/* Header */}
+                <div className="px-8 pt-8 pb-4 text-center">
+                    <Link href="/" className="inline-block mb-4 hover:opacity-80 transition-opacity">
+                        <div className="w-16 h-16 mx-auto bg-green-50 rounded-full flex items-center justify-center shadow-inner">
+                            <Image
+                                src="/logo.png"
+                                alt="SmartFasal Logo"
+                                width={48}
+                                height={48}
+                                className="object-contain"
+                            />
+                        </div>
+                    </Link>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Farmer Registration</h1>
+                    <p className="text-gray-500 text-sm">Join SmartFasal to sell better</p>
+                </div>
+
+                <div className="px-8 pb-8">
+                    <form onSubmit={handleFarmerSubmit} className="space-y-5 animate-slide-up">
+
+                        {/* 1. Personal Details */}
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Full Name</label>
+                            <input
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="Enter your full name"
+                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-medium placeholder:text-gray-400"
+                                required
+                            />
+                        </div>
+
+                        {/* 2. Mobile & OTP Section */}
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Mobile Number</label>
+                            <div className="relative flex items-center mb-2">
+                                <span className="absolute left-4 text-green-700 font-bold text-base">+91</span>
+                                <div className="absolute left-[3rem] h-5 w-px bg-gray-300"></div>
+                                <input
+                                    type="tel"
+                                    value={mobileNumber}
+                                    onChange={(e) => {
+                                        const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                                        setMobileNumber(val);
+                                    }}
+                                    disabled={isOtpVerified}
+                                    placeholder="10-digit mobile number"
+                                    className="w-full pl-14 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-medium placeholder:text-gray-400 disabled:bg-gray-100 disabled:text-gray-500"
+                                    required
+                                />
+                            </div>
+
+                            {!isOtpSent && !isOtpVerified && (
+                                <button
+                                    type="button"
+                                    onClick={handleSendOtp}
+                                    disabled={isLoading || mobileNumber.length !== 10}
+                                    className="w-full py-2 bg-green-100 text-green-700 font-bold rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                                >
+                                    {isLoading ? "Sending..." : "Get OTP"}
+                                </button>
+                            )}
+                        </div>
+
+                        {/* OTP Input */}
+                        {isOtpSent && !isOtpVerified && (
+                            <div className="animate-fade-in">
+                                <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Enter OTP</label>
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={otp}
+                                        onChange={(e) => setOtp(e.target.value)}
+                                        placeholder="Enter OTP"
+                                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-medium text-center tracking-widest"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={handleVerifyOtp}
+                                        disabled={isLoading}
+                                        className="px-6 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-colors disabled:opacity-70 whitespace-nowrap"
+                                    >
+                                        {isLoading ? "..." : "Verify"}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {isOtpVerified && (
+                            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 animate-fade-in">
+                                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                                Mobile Verified Successfully
+                            </div>
+                        )}
+
+                        {/* 3. Password Field */}
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Create Password</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Create a strong password"
+                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-medium placeholder:text-gray-400"
+                                required
+                            />
+                        </div>
+
+                        {/* 4. Location Section */}
+                        <div className="pt-2">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 ml-1">Your Farm Location</label>
+
+                            <div className="space-y-3">
+                                {/* Auto Detect */}
+                                <button
+                                    type="button"
+                                    onClick={handleUseCurrentLocation}
+                                    disabled={locationLoading}
+                                    className="w-full py-2.5 px-4 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all"
+                                >
+                                    {locationLoading ? (
+                                        <>
+                                            <svg className="animate-spin h-4 w-4 text-green-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            Detecting Location...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                            Use Current Location
+                                        </>
+                                    )}
+                                </button>
+
+                                <div className="relative flex items-center py-1">
+                                    <div className="flex-grow border-t border-gray-200"></div>
+                                    <span className="flex-shrink-0 mx-4 text-gray-400 text-xs font-semibold uppercase">Or Select Manually</span>
+                                    <div className="flex-grow border-t border-gray-200"></div>
+                                </div>
+
+                                {/* Manual Dropdowns */}
+                                <div className="grid grid-cols-2 gap-3">
+                                    <select
+                                        value={selectedState}
+                                        onChange={(e) => {
+                                            setSelectedState(e.target.value);
+                                            setSelectedDistrict("");
+                                            setSelectedMandi("");
+                                        }}
+                                        className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                                        required
+                                    >
+                                        <option value="" disabled>Select State</option>
+                                        {Object.keys(LOCATION_DATA).map((state) => (
+                                            <option key={state} value={state}>{state}</option>
+                                        ))}
+                                    </select>
+
+                                    <select
+                                        value={selectedDistrict}
+                                        onChange={(e) => {
+                                            setSelectedDistrict(e.target.value);
+                                            setSelectedMandi("");
+                                        }}
+                                        disabled={!selectedState}
+                                        className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 disabled:bg-gray-100 disabled:text-gray-400"
+                                        required
+                                    >
+                                        <option value="" disabled>District</option>
+                                        {farmerDistricts.map((district) => (
+                                            <option key={district} value={district}>{district}</option>
+                                        ))}
+                                    </select>
+
+                                    <select
+                                        value={selectedMandi}
+                                        onChange={(e) => setSelectedMandi(e.target.value)}
+                                        disabled={!selectedDistrict}
+                                        className="w-full col-span-2 px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 disabled:bg-gray-100 disabled:text-gray-400"
+                                        required
+                                    >
+                                        <option value="" disabled>Select Mandi</option>
+                                        {farmerMandis.map((mandi) => (
+                                            <option key={mandi} value={mandi}>{mandi}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Submit Button */}
+                        <button
+                            type="submit"
+                            disabled={isLoading || !isOtpVerified}
+                            className="w-full py-3.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white font-bold text-lg rounded-xl shadow-lg shadow-green-200 transform transition-all active:scale-[0.98] mt-4 flex items-center justify-center disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed"
+                        >
+                            {isLoading ? "Creating Account..." : "Sign Up as Farmer"}
+                        </button>
+                    </form>
+
+                    <div className="mt-6 text-center">
+                        <p className="text-gray-500 font-medium text-sm">
+                            Already have an account?{" "}
+                            <Link href="/login" className="text-green-700 font-bold hover:underline transition-all">
+                                Log In
+                            </Link>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    );
+}

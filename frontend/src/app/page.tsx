@@ -39,13 +39,13 @@ export default function Home() {
 
             {/* Desktop Buttons */}
             <div className="hidden lg:flex flex-col sm:flex-row gap-3 pt-2 lg:pt-4 animate-slide-up delay-300">
-              <Link href="/login" className="w-full sm:w-auto">
+              <Link href="/signup/farmer" className="w-full sm:w-auto">
                 <button className="w-full px-6 py-3.5 lg:px-8 lg:py-4 bg-green-600 hover:bg-green-700 text-white text-base lg:text-lg font-bold rounded-full shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
                   I am a Farmer
                 </button>
               </Link>
 
-              <Link href="/login" className="w-full sm:w-auto">
+              <Link href="/signup/buyer" className="w-full sm:w-auto">
                 <button className="w-full px-6 py-3.5 lg:px-8 lg:py-4 bg-green-800 hover:bg-green-900 text-white text-base lg:text-lg font-bold rounded-full shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
                   I am a Buyer
                 </button>
@@ -68,13 +68,13 @@ export default function Home() {
 
           {/* Mobile Buttons (Below Image) */}
           <div className="flex lg:hidden flex-row gap-3 pt-4 w-full animate-slide-up delay-300">
-            <Link href="/login" className="flex-1">
+            <Link href="/signup/farmer" className="flex-1">
               <button className="w-full px-4 py-4 bg-green-600 hover:bg-green-700 text-white text-base font-bold rounded-2xl shadow-lg hover:shadow-green-200 transition-all flex items-center justify-center gap-2">
                 I am a Farmer
               </button>
             </Link>
 
-            <Link href="/login" className="flex-1">
+            <Link href="/signup/buyer" className="flex-1">
               <button className="w-full px-4 py-4 bg-green-800 hover:bg-green-900 text-white text-base font-bold rounded-2xl shadow-lg hover:shadow-green-200 transition-all flex items-center justify-center gap-2">
                 I am a Buyer
               </button>
@@ -226,13 +226,13 @@ export default function Home() {
             </h2>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link href="/login" className="w-full sm:w-auto">
+              <Link href="/signup/farmer" className="w-full sm:w-auto">
                 <button className="w-full px-8 py-4 bg-green-600 hover:bg-green-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
                   I am a Farmer
                 </button>
               </Link>
 
-              <Link href="/login" className="w-full sm:w-auto">
+              <Link href="/signup/buyer" className="w-full sm:w-auto">
                 <button className="w-full px-8 py-4 bg-green-800 hover:bg-green-900 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
                   I am a Buyer
                 </button>

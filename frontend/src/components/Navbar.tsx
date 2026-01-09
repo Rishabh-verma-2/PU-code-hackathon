@@ -86,7 +86,7 @@ export default function Navbar() {
                             height={40}
                             className="object-contain"
                         />
-                        <span className="text-xl font-bold text-green-800 tracking-tight">SmartFasal   (MVP)</span>
+                        <span className="text-xl font-bold text-green-800 tracking-tight">SmartFasal</span>
                     </Link>
                 </div>
 

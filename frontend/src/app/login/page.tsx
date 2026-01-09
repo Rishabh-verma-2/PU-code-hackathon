@@ -2,12 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import axios from "axios";
+import toast, { Toaster } from "react-hot-toast";
 
 export default function LoginPage() {
+    const router = useRouter();
     const [selectedRole, setSelectedRole] = useState<"farmer" | "buyer" | null>(null);
     const [phone, setPhone] = useState("");
     const [otp, setOtp] = useState("");
     const [step, setStep] = useState<"phone" | "otp">("phone");
+    const [isLoading, setIsLoading] = useState(false);
+
+    const API_URL = "http://localhost:5000/api/auth";
 
     const handleRoleSelect = (role: "farmer" | "buyer") => {
         setSelectedRole(role);
@@ -16,32 +23,93 @@ export default function LoginPage() {
     const handleBack = () => {
         if (step === "otp") {
             setStep("phone");
+            setOtp("");
         } else {
             setSelectedRole(null);
+            setPhone("");
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSendOtp = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (step === "phone") {
-            // Simulate sending OTP
+
+        if (!phone || phone.length !== 10) {
+            alert("Please enter a valid 10-digit mobile number");
+            return;
+        }
+
+        setIsLoading(true);
+        try {
+            await axios.post(`${API_URL}/send-otp`, { mobileNumber: phone, isLogin: true });
             setStep("otp");
-        } else {
-            // Navigate to dashboard based on role (Simulation)
-            window.location.href = "/dashboard";
+            toast.success("OTP sent successfully!");
+        } catch (error: any) {
+            console.error(error);
+            if (error.response && error.response.status === 404) {
+                toast.error("User not found. Please sign up first.");
+            } else {
+                toast.error("Failed to send OTP. Please try again.");
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleVerifyOtp = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (!otp) {
+            alert("Please enter the OTP");
+            return;
+        }
+
+        setIsLoading(true);
+        try {
+            const response = await axios.post(`${API_URL}/verify-otp`, { mobileNumber: phone, otp });
+
+            console.log("Login Response:", response.data);
+
+            if (response.data.isNewUser) {
+                toast.error("User not found. Redirecting to signup...");
+                // Redirect to the specific signup page based on selected role
+                if (selectedRole === 'farmer') {
+                    router.push("/signup/farmer");
+                } else if (selectedRole === 'buyer') {
+                    router.push("/signup/buyer");
+                } else {
+                    router.push("/signup");
+                }
+            } else if (response.data.token) {
+                // Login Success
+                localStorage.setItem("token", response.data.token);
+                localStorage.setItem("user", JSON.stringify(response.data.user));
+                toast.success("Login Successful!");
+                router.push("/dashboard");
+            } else {
+                toast.error("Something went wrong. Please try again.");
+            }
+
+        } catch (error: any) {
+            console.error(error);
+            toast.error(error.response?.data?.message || "Invalid OTP or Expired.");
+        } finally {
+            setIsLoading(false);
         }
     };
 
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
+            <Toaster position="top-center" reverseOrder={false} />
             {/* Navbar is provided by layout.tsx globally */}
-
 
             <div className="flex-1 flex items-center justify-center px-4 py-20">
                 <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
 
                     {/* Header */}
                     <div className="px-8 pt-8 pb-4 text-center">
+                        <Link href="/" className="inline-block mb-4 hover:opacity-80 transition-opacity">
+                            {/* Small Logo if needed */}
+                        </Link>
                         <h1 className="text-2xl font-extrabold text-gray-900 mb-2">
                             {selectedRole ? (selectedRole === 'farmer' ? 'Farmer Login' : 'Buyer Login') : 'Welcome Back'}
                         </h1>
@@ -82,7 +150,7 @@ export default function LoginPage() {
                                 </button>
                             </div>
                         ) : (
-                            <form onSubmit={handleSubmit} className="space-y-6 animate-fade-in">
+                            <form onSubmit={step === 'phone' ? handleSendOtp : handleVerifyOtp} className="space-y-6 animate-fade-in">
                                 {step === 'phone' ? (
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
@@ -91,12 +159,13 @@ export default function LoginPage() {
                                             <input
                                                 type="tel"
                                                 value={phone}
-                                                onChange={(e) => setPhone(e.target.value)}
+                                                onChange={(e) => {
+                                                    const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                                                    setPhone(val);
+                                                }}
                                                 className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
                                                 placeholder="98765 43210"
                                                 required
-                                                pattern="[0-9]{10}"
-                                                maxLength={10}
                                             />
                                         </div>
                                     </div>
@@ -120,12 +189,13 @@ export default function LoginPage() {
 
                                 <button
                                     type="submit"
+                                    disabled={isLoading || (step === 'phone' && phone.length !== 10)}
                                     className={`w-full py-3.5 rounded-lg text-white font-bold text-lg shadow-lg hover:-translate-y-0.5 transition-all ${selectedRole === 'farmer'
                                         ? "bg-green-600 hover:bg-green-700 shadow-green-200"
                                         : "bg-blue-600 hover:bg-blue-700 shadow-blue-200"
-                                        }`}
+                                        } disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed`}
                                 >
-                                    {step === 'phone' ? 'Get OTP' : 'Verify & Login'}
+                                    {isLoading ? "Processing..." : (step === 'phone' ? 'Get OTP' : 'Verify & Login')}
                                 </button>
 
                                 <button
