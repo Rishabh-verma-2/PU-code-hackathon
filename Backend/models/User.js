@@ -17,6 +17,12 @@ const userSchema = new mongoose.Schema(
             required: true,
             unique: true,
         },
+        location: {
+            state: String,
+            district: String,
+            taluka: String,
+            village: String,
+        },
         email: {
             type: String,
             unique: true,
