@@ -1,7 +1,11 @@
+const axios = require('axios');
 const Otp = require("../models/Otp");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
+
+
+
 
 // Generate a random 6-digit OTP
 const generateOtp = () => {
@@ -17,7 +21,22 @@ exports.sendOtp = async (req, res) => {
             return res.status(400).json({ message: "Mobile number is required" });
         }
 
-        const otp = generateOtp();
+        // 2factor.in works best with 10 digit numbers for Indian routes.
+        // We strip +91 or 91 if present to ensure reliable delivery and API behavior.
+        let cleanNumber = mobileNumber.replace(/[^0-9]/g, '');
+
+        if (cleanNumber.length > 10 && (cleanNumber.startsWith('91'))) {
+            cleanNumber = cleanNumber.slice(-10);
+        }
+
+        // DEVELOPMENT MODE: Skip actual SMS if configured
+        let otp;
+        if (process.env.SKIP_OTP_SMS === 'true') {
+            otp = '123456'; // Default Dev OTP
+            console.log(`[DEV MODE] Skipping SMS for ${mobileNumber}. Using OTP: ${otp}`);
+        } else {
+            otp = generateOtp();
+        }
 
         // Save or update OTP in database
         await Otp.findOneAndUpdate(
@@ -26,11 +45,37 @@ exports.sendOtp = async (req, res) => {
             { upsert: true, new: true, setDefaultsOnInsert: true }
         );
 
-        // In a real application, you would integrate with an SMS gateway here.
-        // For development, we log it to the console.
-        console.log(`OTP for ${mobileNumber}: ${otp}`);
+        if (process.env.SKIP_OTP_SMS === 'true') {
+            return res.status(200).json({
+                message: "OTP sent successfully (DEV MODE)",
+                sessionId: "dev-session-id"
+            });
+        }
 
-        return res.status(200).json({ message: "OTP sent successfully" });
+        // Send OTP via 2factor.in
+        console.log(`Sending OTP to ${mobileNumber} via 2factor.in...`);
+        const token = process.env.TWO_FACTOR_TOKEN;
+
+        if (!token) {
+            console.error("Missing TWO_FACTOR_TOKEN");
+            return res.status(500).json({ message: "Server misconfiguration: Missing SMS API Token" });
+        }
+
+        const url = `https://2factor.in/API/V1/${token}/SMS/${cleanNumber}/${otp}`;
+        const response = await axios.get(url);
+
+        console.log("2factor API Result:", response.data);
+
+        if (response.data.Status === 'Success') {
+            console.log(`OTP sent to ${mobileNumber} via 2factor.`);
+            return res.status(200).json({
+                message: "OTP sent successfully",
+                sessionId: response.data.Details
+            });
+        } else {
+            console.error("2factor Error:", response.data);
+            return res.status(500).json({ message: "Failed to send OTP via SMS provider." });
+        }
 
     } catch (error) {
         console.error("Error sending OTP:", error);
@@ -47,6 +92,7 @@ exports.verifyOtp = async (req, res) => {
             return res.status(400).json({ message: "Mobile number and OTP are required" });
         }
 
+        // Verify OTP - LOCAL CHECK
         // Find the OTP record
         const otpRecord = await Otp.findOne({ mobileNumber, otp });
 
@@ -58,6 +104,7 @@ exports.verifyOtp = async (req, res) => {
         if (otpRecord.expiresAt < new Date()) {
             return res.status(400).json({ message: "OTP has expired" });
         }
+
 
         // OTP is valid. Now check if user exists.
         const user = await User.findOne({ mobileNumber });
@@ -91,6 +138,10 @@ exports.verifyOtp = async (req, res) => {
 
     } catch (error) {
         console.error("Error verifying OTP:", error);
+        // Special handling if the SDK throws for invalid OTP
+        if (error.message && (error.message.includes('Invalid') || error.message.includes('expired'))) {
+            return res.status(400).json({ message: "Invalid OTP or expired" });
+        }
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
