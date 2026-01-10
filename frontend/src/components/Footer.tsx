@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 export default function Footer() {
@@ -24,14 +25,18 @@ export default function Footer() {
     return (
         <footer id="footer" className="bg-green-950 text-white py-12 px-4 sm:px-6 lg:px-8 border-t border-green-900">
             <div className="max-w-7xl mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
 
                     {/* Brand */}
-                    <div className="md:col-span-1">
+                    <div className="col-span-2 md:col-span-1">
                         <Link href="/" onClick={(e) => handleScroll(e, '/')} className="flex items-center gap-2 mb-4">
-                            <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-green-700 font-bold text-xl">
-                                S
-                            </div>
+                            <Image
+                                src="/logo.png"
+                                alt="SmartFasal Logo"
+                                width={32}
+                                height={32}
+                                className="object-contain w-8 h-8 rounded-lg bg-white"
+                            />
                             <span className="text-xl font-bold">SmartFasal</span>
                         </Link>
                         <p className="text-green-200 text-sm leading-relaxed">
@@ -40,7 +45,7 @@ export default function Footer() {
                     </div>
 
                     {/* Quick Links */}
-                    <div>
+                    <div className="col-span-1">
                         <h4 className="text-lg font-bold mb-4">Quick Links</h4>
                         <ul className="space-y-2 text-green-200 text-sm">
                             <li><Link href="/" onClick={(e) => handleScroll(e, '/')} className="hover:text-white transition-colors">Home</Link></li>
@@ -51,7 +56,7 @@ export default function Footer() {
                     </div>
 
                     {/* Support */}
-                    <div>
+                    <div className="col-span-1">
                         <h4 className="text-lg font-bold mb-4">Support</h4>
                         <ul className="space-y-2 text-green-200 text-sm">
                             <li><Link href="#" className="hover:text-white transition-colors">Help Center</Link></li>
@@ -62,7 +67,7 @@ export default function Footer() {
                     </div>
 
                     {/* Socials / Contact */}
-                    <div>
+                    <div className="col-span-2 md:col-span-1">
                         <h4 className="text-lg font-bold mb-4">Contact</h4>
                         <p className="text-green-200 text-sm mb-2">support@smartfasal.com</p>
                         <p className="text-green-200 text-sm mb-4">+91 98765 43210</p>
@@ -81,7 +86,7 @@ export default function Footer() {
 
                 <div className="border-t border-green-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
                     <p className="text-green-300 text-sm">
-                        © 2025 SmartFasal. All rights reserved.
+                        © 2026 SmartFasal. All rights reserved.
                     </p>
                     <p className="text-green-300 text-sm flex items-center gap-2">
                         Made with <span className="text-red-400">♥</span> for Indian Farmers.
