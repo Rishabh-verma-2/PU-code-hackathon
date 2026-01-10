@@ -24,44 +24,44 @@ export default function Home() {
 
       {/* HERO SECTION */}
       <main className="pt-24 pb-12 lg:pt-24 lg:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start lg:items-center">
 
           {/* Left Content */}
-          <div className="space-y-6 lg:space-y-8 max-w-2xl mx-auto lg:mx-0 text-center lg:text-left">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-green-950 leading-tight lg:leading-[1.1] tracking-tight animate-slide-up">
+          <div className="col-start-1 row-start-1 z-10 space-y-6 lg:space-y-8 max-w-2xl mx-auto lg:mx-0 text-center lg:text-left lg:col-auto lg:row-auto lg:z-auto pt-4 sm:pt-8 lg:pt-0">
+            <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-green-950 leading-tight lg:leading-[1.1] tracking-tight animate-slide-up">
               Smart selling & buying of crops <br className="hidden lg:block" />
               <span className="text-green-600 block mt-2 lg:inline lg:mt-0">based on price, quality & location</span>
             </h1>
 
-            <p className="text-base sm:text-lg lg:text-xl text-gray-600 leading-relaxed max-w-lg mx-auto lg:mx-0 animate-slide-up delay-200">
+            {/* <p className="text-base lg:text-lg text-gray-600 leading-relaxed max-w-lg mx-auto lg:mx-0 animate-slide-up delay-200">
               A single platform where farmers sell better<br className="hidden lg:block" /> and buyers purchase directly without middlemen.
-            </p>
+            </p> */}
 
             {/* Desktop Buttons */}
             <div className="hidden lg:flex flex-col sm:flex-row gap-3 pt-2 lg:pt-4 animate-slide-up delay-300">
               <Link href="/signup/farmer" className="w-full sm:w-auto">
                 <button className="w-full px-6 py-3.5 lg:px-8 lg:py-4 bg-green-600 hover:bg-green-700 text-white text-base lg:text-lg font-bold rounded-full shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
-                  I am a Farmer
+                  Continue as Farmer
                 </button>
               </Link>
 
               <Link href="/signup/buyer" className="w-full sm:w-auto">
                 <button className="w-full px-6 py-3.5 lg:px-8 lg:py-4 bg-green-800 hover:bg-green-900 text-white text-base lg:text-lg font-bold rounded-full shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
-                  I am a Buyer
+                  Continue as Buyer
                 </button>
               </Link>
             </div>
           </div>
 
           {/* Right Image */}
-          <div className="relative animate-pop-in delay-200">
+          <div className="col-start-1 row-start-1 z-0 relative animate-pop-in delay-200 lg:col-auto lg:row-auto lg:z-auto opacity-50 sm:opacity-75 lg:opacity-100 mt-20 lg:mt-0">
             <div className="absolute -inset-4 bg-green-50 rounded-full blur-3xl opacity-60 -z-10"></div>
             <Image
               src="/hero-illustration-v3.png"
               alt="Farmer using app"
-              width={600}
-              height={600}
-              className="w-full h-auto"
+              width={500}
+              height={500}
+              className="w-full h-auto max-w-lg mx-auto"
               priority
             />
           </div>
@@ -70,13 +70,13 @@ export default function Home() {
           <div className="flex lg:hidden flex-row gap-3 pt-4 w-full animate-slide-up delay-300">
             <Link href="/signup/farmer" className="flex-1">
               <button className="w-full px-4 py-4 bg-green-600 hover:bg-green-700 text-white text-base font-bold rounded-2xl shadow-lg hover:shadow-green-200 transition-all flex items-center justify-center gap-2">
-                I am a Farmer
+                Continue as Farmer
               </button>
             </Link>
 
             <Link href="/signup/buyer" className="flex-1">
               <button className="w-full px-4 py-4 bg-green-800 hover:bg-green-900 text-white text-base font-bold rounded-2xl shadow-lg hover:shadow-green-200 transition-all flex items-center justify-center gap-2">
-                I am a Buyer
+                Continue as Buyer
               </button>
             </Link>
           </div>
@@ -228,13 +228,13 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Link href="/signup/farmer" className="w-full sm:w-auto">
                 <button className="w-full px-8 py-4 bg-green-600 hover:bg-green-700 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
-                  I am a Farmer
+                  Continue as Farmer
                 </button>
               </Link>
 
               <Link href="/signup/buyer" className="w-full sm:w-auto">
                 <button className="w-full px-8 py-4 bg-green-800 hover:bg-green-900 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-green-200 hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
-                  I am a Buyer
+                  Continue as Buyer
                 </button>
               </Link>
             </div>
