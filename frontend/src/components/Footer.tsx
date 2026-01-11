@@ -70,7 +70,7 @@ export default function Footer() {
                     <div className="col-span-2 md:col-span-1">
                         <h4 className="text-lg font-bold mb-4">Contact</h4>
                         <p className="text-green-200 text-sm mb-2">support@smartfasal.com</p>
-                        <p className="text-green-200 text-sm mb-4">+91 98765 43210</p>
+                        <p className="text-green-200 text-sm mb-4">+91 93137 305XX</p>
                         <div className="flex gap-4">
                             {/* Social Icons */}
                             <a href="#" className="w-8 h-8 rounded-full bg-green-900 flex items-center justify-center hover:bg-green-800 transition-colors">

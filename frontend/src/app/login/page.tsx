@@ -103,14 +103,23 @@ export default function LoginPage() {
             {/* Navbar is provided by layout.tsx globally */}
 
             <div className="flex-1 flex items-center justify-center px-4 py-20">
+                <button
+                    onClick={selectedRole ? handleBack : () => router.push('/')}
+                    className="absolute top-32 left-4 md:left-8 p-3 bg-white border border-gray-200 shadow-sm rounded-full hover:bg-gray-50 transition-all text-gray-600 z-10"
+                    aria-label="Go back"
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </button>
+
                 <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
 
                     {/* Header */}
                     <div className="px-8 pt-8 pb-4 text-center">
+
                         <Link href="/" className="inline-block mb-4 hover:opacity-80 transition-opacity">
                             {/* Small Logo if needed */}
                         </Link>
-                        <h1 className="text-2xl font-extrabold text-gray-900 mb-2">
+                        <h1 className="text-2xl font-extrabold text-gray-900 mb-2 mt-2">
                             {selectedRole ? (selectedRole === 'farmer' ? 'Farmer Login' : 'Buyer Login') : 'Welcome Back'}
                         </h1>
                         <p className="text-gray-600 text-sm">
@@ -128,7 +137,7 @@ export default function LoginPage() {
                                     className="w-full p-4 border-2 border-green-100 rounded-xl hover:border-green-600 hover:bg-green-50 transition-all group flex items-center gap-4 text-left"
                                 >
                                     <div className="w-12 h-12 bg-green-100 text-2xl flex items-center justify-center rounded-full group-hover:bg-green-600 group-hover:text-white transition-colors">
-                                        👨‍🌾
+                                        👨‍�
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-gray-900 text-lg">Continue as Farmer</h3>

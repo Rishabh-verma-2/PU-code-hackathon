@@ -46,7 +46,7 @@ export default function PriceTicker() {
     }, []);
 
     return (
-        <div className="w-full bg-green-950 border-b border-green-800/30 overflow-hidden py-1.5 flex items-center relative select-none">
+        <div className="w-full bg-green-950 border-b border-green-800/30 overflow-hidden py-1 flex items-center relative select-none">
             {/* Glossy overlay effect */}
             <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/5 to-transparent pointer-events-none"></div>
 
@@ -61,10 +61,7 @@ export default function PriceTicker() {
                         key={`${item.id}-${idx}`}
                         className="flex items-center space-x-4 mx-10 group/item transition-all duration-500"
                     >
-                        <div className="flex flex-col">
-                            <span className="text-[10px] text-green-400/70 font-bold uppercase tracking-widest leading-none mb-1">
-                                {item.unit === 'q' ? 'Per Quintal' : 'Per KG'}
-                            </span>
+                        <div className="flex items-center">
                             <span className="text-white font-bold text-sm sm:text-base tracking-tight group-hover/item:text-green-400 transition-colors">
                                 {item.name}
                             </span>
