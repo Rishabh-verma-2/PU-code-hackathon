@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What is SmartFasal?",
+    "answer": "SmartFasal is a Farmer Copilot platform designed to empower farmers with real-time price visibility, market insights, and tools to reduce dependency on middlemen."
+  },
+  {
+    "question": "How can I check crop prices?",
+    "answer": "You can check real-time crop prices by visiting the 'Market Prices' section in your dashboard. We provide updated rates from various mandis across the region."
+  },
+  {
+    "question": "How do I register as a Farmer?",
+    "answer": "Click on the 'Sign Up' button on the top right, select 'Farmer' as your role, and fill in your details including your location and primary crops."
+  },
+  {
+    "question": "Is there a mobile app available?",
+    "answer": "Currently, we are a web-based platform optimized for mobile browsers. You can add our website to your home screen for easy access."
+  },
+  {
+    "question": "How can I contact support?",
+    "answer": "You can reach out to us via the 'Contact Us' form available in the footer or email us at support@smartfasal.com."
+  }
+]

@@ -3,6 +3,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Geist, Geist_Mono } from "next/font/google";
 import RevealOnScroll from "../components/RevealOnScroll";
 import Footer from "@/components/Footer";
@@ -21,12 +23,21 @@ const geistMono = Geist_Mono({
 });
 
 export default function Home() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
+
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && searchQuery.trim()) {
+      router.push(`/market-prices?product=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
   return (
     <div className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-white text-gray-900 font-sans overflow-x-hidden w-full`}>
 
 
       {/* HERO SECTION */}
-      <main className="pt-24 pb-12 lg:pt-24 lg:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <main className="pt-44 pb-12 lg:pt-52 lg:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start lg:items-center">
 
           {/* Left Content */}
@@ -66,6 +77,9 @@ export default function Home() {
                   type="text"
                   placeholder="Search crop prices (e.g. Wheat, Onion, Soybean)"
                   className="w-full pl-10 pr-4 py-3.5 rounded-full border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-800 placeholder-gray-400 transition-all font-medium"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={handleSearch}
                 />
                 <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
               </div>
@@ -158,6 +172,9 @@ export default function Home() {
                 type="text"
                 placeholder="Search crop prices..."
                 className="w-full pl-10 pr-4 py-3 rounded-2xl border border-gray-300 bg-white/95 backdrop-blur-sm shadow-md focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-800 placeholder-gray-400 font-medium"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearch}
               />
               <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
@@ -229,7 +246,7 @@ export default function Home() {
       <Footer />
 
       {/* Background Decor */}
-      <div className="fixed top-0 right-0 -z-10 w-1/3 h-full bg-gradient-to-l from-green-50/50 to-transparent pointer-events-none"></div>
+      <div className="fixed top-0 right-0 -z-10 w-1/3 h-full bg-linear-to-l from-green-50/50 to-transparent pointer-events-none"></div>
       <div className="fixed bottom-0 left-0 -z-10 w-96 max-w-full h-96 bg-green-50/30 rounded-full blur-3xl pointer-events-none"></div>
 
     </div >

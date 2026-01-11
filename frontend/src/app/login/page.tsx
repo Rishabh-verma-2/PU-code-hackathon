@@ -14,7 +14,7 @@ export default function LoginPage() {
     const [step, setStep] = useState<"phone" | "otp">("phone");
     const [isLoading, setIsLoading] = useState(false);
 
-    const API_URL = "http://localhost:5000/api/auth";
+    const API_URL = "http://127.0.0.1:5000/api/auth";
 
     const handleRoleSelect = (role: "farmer" | "buyer") => {
         setSelectedRole(role);
