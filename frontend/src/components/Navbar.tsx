@@ -42,6 +42,11 @@ export default function Navbar() {
         }
     };
 
+    // Hide Navbar on specific routes (like dashboard)
+    if (pathname.startsWith('/dashboard')) {
+        return null;
+    }
+
     return (
         <div className="fixed top-0 left-0 right-0 z-50">
             <div className={`bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm transition-all duration-300 ease-in-out ${scrolled ? 'py-0' : ''}`}>

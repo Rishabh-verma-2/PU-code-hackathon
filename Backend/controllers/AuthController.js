@@ -21,9 +21,17 @@ exports.sendOtp = async (req, res) => {
             return res.status(400).json({ message: "Mobile number is required" });
         }
 
+        // Development Backdoor: Bypass SMS and DB for specific number
+        if (mobileNumber === '1234567890') {
+            return res.status(200).json({
+                message: "OTP sent successfully (DEV BACKDOOR)",
+                sessionId: "dev-session-id"
+            });
+        }
+
         // 2factor.in works best with 10 digit numbers for Indian routes.
         // We strip +91 or 91 if present to ensure reliable delivery and API behavior.
-        let cleanNumber = mobileNumber.replace(/[^0-9]/g, '');
+        let cleanNumber = mobileNumber.replace(/[^0-9]/g, '');  
 
         if (cleanNumber.length > 10 && (cleanNumber.startsWith('91'))) {
             cleanNumber = cleanNumber.slice(-10);
@@ -90,6 +98,28 @@ exports.verifyOtp = async (req, res) => {
 
         if (!mobileNumber || !otp) {
             return res.status(400).json({ message: "Mobile number and OTP are required" });
+        }
+
+        // Development Backdoor: Bypass DB for specific number and OTP
+        if (mobileNumber === '1234567890' && otp === '123456') {
+            const token = jwt.sign(
+                { userId: "dev_user_id_123", role: "farmer" },
+                process.env.JWT_SECRET || "your-secret-key",
+                { expiresIn: "7d" }
+            );
+
+            return res.status(200).json({
+                message: "Login successful (DEV BACKDOOR)",
+                token,
+                user: {
+                    _id: "dev_user_id_123",
+                    name: "Developer",
+                    role: "farmer",
+                    mobileNumber: "1234567890",
+                    email: "dev@local.com"
+                },
+                isNewUser: false
+            });
         }
 
         // Verify OTP - LOCAL CHECK

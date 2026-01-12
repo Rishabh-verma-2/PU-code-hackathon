@@ -1,23 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import BottomNav from "@/components/BottomNav";
-import Sidebar from "@/components/Sidebar";
+import TopBar from "@/components/dashboard/TopBar";
 
 export default function DashboardLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const [isCollapsed, setIsCollapsed] = useState(false);
-
     return (
-        <div className="pb-20 md:pb-0">
-            <Sidebar isCollapsed={isCollapsed} toggleSidebar={() => setIsCollapsed(!isCollapsed)} />
-            <div className={`transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'}`}>
+        <div className="min-h-screen bg-gray-50 flex flex-col">
+            <TopBar />
+            <div className="flex-1 overflow-y-auto">
                 {children}
             </div>
-            <BottomNav />
         </div>
     );
 }
