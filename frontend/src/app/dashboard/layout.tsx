@@ -1,6 +1,7 @@
 "use client";
 
 import TopBar from "@/components/dashboard/TopBar";
+import MobileBottomBar from "@/components/dashboard/MobileBottomBar";
 
 export default function DashboardLayout({
     children,
@@ -10,9 +11,10 @@ export default function DashboardLayout({
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
             <TopBar />
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto pb-20 md:pb-0">
                 {children}
             </div>
+            <MobileBottomBar />
         </div>
     );
 }

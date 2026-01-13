@@ -1,0 +1,158 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+    LayoutDashboard,
+    TrendingUp,
+    Sprout,
+    Package,
+    Truck,
+    Wallet,
+    Settings,
+    User,
+    HelpCircle,
+    LogOut,
+    X
+} from "lucide-react";
+
+interface SidebarProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+    const pathname = usePathname();
+
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+        if (isOpen) {
+            document.body.style.overflow = "hidden";
+        } else {
+            document.body.style.overflow = "unset";
+        }
+        return () => {
+            document.body.style.overflow = "unset";
+        };
+    }, [isOpen]);
+
+    const menuItems = [
+        { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
+        { label: "Market Prices", icon: TrendingUp, path: "/dashboard/prices" },
+        { label: "My Listings", icon: Sprout, path: "/dashboard/listings" },
+        { label: "Orders", icon: Package, path: "/dashboard/orders" },
+        { label: "Transport", icon: Truck, path: "/dashboard/transport" },
+        { label: "Payments & Earnings", icon: Wallet, path: "/dashboard/payments" },
+    ];
+
+    const bottomItems = [
+        { label: "Settings", icon: Settings, path: "/dashboard/settings" },
+        { label: "Profile", icon: User, path: "/dashboard/profile" },
+        { label: "Help & Support", icon: HelpCircle, path: "/dashboard/support" },
+    ];
+
+    const isActive = (path: string) => {
+        if (path === '/dashboard' && pathname === '/dashboard') return true;
+        if (path !== '/dashboard' && pathname.startsWith(path)) return true;
+        return false;
+    };
+
+    if (!mounted) return null;
+
+    return createPortal(
+        <>
+            {/* Backdrop */}
+            <div
+                className={`fixed inset-0 bg-black/50 z-[60] transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+                    }`}
+                onClick={onClose}
+            />
+
+            {/* Sidebar Drawer */}
+            <div
+                className={`fixed inset-y-0 left-0 w-72 bg-white z-[70] transform transition-transform duration-300 ease-in-out shadow-2xl flex flex-col ${isOpen ? "translate-x-0" : "-translate-x-full"
+                    }`}
+            >
+                {/* Header */}
+                <div className="h-20 flex items-center justify-between px-6 border-b border-gray-100">
+                    <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center text-green-600">
+                            <Sprout className="w-5 h-5" />
+                        </div>
+                        <span className="text-xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-green-800">
+                            SmartFasal
+                        </span>
+                    </div>
+                    <button
+                        onClick={onClose}
+                        className="p-2 hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                {/* Scrollable Content */}
+                <div className="flex-1 overflow-y-auto py-6 px-4 space-y-8">
+                    {/* Main Menu */}
+                    <div className="space-y-1">
+                        <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Menu</p>
+                        {menuItems.map((item) => {
+                            const active = isActive(item.path);
+                            const Icon = item.icon;
+                            return (
+                                <Link
+                                    key={item.path}
+                                    href={item.path}
+                                    onClick={onClose}
+                                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${active
+                                        ? "bg-green-50 text-green-700 font-bold"
+                                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium"
+                                        }`}
+                                >
+                                    <Icon className={`w-5 h-5 ${active ? "text-green-600" : "text-gray-400 group-hover:text-gray-600"}`} strokeWidth={active ? 2.5 : 2} />
+                                    <span>{item.label}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+
+                    {/* Bottom Menu */}
+                    <div className="space-y-1">
+                        <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">General</p>
+                        {bottomItems.map((item) => {
+                            const active = isActive(item.path);
+                            const Icon = item.icon;
+                            return (
+                                <Link
+                                    key={item.path}
+                                    href={item.path}
+                                    onClick={onClose}
+                                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${active
+                                        ? "bg-green-50 text-green-700 font-bold"
+                                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium"
+                                        }`}
+                                >
+                                    <Icon className={`w-5 h-5 ${active ? "text-green-600" : "text-gray-400 group-hover:text-gray-600"}`} strokeWidth={active ? 2.5 : 2} />
+                                    <span>{item.label}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* Footer */}
+                <div className="p-4 border-t border-gray-100 pb-safe">
+                    <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 font-bold transition-colors">
+                        <LogOut className="w-5 h-5" />
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </>,
+        document.body
+    );
+}

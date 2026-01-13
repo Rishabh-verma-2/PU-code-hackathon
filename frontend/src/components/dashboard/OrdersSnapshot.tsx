@@ -52,7 +52,7 @@ export default function OrdersSnapshot() {
 
             <div className="divide-y divide-gray-100">
                 {MOCK_ORDERS.map((order) => (
-                    <div key={order.id} className="p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                    <div key={order.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-gray-50 transition-colors">
                         <div>
                             <p className="font-bold text-gray-900 text-sm">{order.buyerName}</p>
                             <p className="text-xs text-gray-500 mt-0.5">
@@ -61,8 +61,8 @@ export default function OrdersSnapshot() {
                         </div>
                         <div className="text-right">
                             <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border ${order.status === 'New' ? 'bg-blue-50 text-blue-600 border-blue-100' :
-                                    order.status === 'Accepted' ? 'bg-yellow-50 text-yellow-600 border-yellow-100' :
-                                        'bg-purple-50 text-purple-600 border-purple-100'
+                                order.status === 'Accepted' ? 'bg-yellow-50 text-yellow-600 border-yellow-100' :
+                                    'bg-purple-50 text-purple-600 border-purple-100'
                                 }`}>
                                 {order.status}
                             </span>

@@ -1,11 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import chatbotData from "@/data/chatbot.json";
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState<number | null>(null);
+  const pathname = usePathname();
+
+  // Hide chatbot on dashboard pages
+  if (pathname.startsWith("/dashboard")) {
+    return null;
+  }
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
@@ -67,11 +74,10 @@ export default function Chatbot() {
                 <button
                   key={index}
                   onClick={() => setSelectedQuestion(selectedQuestion === index ? null : index)}
-                  className={`text-left p-3 rounded-xl text-sm transition-all border ${
-                    selectedQuestion === index
+                  className={`text-left p-3 rounded-xl text-sm transition-all border ${selectedQuestion === index
                       ? "bg-blue-50 border-blue-200 text-blue-700 font-medium"
                       : "bg-white border-gray-100 text-gray-600 hover:border-blue-200 hover:bg-blue-50/50 hover:shadow-sm"
-                  }`}
+                    }`}
                 >
                   {item.question}
                 </button>
@@ -97,9 +103,8 @@ export default function Chatbot() {
       {/* Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 hover:scale-110 active:scale-95 ${
-          isOpen ? "bg-red-500 rotate-90" : "bg-blue-600"
-        }`}
+        className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 hover:scale-110 active:scale-95 ${isOpen ? "bg-red-500 rotate-90" : "bg-blue-600"
+          }`}
       >
         {isOpen ? (
           <svg

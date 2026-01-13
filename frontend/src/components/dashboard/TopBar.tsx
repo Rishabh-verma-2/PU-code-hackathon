@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Sprout } from "lucide-react";
+import Link from "next/link";
+import { Sprout, Menu, User } from "lucide-react";
+import Sidebar from "@/components/dashboard/Sidebar";
 
 export default function TopBar() {
     const [language, setLanguage] = useState<'en' | 'hi'>('en');
     const [showNotifications, setShowNotifications] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     const toggleLanguage = () => {
         setLanguage(prev => prev === 'en' ? 'hi' : 'en');
@@ -38,28 +41,26 @@ export default function TopBar() {
 
     return (
         <header className="bg-white border-b border-gray-100 h-16 px-4 flex items-center justify-between sticky top-0 z-40 shadow-sm relative">
-            {/* Logo Section */}
-            <div className="flex items-center gap-2 mr-4 md:mr-0">
-                <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center text-green-600">
-                    <Sprout className="w-5 h-5" />
-                </div>
-                <div className="flex flex-col leading-none">
-                    <span className="text-lg font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-green-800">
-                        SmartFasal
-                    </span>
-                </div>
-            </div>
-
-            {/* Left: User Profile & Location */}
+            {/* Left: Hamburger & User Profile */}
             <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold text-lg border border-green-200">
-                    R
-                </div>
-                <div className="flex flex-col">
-                    <h2 className="text-sm font-bold text-gray-900 leading-tight">Ramesh Kumar</h2>
-                    <div className="flex items-center gap-1 text-xs text-gray-500">
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        <span>Honeypur Mandi</span>
+                <button
+                    onClick={() => setIsSidebarOpen(true)}
+                    className="p-2 -ml-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
+                >
+                    <Menu className="w-6 h-6" />
+                </button>
+
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold text-lg border border-green-200">
+                        R
+                    </div>
+                    <div className="flex flex-col">
+                        <h2 className="text-sm font-bold text-gray-900 leading-tight">Ramesh Kumar</h2>
+
+                        <div className="flex items-center gap-1 text-xs text-gray-500">
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span>Honeypur Mandi</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -108,7 +109,17 @@ export default function TopBar() {
                         </div>
                     )}
                 </div>
+
+                {/* Profile Button */}
+                <Link
+                    href="/dashboard/profile"
+                    className="p-2 rounded-full text-gray-500 hover:text-green-600 hover:bg-green-50 transition-colors"
+                >
+                    <User className="w-6 h-6" />
+                </Link>
             </div>
+
+            <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
         </header>
     );
 }
