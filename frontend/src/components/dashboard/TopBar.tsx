@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sprout, Menu, User } from "lucide-react";
+import { Sprout, Menu, User, X } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 
 export default function TopBar() {
@@ -90,7 +90,12 @@ export default function TopBar() {
                         <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden animation-fade-in-up">
                             <div className="p-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                                 <h3 className="font-bold text-gray-900 text-sm">Notifications</h3>
-                                <span className="text-xs text-green-600 font-bold bg-green-100 px-2 py-0.5 rounded-full">3 New</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-xs text-green-600 font-bold bg-green-100 px-2 py-0.5 rounded-full">3 New</span>
+                                    <button onClick={() => setShowNotifications(false)} className="p-1 hover:bg-gray-200 rounded-full text-gray-400 hover:text-gray-600">
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                </div>
                             </div>
                             <div className="max-h-[300px] overflow-y-auto">
                                 {notifications.map(notification => (
@@ -104,7 +109,13 @@ export default function TopBar() {
                                 ))}
                             </div>
                             <div className="p-2 border-t border-gray-50 text-center">
-                                <button className="text-xs font-bold text-green-600 hover:text-green-700">View All Notifications</button>
+                                <Link
+                                    href="/dashboard/notifications"
+                                    onClick={() => setShowNotifications(false)}
+                                    className="text-xs font-bold text-green-600 hover:text-green-700 block w-full py-1"
+                                >
+                                    View All Notifications
+                                </Link>
                             </div>
                         </div>
                     )}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Package } from "lucide-react";
 
 const MOCK_LISTINGS = [
     {
@@ -62,7 +63,7 @@ export default function RecentListings() {
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
                 <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                    📦 My Listings
+                    <Package className="w-5 h-5 text-green-600" /> My Listings
                 </h2>
                 <Link href="/dashboard/listings" className="text-sm font-bold text-green-600 hover:text-green-700 hover:underline">
                     Manage Listings →

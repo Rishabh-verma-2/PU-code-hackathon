@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
 
 interface Order {
     id: string;
@@ -43,7 +44,7 @@ export default function OrdersSnapshot() {
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
                 <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                    📦 Recent Orders
+                    <ShoppingBag className="w-5 h-5 text-blue-600" /> Recent Orders
                 </h2>
                 <Link href="/dashboard/orders" className="text-sm font-bold text-green-600 hover:text-green-700 hover:underline">
                     View All Orders →

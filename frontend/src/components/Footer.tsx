@@ -59,10 +59,10 @@ export default function Footer() {
                     <div className="col-span-1">
                         <h4 className="text-lg font-bold mb-4">Support</h4>
                         <ul className="space-y-2 text-green-200 text-sm">
-                            <li><Link href="#" className="hover:text-white transition-colors">Help Center</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Terms of Service</Link></li>
-                            <li><Link href="/#footer" onClick={(e) => handleScroll(e, '/#footer')} className="hover:text-white transition-colors">Contact Us</Link></li>
+                            <li><Link href="/help-center" className="hover:text-white transition-colors">Help Center</Link></li>
+                            <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                            <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
+                            <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
                         </ul>
                     </div>
 

@@ -1,7 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
+import {
+    Search, Filter, Sparkles, X, ArrowLeft,
+    Package, Truck, Store, Clock, MapPin,
+    ChevronRight, CheckCircle, AlertCircle
+} from "lucide-react";
 
 // Types
 type OrderStatus = 'New' | 'Accepted' | 'In Transit' | 'Completed' | 'Cancelled';
@@ -108,19 +113,44 @@ import OrderDetailsModal from "@/components/dashboard/OrderDetailsModal";
 export default function OrdersPage() {
     const [activeTab, setActiveTab] = useState<OrderStatus | 'All'>('New');
     const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isSmartFilterActive, setIsSmartFilterActive] = useState(false);
+
     const [selectedOrderForBill, setSelectedOrderForBill] = useState<Order | null>(null);
     const [selectedOrderForDetails, setSelectedOrderForDetails] = useState<Order | null>(null);
 
-    const getFilteredOrders = () => {
-        if (activeTab === 'New') return orders.filter(o => o.status === 'New');
-        if (activeTab === 'Accepted') return orders.filter(o => o.status === 'Accepted');
-        if (activeTab === 'In Transit') return orders.filter(o => o.status === 'In Transit');
-        if (activeTab === 'Completed') return orders.filter(o => o.status === 'Completed');
-        if (activeTab === 'Cancelled') return orders.filter(o => o.status === 'Cancelled');
-        return orders;
-    };
+    // Advanced Filtering Logic
+    const filteredOrders = useMemo(() => {
+        return orders.filter(order => {
+            // Tab Filter
+            const matchesTab = activeTab === 'All' || order.status === activeTab;
 
-    const currentOrders = getFilteredOrders();
+            // Search Filter
+            const lowerQuery = searchQuery.toLowerCase();
+            const matchesSearch =
+                order.id.toLowerCase().includes(lowerQuery) ||
+                order.buyerName.toLowerCase().includes(lowerQuery) ||
+                order.cropName.toLowerCase().includes(lowerQuery) ||
+                order.location.toLowerCase().includes(lowerQuery);
+
+            // Smart Filter (Priority: New/Accepted AND Amount > 50,000)
+            const amount = parseInt(order.totalAmount.replace(/[₹,]/g, ''));
+            const matchesSmart = !isSmartFilterActive || (
+                (order.status === 'New' || order.status === 'Accepted') && amount > 50000
+            );
+
+            return matchesTab && matchesSearch && matchesSmart;
+        });
+    }, [orders, activeTab, searchQuery, isSmartFilterActive]);
+
+    const handleSmartFilterToggle = () => {
+        if (isSmartFilterActive) {
+            setIsSmartFilterActive(false);
+        } else {
+            setActiveTab('All'); // Switch to All to show priority items across statuses
+            setIsSmartFilterActive(true);
+        }
+    };
 
     const handleAccept = (id: string) => {
         setOrders(orders.map(o => o.id === id ? { ...o, status: 'Accepted' } : o));
@@ -142,16 +172,51 @@ export default function OrdersPage() {
 
     return (
         <div className="p-4 md:p-6 pb-24 space-y-6">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                    <Link href="/dashboard" className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600">
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
-                    </Link>
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Orders Management</h1>
-                        <p className="text-sm text-gray-500">Manage and track your crop orders</p>
+            {/* Header & Controls */}
+            <div className="flex flex-col gap-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                        <Link href="/dashboard" className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600">
+                            <ArrowLeft className="w-6 h-6" />
+                        </Link>
+                        <div>
+                            <h1 className="text-2xl font-black text-gray-900">Orders Management</h1>
+                            <p className="text-sm text-gray-500 font-medium">Manage and track your crop deals</p>
+                        </div>
                     </div>
+
+                    <button
+                        onClick={handleSmartFilterToggle}
+                        className={`px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm transition-all border ${isSmartFilterActive
+                                ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-amber-100'
+                                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                            }`}
+                    >
+                        {isSmartFilterActive ? <X className="w-4 h-4" /> : <Sparkles className="w-4 h-4 text-amber-500" />}
+                        <span>{isSmartFilterActive ? 'Clear Priority View' : 'Show Priority Orders'}</span>
+                    </button>
+                </div>
+
+                {/* Search Bar */}
+                <div className="relative">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                        <Search className="w-5 h-5" />
+                    </div>
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search by Order ID, Buyer Name, Crop..."
+                        className="w-full bg-white border border-gray-200 rounded-xl pl-12 pr-12 py-3.5 text-gray-700 outline-none focus:ring-2 focus:ring-green-500 shadow-sm transition-all"
+                    />
+                    {searchQuery && (
+                        <button
+                            onClick={() => setSearchQuery("")}
+                            className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -180,8 +245,8 @@ export default function OrdersPage() {
 
             {/* Orders List */}
             <div className="space-y-4">
-                {currentOrders.length > 0 ? (
-                    currentOrders.map(order => (
+                {filteredOrders.length > 0 ? (
+                    filteredOrders.map(order => (
                         <div key={order.id} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                             <div className="p-5">
                                 <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-4">
@@ -226,9 +291,9 @@ export default function OrdersPage() {
                                         <p className="text-xs text-gray-400 font-medium mb-1">Delivery</p>
                                         <div className="flex items-center gap-1.5">
                                             {order.deliveryType === 'Platform Transport' ? (
-                                                <span className="text-lg">🚚</span>
+                                                <Truck className="w-4 h-4 text-gray-600" />
                                             ) : (
-                                                <span className="text-lg">🏪</span>
+                                                <Store className="w-4 h-4 text-gray-600" />
                                             )}
                                             <p className="text-sm font-medium text-gray-700">{order.deliveryType}</p>
                                         </div>

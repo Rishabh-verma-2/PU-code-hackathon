@@ -100,6 +100,14 @@ export default function Navbar() {
                             <span>{language === 'en' ? '🇺🇸 EN' : '🇮🇳 HI'}</span>
                         </button>
 
+                        {/* Dev Dashboard Button (Temporary) */}
+                        <Link href="/dashboard" className="hidden md:block px-4 py-2.5 text-gray-600 hover:text-green-600 font-bold transition-colors">
+                            Dashboard
+                        </Link>
+                        <Link href="/dashboard" className="md:hidden text-sm font-bold text-gray-600 hover:text-green-600 mr-1">
+                            Dash
+                        </Link>
+
                         {/* Desktop Login Button */}
                         <Link href="/login" className="hidden md:block px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-full transition-all shadow-md hover:shadow-green-200">
                             Login

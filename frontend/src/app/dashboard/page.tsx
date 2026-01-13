@@ -8,11 +8,14 @@ import CropPriceRow from "@/components/dashboard/CropPriceRow";
 import PriceTrendModal from "@/components/dashboard/PriceTrendModal";
 import RecentListings from "@/components/dashboard/RecentListings";
 import OrdersSnapshot from "@/components/dashboard/OrdersSnapshot";
+import WeatherModal from "@/components/dashboard/WeatherModal";
 
 import RecentTransactions from "@/components/dashboard/RecentTransactions";
+import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb } from "lucide-react";
 
 export default function DashboardPage() {
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
+    const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
 
     const handleCropClick = (crop: any) => {
         setSelectedCrop(crop);
@@ -26,6 +29,11 @@ export default function DashboardPage() {
                 crop={selectedCrop}
             />
 
+            <WeatherModal
+                isOpen={isWeatherModalOpen}
+                onClose={() => setIsWeatherModalOpen(false)}
+            />
+
             {/* Welcome Section */}
             <div className="bg-gradient-to-r from-green-600 to-green-500 rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
                 <div className="relative z-10 flex items-center justify-between">
@@ -34,13 +42,16 @@ export default function DashboardPage() {
                         <h1 className="text-lg md:text-2xl font-bold leading-tight">Good Morning, Ramesh!</h1>
                     </div>
 
-                    <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl flex-shrink-0">
-                        <span className="text-xl">⛅</span>
+                    <button
+                        onClick={() => setIsWeatherModalOpen(true)}
+                        className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl flex-shrink-0 hover:bg-white/30 transition-colors cursor-pointer"
+                    >
+                        <CloudSun className="w-6 h-6 text-white" />
                         <div className="text-right">
                             <p className="font-bold text-sm leading-none">24°C</p>
                             <p className="text-[10px] text-green-50 opacity-90 hidden sm:block">Partly Cloudy</p>
                         </div>
-                    </div>
+                    </button>
                 </div>
                 {/* Decorative Pattern */}
                 <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-white/10 rounded-full blur-xl"></div>
@@ -53,7 +64,11 @@ export default function DashboardPage() {
                     <StatsCard
                         title="Active Listings"
                         value="12"
-                        icon={<span className="text-xl">🌾</span>}
+                        icon={
+                            <div className="p-2.5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl shadow-lg shadow-green-200 text-white">
+                                <Sprout className="w-5 h-5" />
+                            </div>
+                        }
                         trend="+3 this week"
                         trendUp={true}
                     />
@@ -62,7 +77,11 @@ export default function DashboardPage() {
                     <StatsCard
                         title="New Orders"
                         value="5"
-                        icon={<span className="text-xl">📦</span>}
+                        icon={
+                            <div className="p-2.5 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg shadow-blue-200 text-white">
+                                <Package className="w-5 h-5" />
+                            </div>
+                        }
                         trend="Today"
                         trendUp={true}
                     />
@@ -71,7 +90,11 @@ export default function DashboardPage() {
                     <StatsCard
                         title="Earnings (Jan)"
                         value="₹ 45k"
-                        icon={<span className="text-xl">💰</span>}
+                        icon={
+                            <div className="p-2.5 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl shadow-lg shadow-orange-200 text-white">
+                                <IndianRupee className="w-5 h-5" />
+                            </div>
+                        }
                         trend="+15% vs last month"
                         trendUp={true}
                     />
@@ -80,7 +103,11 @@ export default function DashboardPage() {
                     <StatsCard
                         title="Transport Req"
                         value="2"
-                        icon={<span className="text-xl">🚚</span>}
+                        icon={
+                            <div className="p-2.5 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-xl shadow-lg shadow-purple-200 text-white">
+                                <Truck className="w-5 h-5" />
+                            </div>
+                        }
                         trend="Pending"
                         trendUp={false}
                     />
@@ -91,7 +118,7 @@ export default function DashboardPage() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
                     <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                        📈 Live Market Rates
+                        <TrendingUp className="w-5 h-5 text-green-600" /> Live Market Rates
                     </h2>
                     <Link href="/dashboard/prices" className="text-sm font-bold text-green-600 hover:text-green-700 hover:underline">
                         View All →
@@ -150,7 +177,7 @@ export default function DashboardPage() {
             {/* Recent Activity / Market Highlight */}
             <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4 flex items-start gap-4">
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 text-blue-600">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <Lightbulb className="w-5 h-5" />
                 </div>
                 <div>
                     <h3 className="font-bold text-gray-900 text-sm">Market Insight</h3>

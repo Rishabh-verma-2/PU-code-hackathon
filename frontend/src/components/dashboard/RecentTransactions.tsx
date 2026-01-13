@@ -2,7 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import TransactionDetailsModal, { Transaction } from "./TransactionDetailsModal";
+import TransactionDetailsModal from "./TransactionDetailsModal";
+import { ArrowUpRight, ArrowDownLeft, ChevronRight } from "lucide-react";
+
+interface Transaction {
+    id: string;
+    description: string;
+    amount: string;
+    type: 'credit' | 'debit';
+    status: 'Completed' | 'Pending' | 'Failed';
+    date: string;
+    partyName: string;
+}
 
 const MOCK_TRANSACTIONS: Transaction[] = [
     {
@@ -92,27 +103,31 @@ export default function RecentTransactions({ limit, filter, showTitle = true }: 
                         <div className="flex items-center gap-4">
                             <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 ${txn.type === 'credit' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
                                 }`}>
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    {txn.type === 'credit'
-                                        ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-                                        : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
-                                    }
-                                </svg>
+                                {txn.type === 'credit'
+                                    ? <ArrowDownLeft className="w-5 h-5" />
+                                    : <ArrowUpRight className="w-5 h-5" />
+                                }
                             </div>
                             <div>
                                 <h4 className="font-bold text-gray-900 text-sm group-hover:text-blue-600 transition-colors">{txn.description}</h4>
                                 <p className="text-xs text-gray-500">{txn.date} • {txn.partyName}</p>
                             </div>
                         </div>
-                        <div className="text-right">
-                            <p className={`font-bold ${txn.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
-                                {txn.type === 'credit' ? '+' : '-'} {txn.amount}
-                            </p>
-                            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide mt-1 ${txn.status === 'Completed' ? 'bg-green-50 text-green-600' :
-                                    txn.status === 'Pending' ? 'bg-yellow-50 text-yellow-600' : 'bg-red-50 text-red-600'
-                                }`}>
-                                {txn.status}
-                            </span>
+
+                        <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+                            <div className="flex items-center gap-3 text-right">
+                                <p className={`font-black whitespace-nowrap ${txn.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
+                                    {txn.type === 'credit' ? '+' : '-'} {txn.amount}
+                                </p>
+                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${txn.status === 'Completed' ? 'bg-green-50 text-green-600 border border-green-100' :
+                                    txn.status === 'Pending' ? 'bg-yellow-50 text-yellow-600 border border-yellow-100' : 'bg-red-50 text-red-600 border border-red-100'
+                                    }`}>
+                                    {txn.status}
+                                </span>
+                            </div>
+                            <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-blue-600 transition-colors shrink-0">
+                                <ChevronRight className="w-5 h-5" />
+                            </button>
                         </div>
                     </div>
                 ))}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
+import { Tractor, ShoppingCart } from "lucide-react";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -137,7 +138,7 @@ export default function LoginPage() {
                                     className="w-full p-4 border-2 border-green-100 rounded-xl hover:border-green-600 hover:bg-green-50 transition-all group flex items-center gap-4 text-left"
                                 >
                                     <div className="w-12 h-12 bg-green-100 text-2xl flex items-center justify-center rounded-full group-hover:bg-green-600 group-hover:text-white transition-colors">
-                                        👨‍�
+                                        <Tractor className="w-6 h-6" />
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-gray-900 text-lg">Continue as Farmer</h3>
@@ -150,7 +151,7 @@ export default function LoginPage() {
                                     className="w-full p-4 border-2 border-blue-100 rounded-xl hover:border-blue-600 hover:bg-blue-50 transition-all group flex items-center gap-4 text-left"
                                 >
                                     <div className="w-12 h-12 bg-blue-100 text-2xl flex items-center justify-center rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                                        🛒
+                                        <ShoppingCart className="w-6 h-6" />
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-gray-900 text-lg">Continue as Buyer</h3>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
     LayoutDashboard,
     TrendingUp,
@@ -25,6 +25,7 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     const pathname = usePathname();
+    const router = useRouter();
 
     const [mounted, setMounted] = useState(false);
 
@@ -146,7 +147,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
                 {/* Footer */}
                 <div className="p-4 border-t border-gray-100 pb-safe">
-                    <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 font-bold transition-colors">
+                    <button
+                        onClick={() => {
+                            // Clear any stored auth data (mock)
+                            if (typeof window !== 'undefined') {
+                                localStorage.removeItem('token');
+                                localStorage.removeItem('user');
+                                sessionStorage.clear();
+                            }
+                            router.push('/login');
+                        }}
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 font-bold transition-colors"
+                    >
                         <LogOut className="w-5 h-5" />
                         <span>Logout</span>
                     </button>

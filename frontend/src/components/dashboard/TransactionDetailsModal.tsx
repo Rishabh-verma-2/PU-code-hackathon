@@ -1,8 +1,7 @@
-"use client";
 
-import { useEffect } from "react";
+import { X, Download, Share2, Printer, CheckCircle, AlertCircle, Clock } from "lucide-react";
 
-export interface Transaction {
+interface Transaction {
     id: string;
     description: string;
     amount: string;
@@ -18,71 +17,77 @@ interface TransactionDetailsModalProps {
 }
 
 export default function TransactionDetailsModal({ transaction, onClose }: TransactionDetailsModalProps) {
-    useEffect(() => {
-        document.body.style.overflow = "hidden";
-        return () => {
-            document.body.style.overflow = "unset";
-        };
-    }, []);
+    if (!transaction) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-y-auto relative animate-in fade-in zoom-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
                 {/* Header */}
-                <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-                    <h2 className="text-lg font-bold text-gray-900">Transaction Details</h2>
+                <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                    <h3 className="font-bold text-gray-900">Transaction Details</h3>
                     <button
                         onClick={onClose}
-                        className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded-full transition-colors"
+                        className="p-1 hover:bg-gray-200 rounded-full text-gray-500 transition-colors"
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="p-6 space-y-6">
-                    {/* Amount & Status */}
-                    <div className="text-center">
-                        <p className="text-sm text-gray-500 mb-1">Total Amount</p>
-                        <h1 className={`text-4xl font-bold mb-2 ${transaction.type === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>
-                            {transaction.type === 'credit' ? '+' : '-'} {transaction.amount}
-                        </h1>
-                        <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${transaction.status === 'Completed' ? 'bg-green-50 text-green-600' :
-                                transaction.status === 'Pending' ? 'bg-yellow-50 text-yellow-600' : 'bg-red-50 text-red-600'
+                {/* Body */}
+                <div className="p-6">
+                    <div className="flex flex-col items-center mb-8">
+                        <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 ${transaction.type === 'credit' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
                             }`}>
+                            <span className="text-2xl font-bold">
+                                {transaction.type === 'credit' ? '+' : '-'}
+                            </span>
+                        </div>
+                        <h2 className={`text-3xl font-black ${transaction.type === 'credit' ? 'text-green-600' : 'text-gray-900'
+                            }`}>
+                            {transaction.amount}
+                        </h2>
+                        <span className={`mt-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide flex items-center gap-1 ${transaction.status === 'Completed' ? 'bg-green-50 text-green-600 border border-green-100' :
+                                transaction.status === 'Pending' ? 'bg-amber-50 text-amber-600 border border-amber-100' :
+                                    'bg-red-50 text-red-600 border border-red-100'
+                            }`}>
+                            {transaction.status === 'Completed' && <CheckCircle className="w-3 h-3" />}
+                            {transaction.status === 'Pending' && <Clock className="w-3 h-3" />}
+                            {transaction.status === 'Failed' && <AlertCircle className="w-3 h-3" />}
                             {transaction.status}
                         </span>
                     </div>
 
-                    {/* Details Grid */}
-                    <div className="border border-gray-100 rounded-lg divide-y divide-gray-100">
-                        <div className="grid grid-cols-2 p-3">
+                    <div className="space-y-4">
+                        <div className="flex justify-between py-3 border-b border-gray-50">
                             <span className="text-sm text-gray-500">Transaction ID</span>
-                            <span className="text-sm font-bold text-gray-900 text-right">{transaction.id}</span>
+                            <span className="text-sm font-mono font-medium text-gray-900">{transaction.id}</span>
                         </div>
-                        <div className="grid grid-cols-2 p-3">
+                        <div className="flex justify-between py-3 border-b border-gray-50">
                             <span className="text-sm text-gray-500">Date & Time</span>
-                            <span className="text-sm font-bold text-gray-900 text-right">{transaction.date}</span>
+                            <span className="text-sm font-medium text-gray-900">{transaction.date}</span>
                         </div>
-                        <div className="grid grid-cols-2 p-3">
-                            <span className="text-sm text-gray-500">Party / Entity</span>
-                            <span className="text-sm font-bold text-gray-900 text-right">{transaction.partyName}</span>
+                        <div className="flex justify-between py-3 border-b border-gray-50">
+                            <span className="text-sm text-gray-500">Party Name</span>
+                            <span className="text-sm font-medium text-gray-900">{transaction.partyName}</span>
                         </div>
-                        <div className="grid grid-cols-2 p-3">
-                            <span className="text-sm text-gray-500">Payment Type</span>
-                            <span className="text-sm font-bold text-gray-900 text-right capitalize">{transaction.type}</span>
+                        <div className="py-3">
+                            <span className="text-sm text-gray-500 block mb-1">Description</span>
+                            <p className="text-sm font-medium text-gray-900 leading-relaxed">
+                                {transaction.description}
+                            </p>
                         </div>
                     </div>
+                </div>
 
-                    <div className="bg-blue-50 p-3 rounded-lg flex gap-3 items-start">
-                        <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <p className="text-sm text-blue-800 leading-relaxed">
-                            <span className="font-bold">Note:</span> {transaction.description}
-                        </p>
-                    </div>
-
-                    <button className="w-full py-3 rounded-lg border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        Download Receipt
+                {/* Footer / Actions */}
+                <div className="p-4 bg-gray-50 border-t border-gray-100 grid grid-cols-2 gap-3">
+                    <button className="flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        <Download className="w-4 h-4" />
+                        Receipt
+                    </button>
+                    <button className="flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        <Share2 className="w-4 h-4" />
+                        Share
                     </button>
                 </div>
             </div>

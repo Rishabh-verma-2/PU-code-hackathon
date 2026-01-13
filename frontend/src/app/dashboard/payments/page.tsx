@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
+import {
+    Wallet, CreditCard, ArrowUpRight, ArrowDownLeft,
+    Download, Search, Filter, Sparkles, X, ArrowLeft,
+    TrendingUp, History, CheckCircle, ChevronRight
+} from "lucide-react";
+import TransactionDetailsModal from "@/components/dashboard/TransactionDetailsModal";
 
 interface Transaction {
     id: string;
@@ -63,78 +69,163 @@ const MOCK_TRANSACTIONS: Transaction[] = [
 
 export default function PaymentsPage() {
     const [filter, setFilter] = useState<'Today' | 'Week' | 'Month'>('Month');
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isSmartFilterActive, setIsSmartFilterActive] = useState(false);
+    const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
 
-    // Mock filtering logic
-    const displayedTransactions = filter === 'Today'
-        ? MOCK_TRANSACTIONS.slice(0, 2)
-        : filter === 'Week'
-            ? MOCK_TRANSACTIONS.slice(0, 4)
-            : MOCK_TRANSACTIONS;
+    const filteredTransactions = useMemo(() => {
+        let result = MOCK_TRANSACTIONS;
+
+        // 1. Text Search
+        if (searchQuery) {
+            const lowerQuery = searchQuery.toLowerCase();
+            result = result.filter(t =>
+                t.description.toLowerCase().includes(lowerQuery) ||
+                t.id.toLowerCase().includes(lowerQuery) ||
+                t.partyName.toLowerCase().includes(lowerQuery)
+            );
+        }
+
+        // 2. Smart Filter (High Value Credits > 10k)
+        if (isSmartFilterActive) {
+            result = result.filter(t =>
+                t.type === 'credit' &&
+                parseInt(t.amount.replace(/[₹, ]/g, '')) > 10000
+            );
+        } else {
+            // Only apply time filter if smart filter is OFF
+            if (filter === 'Today') {
+                result = result.slice(0, 2);
+            } else if (filter === 'Week') {
+                result = result.slice(0, 4);
+            }
+        }
+
+        return result;
+    }, [searchQuery, isSmartFilterActive, filter]);
+
+    const handleSmartFilterToggle = () => {
+        setIsSmartFilterActive(!isSmartFilterActive);
+        if (!isSmartFilterActive) {
+            setFilter('Month');
+        }
+    };
 
     return (
         <div className="p-4 md:p-6 pb-24 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                    <Link href="/dashboard" className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600">
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
-                    </Link>
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Payments & Earnings</h1>
-                        <p className="text-sm text-gray-500">Track your wallet balance and transaction history</p>
+            {/* Header & Controls */}
+            <div className="flex flex-col gap-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                        <Link href="/dashboard" className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600">
+                            <ArrowLeft className="w-6 h-6" />
+                        </Link>
+                        <div>
+                            <h1 className="text-2xl font-black text-gray-900">Payments & Earnings</h1>
+                            <p className="text-sm text-gray-500 font-medium">Track your wallet balance and transactions</p>
+                        </div>
                     </div>
-                </div>
-                <div className="flex gap-2 bg-gray-100 p-1 rounded-lg self-start">
-                    {(['Today', 'Week', 'Month'] as const).map((f) => (
+
+                    <div className="flex items-center gap-3">
+                        <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
+                            {(['Today', 'Week', 'Month'] as const).map((f) => (
+                                <button
+                                    key={f}
+                                    onClick={() => setFilter(f)}
+                                    disabled={isSmartFilterActive}
+                                    className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all ${filter === f && !isSmartFilterActive
+                                        ? 'bg-white text-gray-900 shadow-sm'
+                                        : 'text-gray-500 hover:text-gray-700 disabled:opacity-50'
+                                        }`}
+                                >
+                                    {f}
+                                </button>
+                            ))}
+                        </div>
+
                         <button
-                            key={f}
-                            onClick={() => setFilter(f)}
-                            className={`px-4 py-1.5 text-xs font-bold rounded-md transition-all ${filter === f ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                            onClick={handleSmartFilterToggle}
+                            className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-sm transition-all border ${isSmartFilterActive
+                                ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-amber-100'
+                                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                                 }`}
                         >
-                            This {f}
+                            {isSmartFilterActive ? <X className="w-4 h-4" /> : <Sparkles className="w-4 h-4 text-amber-500" />}
+                            <span className="hidden md:inline">{isSmartFilterActive ? 'Clear Filter' : 'High Value'}</span>
                         </button>
-                    ))}
+                    </div>
+                </div>
+
+                {/* Search Bar */}
+                <div className="relative">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                        <Search className="w-5 h-5" />
+                    </div>
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search transactions by Description, ID or Name..."
+                        className="w-full bg-white border border-gray-200 rounded-xl pl-12 pr-12 py-3.5 text-gray-700 outline-none focus:ring-2 focus:ring-green-500 shadow-sm transition-all"
+                    />
+                    {searchQuery && (
+                        <button
+                            onClick={() => setSearchQuery("")}
+                            className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    )}
                 </div>
             </div>
 
             {/* Wallet & Stats */}
             <div className="grid md:grid-cols-3 gap-6">
                 {/* Main Wallet Card */}
-                <div className="md:col-span-1 bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                <div className="md:col-span-1 bg-gradient-to-br from-green-900 to-green-800 rounded-2xl p-6 text-white shadow-xl shadow-green-900/20 relative overflow-hidden">
                     <div className="relative z-10">
-                        <p className="text-gray-400 text-sm font-medium mb-1">Total Wallet Balance</p>
-                        <h2 className="text-4xl font-bold mb-6">₹ 45,150</h2>
+                        <div className="flex items-center gap-2 mb-2 opacity-80">
+                            <Wallet className="w-4 h-4" />
+                            <p className="text-sm font-medium">Total Wallet Balance</p>
+                        </div>
+                        <h2 className="text-4xl font-black mb-8 tracking-tight">₹ 45,150</h2>
 
                         <div className="flex gap-3">
-                            <button className="flex-1 bg-green-500 text-white py-2 rounded-lg font-bold text-sm hover:bg-green-600 transition-colors">
+                            <button className="flex-1 bg-white text-green-900 py-2.5 rounded-lg font-bold text-sm hover:bg-green-50 transition-colors flex items-center justify-center gap-2">
+                                <ArrowUpRight className="w-4 h-4" />
                                 Withdraw
                             </button>
-                            <button className="flex-1 bg-white/10 text-white py-2 rounded-lg font-bold text-sm hover:bg-white/20 transition-colors">
-                                Add Money
+                            <button className="flex-1 bg-green-700/50 text-white py-2.5 rounded-lg font-bold text-sm hover:bg-green-700 transition-colors flex items-center justify-center gap-2">
+                                <ArrowDownLeft className="w-4 h-4" />
+                                Add
                             </button>
                         </div>
                     </div>
                     {/* Decorative Circle */}
-                    <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/5 rounded-full blur-2xl"></div>
+                    <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-3xl"></div>
+                    <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/20 to-transparent"></div>
                 </div>
 
                 {/* Stats */}
                 <div className="md:col-span-2 grid grid-cols-2 gap-4">
-                    <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                        <div className="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center text-green-600 mb-3">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                        <div className="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600 mb-4">
+                            <CheckCircle className="w-6 h-6" />
                         </div>
-                        <p className="text-gray-400 text-xs font-bold uppercase tracking-wider">Completed Payments</p>
-                        <h3 className="text-2xl font-bold text-gray-900 mt-1">₹ 2,15,400</h3>
-                        <p className="text-xs text-green-600 mt-1 font-medium">+12% vs last month</p>
+                        <p className="text-gray-400 text-xs font-bold uppercase tracking-wider">Completed Earnings</p>
+                        <h3 className="text-2xl font-black text-gray-900 mt-1">₹ 2,15,400</h3>
+                        <div className="flex items-center gap-1 text-xs text-green-600 mt-2 font-bold">
+                            <TrendingUp className="w-3 h-3" />
+                            <span>+12% vs last month</span>
+                        </div>
                     </div>
-                    <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                        <div className="w-10 h-10 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600 mb-3">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                        <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center text-amber-600 mb-4">
+                            <History className="w-6 h-6" />
                         </div>
                         <p className="text-gray-400 text-xs font-bold uppercase tracking-wider">Pending Payments</p>
-                        <h3 className="text-2xl font-bold text-gray-900 mt-1">₹ 1,80,000</h3>
-                        <p className="text-xs text-yellow-600 mt-1 font-medium">From 1 active order</p>
+                        <h3 className="text-2xl font-black text-gray-900 mt-1">₹ 1,80,000</h3>
+                        <p className="text-xs text-amber-600 mt-2 font-bold">From 1 active order</p>
                     </div>
                 </div>
             </div>
@@ -146,37 +237,53 @@ export default function PaymentsPage() {
                     <button className="text-sm font-bold text-blue-600 hover:text-blue-700">Download Statement</button>
                 </div>
                 <div className="divide-y divide-gray-100">
-                    {displayedTransactions.map((txn) => (
-                        <div key={txn.id} className="p-4 hover:bg-gray-50 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div className="flex items-center gap-4">
-                                <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${txn.type === 'credit' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
-                                    }`}>
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        {txn.type === 'credit'
-                                            ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-                                            : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
-                                        }
-                                    </svg>
+                    {filteredTransactions.length > 0 ? (
+                        filteredTransactions.map((txn) => (
+                            <div
+                                key={txn.id}
+                                onClick={() => setSelectedTransaction(txn)}
+                                className="cursor-pointer p-4 hover:bg-gray-50 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+                            >
+                                <div className="flex items-center gap-4">
+                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${txn.type === 'credit' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'
+                                        }`}>
+                                        {txn.type === 'credit' ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-gray-900 text-sm">{txn.description}</h4>
+                                        <p className="text-xs text-gray-500 font-medium">{txn.date} • {txn.partyName}</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h4 className="font-bold text-gray-900 text-sm">{txn.description}</h4>
-                                    <p className="text-xs text-gray-500">{txn.date} • {txn.partyName}</p>
+                                <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-3 text-right">
+                                        <p className={`font-black whitespace-nowrap ${txn.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
+                                            {txn.type === 'credit' ? '+' : '-'} {txn.amount}
+                                        </p>
+                                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${txn.status === 'Completed' ? 'bg-green-50 text-green-600 border border-green-100' :
+                                            txn.status === 'Pending' ? 'bg-amber-50 text-amber-600 border border-amber-100' : 'bg-red-50 text-red-600 border border-red-100'
+                                            }`}>
+                                            {txn.status}
+                                        </span>
+                                    </div>
+                                    <button className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-blue-600 transition-colors shrink-0">
+                                        <ChevronRight className="w-5 h-5" />
+                                    </button>
                                 </div>
                             </div>
-                            <div className="text-right">
-                                <p className={`font-bold ${txn.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
-                                    {txn.type === 'credit' ? '+' : '-'} {txn.amount}
-                                </p>
-                                <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide mt-1 ${txn.status === 'Completed' ? 'bg-green-50 text-green-600' :
-                                        txn.status === 'Pending' ? 'bg-yellow-50 text-yellow-600' : 'bg-red-50 text-red-600'
-                                    }`}>
-                                    {txn.status}
-                                </span>
-                            </div>
+                        ))
+                    ) : (
+                        <div className="py-12 flex flex-col items-center justify-center text-gray-400">
+                            <span className="text-4xl mb-2 opacity-30">🔍</span>
+                            <p className="text-sm font-medium">No transactions found</p>
                         </div>
-                    ))}
+                    )}
                 </div>
             </div>
+            {/* Transaction Details Modal */}
+            <TransactionDetailsModal
+                transaction={selectedTransaction!}
+                onClose={() => setSelectedTransaction(null)}
+            />
         </div>
     );
 }
