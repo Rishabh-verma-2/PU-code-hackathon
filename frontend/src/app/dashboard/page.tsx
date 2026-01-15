@@ -3,14 +3,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import StatsCard from "@/components/dashboard/StatsCard";
-import CropPriceRow from "@/components/dashboard/CropPriceRow";
-import PriceTrendModal from "@/components/dashboard/PriceTrendModal";
-import RecentListings from "@/components/dashboard/RecentListings";
-import OrdersSnapshot from "@/components/dashboard/OrdersSnapshot";
-import WeatherModal from "@/components/dashboard/WeatherModal";
+import StatsCard from "@/components/dashboard/farmer/StatsCard";
+import CropPriceRow from "@/components/dashboard/farmer/CropPriceRow";
+import PriceTrendModal from "@/components/dashboard/farmer/PriceTrendModal";
+import RecentListings from "@/components/dashboard/farmer/RecentListings";
+import OrdersSnapshot from "@/components/dashboard/farmer/OrdersSnapshot";
+import WeatherModal from "@/components/dashboard/farmer/WeatherModal";
 
-import RecentTransactions from "@/components/dashboard/RecentTransactions";
+import RecentTransactions from "@/components/dashboard/farmer/RecentTransactions";
 import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb } from "lucide-react";
 
 export default function DashboardPage() {

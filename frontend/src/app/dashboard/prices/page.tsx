@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState, useMemo } from "react";
-import CropPriceRow from "@/components/dashboard/CropPriceRow";
-import PriceTrendModal from "@/components/dashboard/PriceTrendModal";
+import CropPriceRow from "@/components/dashboard/farmer/CropPriceRow";
+import PriceTrendModal from "@/components/dashboard/farmer/PriceTrendModal";
 import { Search, Sparkles, Filter, X } from "lucide-react";
 
 // Mock Data
@@ -117,8 +117,8 @@ export default function MarketPricesPage() {
                     <button
                         onClick={handleSmartSearch}
                         className={`px-6 py-4 rounded-xl font-bold flex items-center gap-2 shadow-lg transition-all transform active:scale-95 ${isSmartSearchActive
-                                ? 'bg-red-50 text-red-600 border border-red-100 hover:bg-red-100'
-                                : 'bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white shadow-green-200'
+                            ? 'bg-red-50 text-red-600 border border-red-100 hover:bg-red-100'
+                            : 'bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white shadow-green-200'
                             }`}
                     >
                         {isSmartSearchActive ? <X className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}

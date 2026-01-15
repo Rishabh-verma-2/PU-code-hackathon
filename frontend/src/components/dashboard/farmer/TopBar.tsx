@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Sprout, Menu, User, X } from "lucide-react";
-import Sidebar from "@/components/dashboard/Sidebar";
+import Sidebar from "@/components/dashboard/farmer/Sidebar";
 
 export default function TopBar() {
     const [language, setLanguage] = useState<'en' | 'hi'>('en');

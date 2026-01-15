@@ -107,8 +107,8 @@ const MOCK_ORDERS: Order[] = [
     }
 ];
 
-import OrderBillModal from "@/components/dashboard/OrderBillModal";
-import OrderDetailsModal from "@/components/dashboard/OrderDetailsModal";
+import OrderBillModal from "@/components/dashboard/farmer/OrderBillModal";
+import OrderDetailsModal from "@/components/dashboard/farmer/OrderDetailsModal";
 
 export default function OrdersPage() {
     const [activeTab, setActiveTab] = useState<OrderStatus | 'All'>('New');
@@ -188,8 +188,8 @@ export default function OrdersPage() {
                     <button
                         onClick={handleSmartFilterToggle}
                         className={`px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm transition-all border ${isSmartFilterActive
-                                ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-amber-100'
-                                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                            ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-amber-100'
+                            : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                             }`}
                     >
                         {isSmartFilterActive ? <X className="w-4 h-4" /> : <Sparkles className="w-4 h-4 text-amber-500" />}

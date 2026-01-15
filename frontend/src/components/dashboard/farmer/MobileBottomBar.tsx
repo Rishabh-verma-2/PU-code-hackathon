@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { House, Sprout, PlusCircle, Package, Wallet } from "lucide-react";
-import AddListingModal from "@/components/dashboard/AddListingModal";
+import AddListingModal from "@/components/dashboard/farmer/AddListingModal";
 
 export default function MobileBottomBar() {
     const pathname = usePathname();

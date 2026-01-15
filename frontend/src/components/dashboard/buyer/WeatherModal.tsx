@@ -20,9 +20,9 @@ export default function WeatherModal({ isOpen, onClose }: WeatherModalProps) {
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+            <div className="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
                 {/* Header */}
-                <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-6 text-white relative">
+                <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-5 text-white relative">
                     <button
                         onClick={onClose}
                         className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-full transition-colors"
@@ -32,39 +32,39 @@ export default function WeatherModal({ isOpen, onClose }: WeatherModalProps) {
 
                     <div className="flex flex-col items-center mt-2">
                         <span className="text-blue-100 font-bold mb-2 flex items-center gap-2">
-                            <MapPinIcon className="w-4 h-4" /> Honeypur, India
+                            <MapPinIcon className="w-4 h-4" /> Bangalore, KA
                         </span>
                         <div className="flex items-center justify-center gap-4">
-                            <CloudSun className="w-20 h-20 text-yellow-300" />
+                            <CloudSun className="w-16 h-16 text-yellow-300" />
                             <div className="text-center">
-                                <h2 className="text-6xl font-black">24°</h2>
-                                <p className="text-xl font-medium text-blue-100">Partly Cloudy</p>
+                                <h2 className="text-5xl font-black">28°</h2>
+                                <p className="text-lg font-medium text-blue-100">Sunny</p>
                             </div>
                         </div>
                     </div>
 
                     {/* Quick Weather Stats - Grid */}
-                    <div className="grid grid-cols-3 gap-4 mt-8">
-                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-3 flex flex-col items-center">
+                    <div className="grid grid-cols-3 gap-3 mt-6">
+                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2.5 flex flex-col items-center">
                             <Wind className="w-5 h-5 text-blue-100 mb-1" />
-                            <span className="text-sm font-bold">12 km/h</span>
+                            <span className="text-sm font-bold">10 km/h</span>
                             <span className="text-xs text-blue-200">Wind</span>
                         </div>
-                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-3 flex flex-col items-center">
+                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2.5 flex flex-col items-center">
                             <Droplets className="w-5 h-5 text-blue-100 mb-1" />
-                            <span className="text-sm font-bold">45%</span>
+                            <span className="text-sm font-bold">40%</span>
                             <span className="text-xs text-blue-200">Humidity</span>
                         </div>
-                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-3 flex flex-col items-center">
+                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2.5 flex flex-col items-center">
                             <Thermometer className="w-5 h-5 text-blue-100 mb-1" />
-                            <span className="text-sm font-bold">1012 hPa</span>
+                            <span className="text-sm font-bold">1015 hPa</span>
                             <span className="text-xs text-blue-200">Pressure</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Forecast Section */}
-                <div className="p-6 bg-white">
+                <div className="p-5 bg-white">
                     <h3 className="text-gray-900 font-bold mb-4 flex items-center gap-2">
                         <Calendar className="w-5 h-5 text-blue-500" /> 7-Day Forecast
                     </h3>

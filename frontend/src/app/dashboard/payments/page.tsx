@@ -7,7 +7,7 @@ import {
     Download, Search, Filter, Sparkles, X, ArrowLeft,
     TrendingUp, History, CheckCircle, ChevronRight
 } from "lucide-react";
-import TransactionDetailsModal from "@/components/dashboard/TransactionDetailsModal";
+import TransactionDetailsModal from "@/components/dashboard/farmer/TransactionDetailsModal";
 
 interface Transaction {
     id: string;
