@@ -3,13 +3,17 @@
 import { use, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, MapPin, Star, ShieldCheck, Truck, Scale, Calendar, Award, ShoppingCart, TrendingUp, Zap, Clock } from "lucide-react";
 import { ALL_LISTINGS } from "@/lib/mockData";
 import PriceTrendModal from "@/components/dashboard/buyer/PriceTrendModal";
+import { useCart } from "@/context/CartContext";
 
 export default function ListingDetailsPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
+    const router = useRouter();
     const [isTrendModalOpen, setIsTrendModalOpen] = useState(false);
+    const { addToCart } = useCart();
 
     const listingId = parseInt(id);
     const listing = ALL_LISTINGS.find((l) => l.id === listingId);
@@ -200,11 +204,38 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
                     {/* Action Buttons - Sticky Bottom on Mobile */}
                     <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-50 md:static md:bg-transparent md:border-0 md:shadow-none md:p-0">
                         <div className="flex gap-4 max-w-6xl mx-auto">
-                            <button className="flex-1 bg-white border-2 border-blue-600 text-blue-700 font-bold py-3.5 rounded-xl hover:bg-blue-50 transition-colors flex items-center justify-center gap-2">
+                            <button
+                                onClick={() => {
+                                    addToCart({
+                                        id: listing.id,
+                                        name: `${listing.variety} ${listing.name}`,
+                                        price: listing.price,
+                                        quantity: 1,
+                                        image: listing.image,
+                                        seller: listing.seller,
+                                        location: listing.location
+                                    });
+                                }}
+                                className="flex-1 bg-white border-2 border-blue-600 text-blue-700 font-bold py-3.5 rounded-xl hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+                            >
                                 <ShoppingCart className="w-5 h-5" />
                                 Add to Cart
                             </button>
-                            <button className="flex-1 bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200">
+                            <button
+                                onClick={() => {
+                                    const itemData = {
+                                        id: listing.id,
+                                        name: `${listing.variety} ${listing.name}`,
+                                        price: listing.price,
+                                        quantity: 1,
+                                        image: listing.image,
+                                        seller: listing.seller,
+                                        location: listing.location
+                                    };
+                                    router.push(`/dashboard/buyer/checkout?item=${encodeURIComponent(JSON.stringify(itemData))}`);
+                                }}
+                                className="flex-1 bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
+                            >
                                 Buy Now
                             </button>
                         </div>

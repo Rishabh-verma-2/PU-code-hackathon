@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LineChart, ShoppingCart, Package, User } from "lucide-react";
+import { Home, LineChart, ShoppingCart, Package, Settings } from "lucide-react";
 
 export default function BuyerBottomBar() {
     const pathname = usePathname();
@@ -33,9 +33,9 @@ export default function BuyerBottomBar() {
             exact: false
         },
         {
-            name: "Profile",
-            href: "/dashboard/buyer/profile",
-            icon: User,
+            name: "Settings",
+            href: "/dashboard/buyer/settings",
+            icon: Settings,
             exact: false
         },
     ];
@@ -54,8 +54,8 @@ export default function BuyerBottomBar() {
                             key={link.name}
                             href={link.href}
                             className={`flex flex-col items-center gap-1 min-w-[64px] transition-colors ${isActive
-                                    ? "text-blue-600 font-bold"
-                                    : "text-gray-500 hover:text-gray-900"
+                                ? "text-blue-600 font-bold"
+                                : "text-gray-500 hover:text-gray-900"
                                 }`}
                         >
                             <div className={`p-1.5 rounded-xl transition-all ${isActive ? "bg-blue-50" : ""

@@ -3,9 +3,13 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bell, User, X, Menu } from "lucide-react";
+import { Bell, User, X, Menu, ShoppingCart } from "lucide-react";
 
-export default function BuyerTopBar() {
+interface BuyerTopBarProps {
+    onMenuClick?: () => void;
+}
+
+export default function BuyerTopBar({ onMenuClick }: BuyerTopBarProps) {
     const [showNotifications, setShowNotifications] = useState(false);
 
     const notifications = [
@@ -30,7 +34,8 @@ export default function BuyerTopBar() {
             {/* Left: Hamburger & User Profile */}
             <div className="flex items-center gap-3">
                 <button
-                    className="p-2 -ml-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
+                    onClick={onMenuClick}
+                    className="p-2 -ml-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors md:hidden"
                 >
                     <Menu className="w-6 h-6" />
                 </button>
@@ -50,12 +55,12 @@ export default function BuyerTopBar() {
             </div>
 
             {/* Right: Actions */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1">
                 {/* Notifications */}
                 <div className="relative">
                     <button
                         onClick={() => setShowNotifications(!showNotifications)}
-                        className={`relative p-2 rounded-full transition-colors ${showNotifications ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'}`}
+                        className={`relative p-1 rounded-full transition-colors ${showNotifications ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'}`}
                     >
                         <Bell className="w-6 h-6" />
                         <span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
@@ -100,9 +105,18 @@ export default function BuyerTopBar() {
                 {/* Profile Button (Mobile/Desktop Backup) */}
                 <Link
                     href="/dashboard/buyer/profile"
-                    className="p-2 rounded-full text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                    className="p-1 rounded-full text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
                 >
                     <User className="w-6 h-6" />
+                </Link>
+
+                <Link
+                    href="/dashboard/buyer/cart"
+                    className="p-1 rounded-full text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors relative"
+                >
+                    <ShoppingCart className="w-6 h-6" />
+                    {/* Optional badge code if needed later */}
+                    {/* <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span> */}
                 </Link>
             </div>
         </header>
