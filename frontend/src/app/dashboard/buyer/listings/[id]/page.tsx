@@ -1,0 +1,223 @@
+"use client";
+
+import { use, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, MapPin, Star, ShieldCheck, Truck, Scale, Calendar, Award, ShoppingCart, TrendingUp, Zap, Clock } from "lucide-react";
+import { ALL_LISTINGS } from "@/lib/mockData";
+import PriceTrendModal from "@/components/dashboard/buyer/PriceTrendModal";
+
+export default function ListingDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = use(params);
+    const [isTrendModalOpen, setIsTrendModalOpen] = useState(false);
+
+    const listingId = parseInt(id);
+    const listing = ALL_LISTINGS.find((l) => l.id === listingId);
+
+    if (!listing) {
+        return (
+            <div className="p-6 text-center">
+                <h1 className="text-2xl font-bold text-gray-800">Listing Not Found</h1>
+                <Link href="/dashboard/buyer/listings" className="text-blue-600 hover:underline mt-4 block">
+                    ← Back to Listings
+                </Link>
+            </div>
+        );
+    }
+
+    // Mock trend data for modal
+    const trendData = {
+        name: `${listing.variety} ${listing.name}`,
+        price: listing.price,
+        unit: listing.unit,
+        trend: 'up' as const,
+        updatedAt: 'Just now'
+    };
+
+    return (
+        <div className="p-4 md:p-8 pb-24 max-w-6xl mx-auto space-y-6">
+            {/* Back Button */}
+            <Link href="/dashboard/buyer/listings" className="inline-flex items-center text-gray-500 hover:text-blue-600 transition-colors font-medium">
+                <ArrowLeft className="w-4 h-4 mr-2" /> Back to Listings
+            </Link>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Left Column: Images */}
+                <div className="space-y-4">
+                    <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                        <Image
+                            src={listing.image}
+                            alt={listing.name}
+                            fill
+                            className="object-cover"
+                            priority
+                            unoptimized
+                        />
+                        {/* Status Badge */}
+                        <div className={`absolute top-4 left-4 px-3 py-1 text-white text-xs font-bold rounded-full shadow-md ${listing.status === 'Featured' ? 'bg-[#00b207]' :
+                            listing.status === 'Low Stock' ? 'bg-orange-500' :
+                                'bg-blue-500'
+                            }`}>
+                            {listing.status || 'Active'}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Right Column: Details */}
+                <div className="space-y-6">
+                    <div>
+                        <div className="flex items-start justify-between">
+                            <div>
+                                <h1 className="text-3xl font-extrabold text-gray-900">{listing.variety} {listing.name}</h1>
+                                <p className="text-gray-500 mt-1 flex items-center gap-1">
+                                    <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide">{listing.category}</span>
+                                    <span>•</span>
+                                    <span>Posted on {listing.postedAt}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mt-4 flex items-end justify-between">
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-4xl font-black text-blue-600">₹ {listing.price}</span>
+                                <span className="text-lg text-gray-500 font-medium">/ {listing.unit}</span>
+                            </div>
+                            <button
+                                onClick={() => setIsTrendModalOpen(true)}
+                                className="flex items-center gap-1.5 text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-sm font-bold transition-all border border-blue-200 shadow-sm animate-pulse"
+                            >
+                                <TrendingUp className="w-4 h-4" />
+                                Price History
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Seller Card */}
+                    <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <div className="flex items-center justify-between mb-3">
+                            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Seller Information</h3>
+                            <div className="flex items-center gap-1 text-green-600 bg-green-50 px-2 py-1 rounded-lg">
+                                <ShieldCheck className="w-4 h-4" />
+                                <span className="text-xs font-bold">Verified Farmer</span>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg">
+                                {listing.seller.charAt(0)}
+                            </div>
+                            <div>
+                                <p className="font-bold text-gray-900">{listing.seller}</p>
+                                <div className="flex items-center gap-3 text-sm text-gray-500 mt-0.5">
+                                    <span className="flex items-center gap-1">
+                                        <MapPin className="w-3.5 h-3.5" />
+                                        {listing.location} ({listing.distance} km)
+                                    </span>
+                                    <span className="flex items-center gap-1 text-yellow-500">
+                                        <Star className="w-3.5 h-3.5 fill-current" />
+                                        {listing.rating}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Delivery Options */}
+                    <div>
+                        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-3">Delivery Options</h3>
+                        <div className="space-y-3">
+                            <div className="flex items-center gap-4 p-3 border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50/30 transition-colors cursor-pointer group">
+                                <div className="p-2 bg-gray-100 rounded-lg group-hover:bg-blue-100 text-gray-600 group-hover:text-blue-600 transition-colors">
+                                    <Truck className="w-5 h-5" />
+                                </div>
+                                <div className="flex-1">
+                                    <div className="flex justify-between items-center mb-0.5">
+                                        <p className="font-bold text-gray-900">Standard Delivery</p>
+                                        <span className="text-sm font-bold text-green-600">Free</span>
+                                    </div>
+                                    <p className="text-xs text-gray-500 flex items-center gap-1">
+                                        <Clock className="w-3 h-3" /> 3-5 Business Days
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-4 p-3 border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50/30 transition-colors cursor-pointer group">
+                                <div className="p-2 bg-gray-100 rounded-lg group-hover:bg-blue-100 text-gray-600 group-hover:text-blue-600 transition-colors">
+                                    <Zap className="w-5 h-5" />
+                                </div>
+                                <div className="flex-1">
+                                    <div className="flex justify-between items-center mb-0.5">
+                                        <p className="font-bold text-gray-900">Express Delivery</p>
+                                        <span className="text-sm font-bold text-gray-900">₹ 450</span>
+                                    </div>
+                                    <p className="text-xs text-gray-500 flex items-center gap-1">
+                                        <Clock className="w-3 h-3" /> 1-2 Business Days
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Specifications Grid */}
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                            <div className="flex items-center gap-2 text-gray-500 mb-1">
+                                <Scale className="w-4 h-4" />
+                                <span className="text-xs font-medium">Total Quantity</span>
+                            </div>
+                            <p className="font-bold text-gray-900">{listing.quantity} {listing.unit}</p>
+                        </div>
+                        <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                            <div className="flex items-center gap-2 text-gray-500 mb-1">
+                                <Calendar className="w-4 h-4" />
+                                <span className="text-xs font-medium">Harvest Date</span>
+                            </div>
+                            <p className="font-bold text-gray-900">{listing.harvestDate}</p>
+                        </div>
+                        <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                            <div className="flex items-center gap-2 text-gray-500 mb-1">
+                                <Award className="w-4 h-4" />
+                                <span className="text-xs font-medium">Quality/Grade</span>
+                            </div>
+                            <p className="font-bold text-gray-900">{listing.variety}</p>
+                        </div>
+                        <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                            <div className="flex items-center gap-2 text-gray-500 mb-1">
+                                <Truck className="w-4 h-4" />
+                                <span className="text-xs font-medium">Shelf Life</span>
+                            </div>
+                            <p className="font-bold text-gray-900">{listing.shelfLife}</p>
+                        </div>
+                    </div>
+
+                    {/* Description */}
+                    <div>
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">Description</h3>
+                        <p className="text-gray-600 leading-relaxed text-sm">
+                            {listing.description}
+                        </p>
+                    </div>
+
+                    {/* Action Buttons - Sticky Bottom on Mobile */}
+                    <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-50 md:static md:bg-transparent md:border-0 md:shadow-none md:p-0">
+                        <div className="flex gap-4 max-w-6xl mx-auto">
+                            <button className="flex-1 bg-white border-2 border-blue-600 text-blue-700 font-bold py-3.5 rounded-xl hover:bg-blue-50 transition-colors flex items-center justify-center gap-2">
+                                <ShoppingCart className="w-5 h-5" />
+                                Add to Cart
+                            </button>
+                            <button className="flex-1 bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200">
+                                Buy Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Price Trend Modal */}
+            <PriceTrendModal
+                isOpen={isTrendModalOpen}
+                onClose={() => setIsTrendModalOpen(false)}
+                crop={trendData}
+            />
+        </div>
+    );
+}

@@ -16,6 +16,7 @@ interface PriceTrendModalProps {
 
 export default function PriceTrendModal({ isOpen, onClose, crop }: PriceTrendModalProps) {
     const [timeRange, setTimeRange] = useState<'1D' | '7D' | '1M'>('7D');
+    const [selectedPoint, setSelectedPoint] = useState<{ x: number, y: number, value: number, label: string } | null>(null);
 
     if (!isOpen || !crop) return null;
 
@@ -24,6 +25,13 @@ export default function PriceTrendModal({ isOpen, onClose, crop }: PriceTrendMod
         '1D': [40, 60, 45, 70, 50, 75, 65, 80],
         '7D': [50, 40, 60, 55, 70, 65, 80],
         '1M': [30, 45, 40, 60, 55, 75, 70, 65, 80, 75]
+    };
+
+    // Calculate actual price value based on percentage
+    const basePrice = parseInt(crop.price.replace(/,/g, ''));
+    const getPriceFromValue = (val: number) => {
+        // Just a simple mock calculation: Value is percentage variance
+        return Math.round(basePrice * (1 + (val - 50) / 200));
     };
 
     // Mock labels for the X-axis
@@ -76,10 +84,10 @@ export default function PriceTrendModal({ isOpen, onClose, crop }: PriceTrendMod
                 <div className="p-6 pt-4">
                     {/* Current Price */}
                     <div className="flex items-end gap-2 mb-6">
-                        <h3 className="text-3xl font-extrabold text-gray-900">₹ {crop.price}</h3>
+                        <h3 className="text-3xl font-extrabold text-gray-900">₹ {selectedPoint ? getPriceFromValue(selectedPoint.value) : crop.price}</h3>
                         <span className="text-sm text-gray-400 font-medium mb-1">/{crop.unit || 'quintal'}</span>
                         <span className={`mb-1 px-2 py-0.5 rounded text-xs font-bold ${crop.trend === 'up' ? 'bg-green-100 text-green-700' : crop.trend === 'down' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
-                            {crop.trend === 'up' ? '▲ Rising' : crop.trend === 'down' ? '▼ Falling' : '● Stable'}
+                            {selectedPoint ? labels[Math.round((selectedPoint.x / 100) * (data.length - 1))] : (crop.trend === 'up' ? '▲ Rising' : crop.trend === 'down' ? '▼ Falling' : '● Stable')}
                         </span>
                     </div>
 
@@ -88,7 +96,7 @@ export default function PriceTrendModal({ isOpen, onClose, crop }: PriceTrendMod
                         {(['1D', '7D', '1M'] as const).map((range) => (
                             <button
                                 key={range}
-                                onClick={() => setTimeRange(range)}
+                                onClick={() => { setTimeRange(range); setSelectedPoint(null); }}
                                 className={`flex-1 py-1.5 text-sm font-bold rounded-lg transition-all ${timeRange === range ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                             >
                                 {range}
@@ -97,7 +105,20 @@ export default function PriceTrendModal({ isOpen, onClose, crop }: PriceTrendMod
                     </div>
 
                     {/* SVG Line Graph Visualization */}
-                    <div className="mb-6">
+                    <div className="mb-6 relative">
+                        {/* Tooltip */}
+                        {selectedPoint && (
+                            <div
+                                className="absolute bg-gray-900 text-white text-xs font-bold px-2 py-1 rounded shadow-lg pointer-events-none transform -translate-x-1/2 -translate-y-full mb-2 z-20"
+                                style={{
+                                    left: `${selectedPoint.x}%`,
+                                    top: `${selectedPoint.y}%`
+                                }}
+                            >
+                                ₹{getPriceFromValue(selectedPoint.value)}
+                            </div>
+                        )}
+
                         <div className="h-32 w-full bg-gradient-to-b from-blue-50/50 to-transparent rounded-lg border-b border-gray-200 relative">
                             <svg
                                 viewBox="0 0 100 100"
@@ -125,7 +146,17 @@ export default function PriceTrendModal({ isOpen, onClose, crop }: PriceTrendMod
                                     const x = i * step;
                                     const y = 100 - val;
                                     return (
-                                        <circle key={i} cx={x} cy={y} r="1.5" className="fill-white stroke-blue-600 stroke-2" />
+                                        <g key={i} onClick={() => setSelectedPoint({ x, y, value: val, label: labels[i] })} className="cursor-pointer group">
+                                            {/* Invisible Hit Area */}
+                                            <circle cx={x} cy={y} r="6" fill="transparent" />
+                                            {/* Visible Point */}
+                                            <circle
+                                                cx={x}
+                                                cy={y}
+                                                r={selectedPoint?.x === x ? "4" : "2"}
+                                                className={`transition-all duration-200 ${selectedPoint?.x === x ? 'fill-blue-600 stroke-white stroke-[3px]' : 'fill-white stroke-blue-600 stroke-2 group-hover:r-3'}`}
+                                            />
+                                        </g>
                                     );
                                 })}
                             </svg>

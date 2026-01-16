@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CloudSun, TrendingUp, ListFilter, Package, Heart, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import WeatherModal from "@/components/dashboard/buyer/WeatherModal";
 import CropPriceRow from "@/components/dashboard/buyer/CropPriceRow";
 import PriceTrendModal from "@/components/dashboard/buyer/PriceTrendModal";
@@ -14,6 +15,7 @@ export default function BuyerDashboardPage() {
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
     const [showUpdateMessage, setShowUpdateMessage] = useState(true);
+    const router = useRouter();
 
     const handleCropClick = (crop: any) => {
         setSelectedCrop(crop);
@@ -65,6 +67,7 @@ export default function BuyerDashboardPage() {
                         trend="+12 new"
                         trendUp={true}
                         inlineTrend={true}
+                        onClick={() => router.push('/dashboard/buyer/listings')}
                     />
                 </div>
                 <StatsCard
@@ -158,3 +161,4 @@ export default function BuyerDashboardPage() {
         </div>
     );
 }
+// Force rebuild
