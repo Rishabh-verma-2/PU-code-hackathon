@@ -17,7 +17,8 @@ export const ALL_LISTINGS = [
         description: "High-quality Sharbati wheat grown using organic methods. Perfect for making soft rotis. Harvested recently and stored in optimal conditions.",
         harvestDate: "Jan 2025",
         moisture: "12%",
-        shelfLife: "6 Months"
+        shelfLife: "6 Months",
+        verified: true
     },
     {
         id: 102,
@@ -57,7 +58,8 @@ export const ALL_LISTINGS = [
         description: "Certified organic soybean, JS 335 variety. High protein content, suitable for seed or oil extraction.",
         harvestDate: "Nov 2024",
         moisture: "10%",
-        shelfLife: "12 Months"
+        shelfLife: "12 Months",
+        verified: true
     },
     {
         id: 104,

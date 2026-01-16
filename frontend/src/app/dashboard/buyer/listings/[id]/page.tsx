@@ -93,20 +93,20 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
                     </div>
 
                     {/* Seller Card */}
-                    <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                    <Link href={`/dashboard/buyer/sellers/${encodeURIComponent(listing.seller)}`} className="block bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all group cursor-pointer">
                         <div className="flex items-center justify-between mb-3">
-                            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Seller Information</h3>
+                            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide group-hover:text-blue-600 transition-colors">Seller Information</h3>
                             <div className="flex items-center gap-1 text-green-600 bg-green-50 px-2 py-1 rounded-lg">
                                 <ShieldCheck className="w-4 h-4" />
                                 <span className="text-xs font-bold">Verified Farmer</span>
                             </div>
                         </div>
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg">
+                            <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
                                 {listing.seller.charAt(0)}
                             </div>
                             <div>
-                                <p className="font-bold text-gray-900">{listing.seller}</p>
+                                <p className="font-bold text-gray-900 group-hover:text-blue-700 transition-colors">{listing.seller}</p>
                                 <div className="flex items-center gap-3 text-sm text-gray-500 mt-0.5">
                                     <span className="flex items-center gap-1">
                                         <MapPin className="w-3.5 h-3.5" />
@@ -119,7 +119,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </Link>
 
                     {/* Delivery Options */}
                     <div>

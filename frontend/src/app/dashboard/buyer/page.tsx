@@ -72,10 +72,12 @@ export default function BuyerDashboardPage() {
                 </div>
                 <StatsCard
                     title="Orders in Progress"
-                    value="3"
+                    value="4"
                     icon={<Package className="w-6 h-6" />}
-                    trend="Arriving soon"
+                    trend="+1"
                     trendUp={false} // Blue color since it's informational
+                    color="orange"
+                    onClick={() => router.push('/dashboard/buyer/orders')}
                 />
                 <StatsCard
                     title="Saved Sellers"
@@ -83,6 +85,7 @@ export default function BuyerDashboardPage() {
                     icon={<Heart className="w-6 h-6" />}
                     trend="2 active now"
                     trendUp={true}
+                    onClick={() => router.push('/dashboard/buyer/wishlist')}
                 />
             </div>
 
