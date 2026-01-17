@@ -1,31 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import CropPriceRow from "@/components/dashboard/farmer/CropPriceRow";
 import PriceTrendModal from "@/components/dashboard/farmer/PriceTrendModal";
-import { Search, Sparkles, Filter, X } from "lucide-react";
-
-// Mock Data
-const MOCK_CROPS = [
-    { id: 1, name: "Wheat", price: "2,450", unit: "quintal", trend: "up", change: 1.2, category: "Grains", location: "Honeypur Mandi", updatedAt: "2 mins ago" },
-    { id: 2, name: "Paddy", price: "3,800", unit: "quintal", trend: "stable", change: 0.0, category: "Grains", location: "Honeypur Mandi", updatedAt: "15 mins ago" },
-    { id: 3, name: "Maize", price: "1,950", unit: "quintal", trend: "down", change: -0.8, category: "Grains", location: "Honeypur Mandi", updatedAt: "1 hour ago" },
-    { id: 4, name: "Soybean", price: "4,200", unit: "quintal", trend: "up", change: 2.5, category: "Pulses", location: "Honeypur Mandi", updatedAt: "Just now" },
-    { id: 5, name: "Tomato", price: "1,200", unit: "quintal", trend: "down", change: -5.4, category: "Vegetables", location: "District Market", updatedAt: "30 mins ago" },
-    { id: 6, name: "Potato", price: "800", unit: "quintal", trend: "stable", change: 0.2, category: "Vegetables", location: "District Market", updatedAt: "45 mins ago" },
-    { id: 7, name: "Mustard", price: "5,100", unit: "quintal", trend: "up", change: 1.8, category: "Pulses", location: "Honeypur Mandi", updatedAt: "2 hours ago" },
-    { id: 8, name: "Onion", price: "2,500", unit: "quintal", trend: "up", change: 3.1, category: "Vegetables", location: "City Mandi", updatedAt: "10 mins ago" },
-    { id: 9, name: "Cotton", price: "6,300", unit: "quintal", trend: "stable", change: -0.1, category: "Commercial", location: "Honeypur Mandi", updatedAt: "3 hours ago" },
-    { id: 10, name: "Chana", price: "5,800", unit: "quintal", trend: "down", change: -1.5, category: "Pulses", location: "City Mandi", updatedAt: "5 hours ago" },
-    // More Mock Data for Search Testing
-    { id: 11, name: "Wheat", price: "2,550", unit: "quintal", trend: "up", change: 2.1, category: "Grains", location: "City Mandi", updatedAt: "5 mins ago" },
-    { id: 12, name: "Wheat", price: "2,380", unit: "quintal", trend: "down", change: -0.5, category: "Grains", location: "District Market", updatedAt: "10 mins ago" },
-    { id: 13, name: "Soybean", price: "4,350", unit: "quintal", trend: "up", change: 1.2, category: "Pulses", location: "City Mandi", updatedAt: "20 mins ago" },
-    { id: 14, name: "Soybean", price: "4,100", unit: "quintal", trend: "stable", change: 0.0, category: "Pulses", location: "District Market", updatedAt: "1 hour ago" },
-    { id: 15, name: "Tomato", price: "1,400", unit: "quintal", trend: "up", change: 5.5, category: "Vegetables", location: "Honeypur Mandi", updatedAt: "Just now" },
-    { id: 16, name: "Onion", price: "2,800", unit: "quintal", trend: "up", change: 4.2, category: "Vegetables", location: "Honeypur Mandi", updatedAt: "15 mins ago" },
-];
+import { Search, Sparkles, Filter, X, RefreshCw, AlertCircle } from "lucide-react";
+import { mandiService, MandiRecord } from "@/services/mandiService";
 
 export default function MarketPricesPage() {
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
@@ -35,6 +15,35 @@ export default function MarketPricesPage() {
     const [sortBy, setSortBy] = useState("default");
     const [isSmartSearchActive, setIsSmartSearchActive] = useState(false);
 
+    // Live Data State
+    const [prices, setPrices] = useState<MandiRecord[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    // Initial Data Fetch
+    useEffect(() => {
+        fetchPrices();
+    }, []);
+
+    const fetchPrices = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            // Fetch a larger batch for client-side filtering initially
+            // In a real production app, we would debounce search and call API with filters
+            const data = await mandiService.getPrices(100, 0);
+            if (data.success) {
+                setPrices(data.records);
+            } else {
+                setError("Failed to load market prices.");
+            }
+        } catch (err) {
+            setError("Unable to connect to market service. Please ensure backend is running.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleSmartSearch = () => {
         if (isSmartSearchActive) {
             // Reset filters
@@ -42,34 +51,50 @@ export default function MarketPricesPage() {
             setSortBy("default");
             setIsSmartSearchActive(false);
         } else {
-            // "Smart" logic: Prioritize nearby (Honeypur Mandi) and High Prices
-            setSelectedLocation("Honeypur Mandi");
+            // "Smart" logic: Just an example, maybe filter for specific high-value crops
+            // For live data, we might need more complex logic on the API side
             setSortBy("priceHigh");
             setIsSmartSearchActive(true);
         }
     };
 
-    // Filtering and Sorting Logic
+    // Filtering and Sorting Logic (Client-side for now)
     const filteredAndSortedCrops = useMemo(() => {
-        let result = MOCK_CROPS.filter(crop => {
-            const matchesSearch = crop.name.toLowerCase().includes(searchQuery.toLowerCase());
-            const matchesCategory = selectedCategory === "All" || crop.category === selectedCategory;
-            const matchesLocation = selectedLocation === "All Mandis" || crop.location === selectedLocation;
-            return matchesSearch && matchesCategory && matchesLocation;
+        let result = prices.map((record, index) => ({
+            id: index,
+            name: record.commodity,
+            price: record.modal_price,
+            unit: "quintal", // API usually returns per quintal
+            trend: "stable", // API doesn't give trend, default to stable
+            change: 0,
+            category: "General", // API gives 'variety' or can map manually
+            location: `${record.market}, ${record.district}, ${record.state}`,
+            updatedAt: record.arrival_date
+        })).filter(crop => {
+            const matchesSearch = crop.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                crop.location.toLowerCase().includes(searchQuery.toLowerCase());
+            // const matchesCategory = selectedCategory === "All" || crop.category === selectedCategory; 
+            // Note: Category mapping would need a helper function as API doesn't give 'Grains', 'Vegetables' directly
+
+            const matchesLocation = selectedLocation === "All Mandis" || crop.location.includes(selectedLocation);
+
+            return matchesSearch && matchesLocation;
         });
 
         if (sortBy === "priceHigh") {
-            result.sort((a, b) => parseInt(b.price.replace(/,/g, '')) - parseInt(a.price.replace(/,/g, '')));
+            result.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
         } else if (sortBy === "priceLow") {
-            result.sort((a, b) => parseInt(a.price.replace(/,/g, '')) - parseInt(b.price.replace(/,/g, '')));
-        } else if (sortBy === "rising") {
-            result = result.filter(c => c.trend === 'up');
-        } else if (sortBy === "falling") {
-            result = result.filter(c => c.trend === 'down');
+            result.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
         }
 
         return result;
-    }, [searchQuery, selectedCategory, selectedLocation, sortBy]);
+    }, [prices, searchQuery, selectedCategory, selectedLocation, sortBy]);
+
+    // Extract unique locations for filter dropdown
+    const uniqueLocations = useMemo(() => {
+        const locs = new Set(prices.map(p => p.market));
+        return Array.from(locs);
+    }, [prices]);
 
     return (
         <div className="p-4 md:p-6 pb-24 space-y-6">
@@ -80,14 +105,23 @@ export default function MarketPricesPage() {
             />
 
             {/* Header */}
-            <div className="flex items-center gap-3">
-                <Link href="/dashboard" className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
-                </Link>
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Market Prices</h1>
-                    <p className="text-sm text-gray-500">Live rates from your local mandis</p>
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                    <Link href="/dashboard" className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors text-gray-600">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </Link>
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900">Market Prices</h1>
+                        <p className="text-sm text-gray-500">Live rates from government mandis</p>
+                    </div>
                 </div>
+                <button
+                    onClick={fetchPrices}
+                    disabled={loading}
+                    className="p-2 rounded-full hover:bg-gray-100 text-gray-600 transition-colors"
+                >
+                    <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+                </button>
             </div>
 
             {/* Smart Search & Filter Section */}
@@ -102,7 +136,7 @@ export default function MarketPricesPage() {
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search for crops, mandis, or categories..."
+                            placeholder="Search for crops, mandis..."
                             className="w-full bg-white border border-gray-200 rounded-xl pl-12 pr-12 py-4 text-gray-700 outline-none focus:ring-2 focus:ring-green-500 shadow-sm text-lg transition-all"
                         />
                         {searchQuery && (
@@ -124,43 +158,11 @@ export default function MarketPricesPage() {
                         {isSmartSearchActive ? <X className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
                         <span className="hidden md:inline">{isSmartSearchActive ? 'Clear Smart Search' : 'Smart Search'}</span>
                     </button>
-                    {/* Filter Toggle (Mobile) */}
-                    <button className="md:hidden p-4 bg-white border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50">
-                        <Filter className="w-5 h-5" />
-                    </button>
                 </div>
 
                 {/* Filters Row */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {/* Select Commodity */}
-                    <div className="flex-1">
-                        <select
-                            value={selectedCategory}
-                            onChange={(e) => setSelectedCategory(e.target.value)}
-                            className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-700 outline-none focus:ring-2 focus:ring-green-500 appearance-none shadow-sm cursor-pointer"
-                            style={{ backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23131313%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '0.8em' }}
-                        >
-                            <option value="All">All Commodities</option>
-                            <option value="Grains">Grains (Wheat, Paddy...)</option>
-                            <option value="Vegetables">Vegetables (Tomato, Onion...)</option>
-                            <option value="Pulses">Pulses (Soybean, Chana...)</option>
-                        </select>
-                    </div>
-
-                    {/* Select State (Mock) */}
-                    <div className="flex-1">
-                        <select
-                            className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-700 outline-none focus:ring-2 focus:ring-green-500 appearance-none shadow-sm cursor-pointer"
-                            style={{ backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23131313%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '0.8em' }}
-                        >
-                            <option>All States</option>
-                            <option>Punjab</option>
-                            <option>Haryana</option>
-                            <option>Uttar Pradesh</option>
-                        </select>
-                    </div>
-
-                    {/* Select Market */}
+                    {/* Select Market - Dynamic now */}
                     <div className="flex-1">
                         <select
                             value={selectedLocation}
@@ -169,9 +171,9 @@ export default function MarketPricesPage() {
                             style={{ backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23131313%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '0.8em' }}
                         >
                             <option value="All Mandis">All Markets</option>
-                            <option value="Honeypur Mandi">Honeypur Mandi</option>
-                            <option value="District Market">District Market</option>
-                            <option value="City Mandi">City Mandi</option>
+                            {uniqueLocations.map(loc => (
+                                <option key={loc} value={loc}>{loc}</option>
+                            ))}
                         </select>
                     </div>
                 </div>
@@ -179,11 +181,24 @@ export default function MarketPricesPage() {
 
             {/* Results List */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden min-h-[400px]">
-                {filteredAndSortedCrops.length > 0 ? (
+                {loading ? (
+                    <div className="flex flex-col items-center justify-center py-20">
+                        <div className="w-12 h-12 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+                        <p className="text-gray-500 mt-4">Fetching live prices...</p>
+                    </div>
+                ) : error ? (
+                    <div className="flex flex-col items-center justify-center py-20 text-red-500">
+                        <AlertCircle className="w-12 h-12 mb-2" />
+                        <p>{error}</p>
+                        <button onClick={fetchPrices} className="mt-4 px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200">
+                            Try Again
+                        </button>
+                    </div>
+                ) : filteredAndSortedCrops.length > 0 ? (
                     <div>
                         {filteredAndSortedCrops.map((crop) => (
                             <CropPriceRow
-                                key={crop.id}
+                                key={`${crop.id}-${crop.location}`}
                                 name={crop.name}
                                 price={crop.price}
                                 unit={crop.unit}

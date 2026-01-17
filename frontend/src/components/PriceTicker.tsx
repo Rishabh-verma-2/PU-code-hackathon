@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { mandiService } from "@/services/mandiService";
 
 interface Commodity {
     id: number;
@@ -10,40 +12,61 @@ interface Commodity {
     unit: string;
 }
 
-const INITIAL_COMMODITIES: Commodity[] = [
-    { id: 1, name: "Wheat (Kanak)", price: 2450, change: 1.2, unit: "q" },
-    { id: 2, name: "Rice (Paddy)", price: 3200, change: -0.8, unit: "q" },
-    { id: 3, name: "Tomato", price: 45, change: 5.4, unit: "kg" },
-    { id: 4, name: "Onion", price: 35, change: -2.1, unit: "kg" },
-    { id: 5, name: "Potato", price: 28, change: 0.5, unit: "kg" },
-    { id: 6, name: "Soybean", price: 5400, change: 3.2, unit: "q" },
-    { id: 7, name: "Cotton", price: 7200, change: 0.8, unit: "q" },
-    { id: 8, name: "Mustard", price: 5800, change: -1.5, unit: "q" },
-    { id: 9, name: "Maize", price: 2100, change: 0.4, unit: "q" },
-    { id: 10, name: "Apple", price: 140, change: 2.7, unit: "kg" },
-];
-
 export default function PriceTicker() {
-    const [commodities, setCommodities] = useState<Commodity[]>(INITIAL_COMMODITIES);
+    const pathname = usePathname();
+    const [commodities, setCommodities] = useState<Commodity[]>([]);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setCommodities(prev => prev.map(item => {
-                const fluctuation = (Math.random() - 0.5) * (item.unit === 'q' ? 20 : 1);
-                const newPrice = Math.max(0, item.price + fluctuation);
-                const changeShift = (Math.random() - 0.5) * 0.4;
-                const newChange = item.change + changeShift;
+        const fetchTickerData = async () => {
+            // Fetch a mix of commodities
+            try {
+                const data = await mandiService.getPrices(20);
+                if (data.success && data.records.length > 0) {
+                    const mappedData = data.records.map((record, index) => {
+                        // Calculate pseudo-change based on min/max range
+                        const min = parseFloat(record.min_price);
+                        const max = parseFloat(record.max_price);
+                        const price = parseFloat(record.modal_price);
 
-                return {
-                    ...item,
-                    price: Math.round(newPrice * 100) / 100,
-                    change: Math.round(newChange * 10) / 10
-                };
-            }));
-        }, 4000);
+                        let changePercent = 0;
+                        // If we have a range, calculate where the current price sits relative to the middle
+                        // This gives us a proxy for "strength" of the price today
+                        if (max > min) {
+                            const mid = (min + max) / 2;
+                            const diff = price - mid;
+                            // Normalize to a small percentage for display (e.g., -2% to +2%)
+                            changePercent = parseFloat(((diff / mid) * 5).toFixed(1));
+                        }
 
+                        return {
+                            id: index,
+                            name: record.commodity,
+                            price: price,
+                            change: changePercent,
+                            unit: "q"
+                        };
+                    });
+
+                    // Filter duplicates by name to keep ticker clean
+                    const unique = mappedData.filter((v, i, a) => a.findIndex(t => (t.name === v.name)) === i);
+                    setCommodities(unique);
+                }
+            } catch (err) {
+                console.error("Ticker data fetch failed", err);
+            }
+        };
+
+        fetchTickerData();
+
+        // Refresh ticker data every 5 minutes (not constantly flashing like before, more realistic)
+        const interval = setInterval(fetchTickerData, 300000);
         return () => clearInterval(interval);
     }, []);
+
+    // Hide ticker on market prices page or if specifically requested
+    if (pathname === '/market-prices') return null;
+
+    if (commodities.length === 0) return null; // Don't show empty ticker
 
     return (
         <div className="w-full bg-green-950 border-b border-green-800/30 overflow-hidden py-1 flex items-center relative select-none">

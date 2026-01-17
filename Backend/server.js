@@ -20,6 +20,7 @@ app.use(express.json());
 
 //Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/mandi", require("./routes/mandiRoutes"));
 
 //Test Route
 app.get("/", (req, res) => {

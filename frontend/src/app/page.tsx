@@ -1,16 +1,15 @@
 "use client";
 
-
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Geist, Geist_Mono } from "next/font/google";
-import RevealOnScroll from "../components/RevealOnScroll";
 import Footer from "@/components/Footer";
 import ProblemSolution from "@/components/ProblemSolution";
 import PopularCommodities from "@/components/PopularCommodities";
 import ContactForm from "@/components/ContactForm";
+import { mandiService, MandiRecord } from "@/services/mandiService";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,9 +25,30 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
 
+  // Live Data State
+  const [livePrices, setLivePrices] = useState<MandiRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Initial Data Fetch
+  useEffect(() => {
+    const fetchPrices = async () => {
+      try {
+        const data = await mandiService.getPrices(5, 0); // Fetch top 5 for snapshot
+        if (data.success) {
+          setLivePrices(data.records);
+        }
+      } catch (err) {
+        console.error("Failed to fetch live prices for landing page", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPrices();
+  }, []);
+
   const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && searchQuery.trim()) {
-      router.push(`/market-prices?product=${encodeURIComponent(searchQuery.trim())}`);
+      router.push(`/market-prices?product=${encodeURIComponent(searchQuery.trim())}`); // Redirect to public market prices
     }
   };
 
@@ -87,7 +107,6 @@ export default function Home() {
               {/* Live Market Snapshot Header */}
               <div className="mt-8 mb-3">
                 <h3 className="text-lg font-extrabold text-green-950 leading-tight">Live Market Snapshot</h3>
-                {/* <p className="text-xs text-gray-500 font-medium">Updated crop prices</p> */}
               </div>
 
               <div className="grid lg:grid-cols-2 gap-4">
@@ -100,18 +119,23 @@ export default function Home() {
                     </Link>
                   </div>
                   <div className="grid grid-cols-1 gap-2">
-                    <div className="bg-green-50 p-3 rounded-xl text-center border border-green-100 flex justify-between items-center px-4">
-                      <span className="text-sm font-semibold text-gray-800">Wheat</span>
-                      <span className="text-sm text-green-700 font-bold whitespace-nowrap">₹2,450 <span className="text-green-600">↑</span></span>
-                    </div>
-                    <div className="bg-red-50 p-3 rounded-xl text-center border border-red-100 flex justify-between items-center px-4">
-                      <span className="text-sm font-semibold text-gray-800">Onion</span>
-                      <span className="text-sm text-red-700 font-bold whitespace-nowrap">₹1,980 <span className="text-red-600">↓</span></span>
-                    </div>
-                    <div className="bg-green-50 p-3 rounded-xl text-center border border-green-100 flex justify-between items-center px-4">
-                      <span className="text-sm font-semibold text-gray-800">Soybean</span>
-                      <span className="text-sm text-green-700 font-bold whitespace-nowrap">₹5,200 <span className="text-green-600">↑</span></span>
-                    </div>
+                    {loading ? (
+                      <div className="flex justify-center py-4">
+                        <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+                      </div>
+                    ) : livePrices.length > 0 ? (
+                      livePrices.slice(0, 3).map((price, idx) => (
+                        <div key={idx} className="bg-green-50 p-3 rounded-xl text-center border border-green-100 flex justify-between items-center px-4">
+                          <div className="text-left">
+                            <span className="block text-sm font-semibold text-gray-800">{price.commodity}</span>
+                            <span className="text-xs text-gray-500">{price.market}, {price.state}</span>
+                          </div>
+                          <span className="text-sm text-green-700 font-bold whitespace-nowrap">₹{price.modal_price}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-sm text-gray-500 text-center py-2">No live data available</p>
+                    )}
                   </div>
                 </div>
 
@@ -182,7 +206,6 @@ export default function Home() {
             {/* Live Market Snapshot Header (Mobile) */}
             <div className="mt-8 mb-4">
               <h3 className="text-xl font-extrabold text-green-950 leading-tight">Live Market Snapshot</h3>
-              {/* <p className="text-sm text-gray-500 font-medium mt-1">Updated crop prices</p> */}
             </div>
 
             {/* Top Crops Card (Mobile) */}
@@ -193,19 +216,25 @@ export default function Home() {
                   View All <span>&rarr;</span>
                 </Link>
               </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="bg-green-50 p-3 rounded-xl text-center border border-green-100">
-                  <span className="block text-sm font-semibold text-gray-800 mb-1">Wheat</span>
-                  <span className="block text-sm text-green-700 font-bold whitespace-nowrap">₹2,450 <span className="text-green-600">↑</span></span>
-                </div>
-                <div className="bg-red-50 p-3 rounded-xl text-center border border-red-100">
-                  <span className="block text-sm font-semibold text-gray-800 mb-1">Onion</span>
-                  <span className="block text-sm text-red-700 font-bold whitespace-nowrap">₹1,980 <span className="text-red-600">↓</span></span>
-                </div>
-                <div className="bg-green-50 p-3 rounded-xl text-center border border-green-100">
-                  <span className="block text-sm font-semibold text-gray-800 mb-1">Soybean</span>
-                  <span className="block text-sm text-green-700 font-bold whitespace-nowrap">₹5,200 <span className="text-green-600">↑</span></span>
-                </div>
+              <div className="grid grid-cols-1 gap-2">
+                {/* Changed to grid-cols-1 for better list view on mobile similar to desktop */}
+                {loading ? (
+                  <div className="flex justify-center py-4">
+                    <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+                  </div>
+                ) : livePrices.length > 0 ? (
+                  livePrices.slice(0, 3).map((price, idx) => (
+                    <div key={idx} className="bg-green-50 p-3 rounded-xl text-center border border-green-100 flex justify-between items-center px-4">
+                      <div className="text-left">
+                        <span className="block text-sm font-semibold text-gray-800">{price.commodity}</span>
+                        <span className="text-xs text-gray-500">{price.market}</span>
+                      </div>
+                      <span className="text-sm text-green-700 font-bold whitespace-nowrap">₹{price.modal_price}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-gray-500 text-center py-2">No live data available</p>
+                )}
               </div>
             </div>
 
