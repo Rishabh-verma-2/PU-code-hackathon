@@ -16,7 +16,7 @@ export default function BuyerBottomBar() {
         },
         {
             name: "Prices",
-            href: "/dashboard/buyer/prices",
+            href: "/dashboard/prices?source=buyer",
             icon: LineChart,
             exact: false
         },
@@ -46,8 +46,8 @@ export default function BuyerBottomBar() {
                 {links.map((link) => {
                     const Icon = link.icon;
                     const isActive = link.exact
-                        ? pathname === link.href
-                        : pathname.startsWith(link.href);
+                        ? pathname === link.href.split('?')[0]
+                        : pathname.startsWith(link.href.split('?')[0]);
 
                     return (
                         <Link

@@ -20,63 +20,63 @@ export default function WeatherModal({ isOpen, onClose }: WeatherModalProps) {
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
+            <div className="bg-white w-full max-w-[320px] rounded-3xl overflow-hidden shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
                 {/* Header */}
-                <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-5 text-white relative">
+                <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-4 text-white relative">
                     <button
                         onClick={onClose}
-                        className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-full transition-colors"
+                        className="absolute top-3 right-3 p-1.5 bg-white/20 hover:bg-white/30 rounded-full transition-colors"
                     >
-                        <X className="w-5 h-5 text-white" />
+                        <X className="w-4 h-4 text-white" />
                     </button>
 
-                    <div className="flex flex-col items-center mt-2">
-                        <span className="text-blue-100 font-bold mb-2 flex items-center gap-2">
-                            <MapPinIcon className="w-4 h-4" /> Bangalore, KA
+                    <div className="flex flex-col items-center mt-1">
+                        <span className="text-blue-100 font-bold mb-1 flex items-center gap-1.5 text-sm">
+                            <MapPinIcon className="w-3.5 h-3.5" /> Bangalore, KA
                         </span>
-                        <div className="flex items-center justify-center gap-4">
-                            <CloudSun className="w-16 h-16 text-yellow-300" />
+                        <div className="flex items-center justify-center gap-3">
+                            <CloudSun className="w-12 h-12 text-yellow-300" />
                             <div className="text-center">
-                                <h2 className="text-5xl font-black">28°</h2>
-                                <p className="text-lg font-medium text-blue-100">Sunny</p>
+                                <h2 className="text-4xl font-black">28°</h2>
+                                <p className="text-base font-medium text-blue-100">Sunny</p>
                             </div>
                         </div>
                     </div>
 
                     {/* Quick Weather Stats - Grid */}
-                    <div className="grid grid-cols-3 gap-3 mt-6">
-                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2.5 flex flex-col items-center">
-                            <Wind className="w-5 h-5 text-blue-100 mb-1" />
-                            <span className="text-sm font-bold">10 km/h</span>
-                            <span className="text-xs text-blue-200">Wind</span>
+                    <div className="grid grid-cols-3 gap-2 mt-4">
+                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2 flex flex-col items-center">
+                            <Wind className="w-4 h-4 text-blue-100 mb-0.5" />
+                            <span className="text-xs font-bold">10 km/h</span>
+                            <span className="text-[10px] text-blue-200">Wind</span>
                         </div>
-                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2.5 flex flex-col items-center">
-                            <Droplets className="w-5 h-5 text-blue-100 mb-1" />
-                            <span className="text-sm font-bold">40%</span>
-                            <span className="text-xs text-blue-200">Humidity</span>
+                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2 flex flex-col items-center">
+                            <Droplets className="w-4 h-4 text-blue-100 mb-0.5" />
+                            <span className="text-xs font-bold">40%</span>
+                            <span className="text-[10px] text-blue-200">Humidity</span>
                         </div>
-                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2.5 flex flex-col items-center">
-                            <Thermometer className="w-5 h-5 text-blue-100 mb-1" />
-                            <span className="text-sm font-bold">1015 hPa</span>
-                            <span className="text-xs text-blue-200">Pressure</span>
+                        <div className="bg-white/20 backdrop-blur-md rounded-xl p-2 flex flex-col items-center">
+                            <Thermometer className="w-4 h-4 text-blue-100 mb-0.5" />
+                            <span className="text-xs font-bold">1015 hPa</span>
+                            <span className="text-[10px] text-blue-200">Pressure</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Forecast Section */}
-                <div className="p-5 bg-white">
-                    <h3 className="text-gray-900 font-bold mb-4 flex items-center gap-2">
-                        <Calendar className="w-5 h-5 text-blue-500" /> 7-Day Forecast
+                <div className="p-4 bg-white">
+                    <h3 className="text-gray-900 font-bold mb-3 flex items-center gap-2 text-sm">
+                        <Calendar className="w-4 h-4 text-blue-500" /> 7-Day Forecast
                     </h3>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {forecast.map((day, index) => (
-                            <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
-                                <span className="font-bold text-gray-600 w-12">{day.day}</span>
-                                <div className="flex items-center gap-3 flex-1 justify-center">
-                                    <span className="text-xl">{day.icon}</span>
-                                    <span className="text-sm font-medium text-gray-500">{day.status}</span>
+                            <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                                <span className="font-bold text-gray-600 w-10 text-sm">{day.day}</span>
+                                <div className="flex items-center gap-2 flex-1 justify-center">
+                                    <span className="text-lg">{day.icon}</span>
+                                    <span className="text-xs font-medium text-gray-500">{day.status}</span>
                                 </div>
-                                <span className="font-black text-gray-900">{day.temp}</span>
+                                <span className="font-black text-gray-900 text-sm">{day.temp}</span>
                             </div>
                         ))}
                     </div>

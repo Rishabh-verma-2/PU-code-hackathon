@@ -10,12 +10,42 @@ import CustomSelect from "@/components/CustomSelect";
 
 interface SharedMarketPricesProps {
     backLink: string;
+    userType?: "farmer" | "buyer";
 }
 
-export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps) {
+export default function SharedMarketPrices({ backLink, userType = "farmer" }: SharedMarketPricesProps) {
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [isSmartSearchActive, setIsSmartSearchActive] = useState(false);
+
+    // Theme Colors based on userType
+    const theme = userType === "buyer" ? {
+        primary: "blue",
+        gradientStart: "from-blue-600",
+        gradientEnd: "to-blue-600",
+        bgLight: "bg-blue-50",
+        bgActive: "bg-blue-100",
+        textActive: "text-blue-800",
+        borderActive: "border-blue-500",
+        buttonActive: "bg-blue-100 text-blue-800 border-2 border-blue-500",
+        buttonInactive: "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-blue-200 hover:shadow-blue-300",
+        filterActive: "bg-blue-50 border-blue-200 text-blue-700",
+        spinnerBorder: "border-blue-600",
+        iconColor: "text-blue-600"
+    } : {
+        primary: "green",
+        gradientStart: "from-green-600",
+        gradientEnd: "to-emerald-600",
+        bgLight: "bg-green-50",
+        bgActive: "bg-green-100",
+        textActive: "text-green-800",
+        borderActive: "border-green-500",
+        buttonActive: "bg-green-100 text-green-800 border-2 border-green-500",
+        buttonInactive: "bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-green-200 hover:shadow-green-300",
+        filterActive: "bg-green-50 border-green-200 text-green-700",
+        spinnerBorder: "border-green-600",
+        iconColor: "text-green-600"
+    };
 
     // Advanced Filters State
     const [showFilters, setShowFilters] = useState(false);
@@ -35,6 +65,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [totalCount, setTotalCount] = useState(0);
+    const [lastUpdated, setLastUpdated] = useState<string | null>(null);
 
     // Initial Data Fetch
     useEffect(() => {
@@ -88,6 +119,9 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
             if (data.success) {
                 setPrices(data.records);
                 setTotalCount(data.count);
+                if (data.records && data.records.length > 0) {
+                    setLastUpdated(data.records[0].arrival_date);
+                }
             } else {
                 setError("Failed to load market prices.");
             }
@@ -99,7 +133,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
     };
 
     const handleSmartSearch = () => {
-        // "Green Magical Button": Auto-filter for "My Mandi"
+        // "Green/Blue Magical Button": Auto-filter for "My Mandi"
         if (isSmartSearchActive) {
             // Toggle OFF: Reset filters
             setSelectedState("All");
@@ -160,7 +194,15 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
                     </Link>
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">Market Prices</h1>
-                        <p className="text-sm text-gray-500">Live rates from government mandis</p>
+                        <p className="text-sm text-gray-500 flex items-center gap-2">
+                            <span>Live rates from government mandis</span>
+                            {lastUpdated && (
+                                <>
+                                    <span className="w-1 h-1 rounded-full bg-gray-300"></span>
+                                    <span className={`font-medium ${theme.textActive}`}>Updated {lastUpdated}</span>
+                                </>
+                            )}
+                        </p>
                     </div>
                 </div>
                 <button
@@ -185,7 +227,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search for crops, mandis..."
-                            className="w-full bg-white border border-gray-200 rounded-xl pl-12 pr-12 py-3 md:py-4 text-gray-700 outline-none focus:ring-2 focus:ring-green-500 shadow-sm transition-all"
+                            className={`w-full bg-white border border-gray-200 rounded-xl pl-12 pr-12 py-3 md:py-4 text-gray-700 outline-none focus:ring-2 focus:ring-${theme.primary}-500 shadow-sm transition-all`}
                         />
                         {searchQuery && (
                             <button
@@ -200,19 +242,19 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
                     {/* Toggle Filters Button */}
                     <button
                         onClick={() => setShowFilters(!showFilters)}
-                        className={`px-4 py-3 md:py-4 rounded-xl font-bold flex items-center justify-center gap-2 border transition-all ${showFilters ? 'bg-green-50 border-green-200 text-green-700' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                        className={`px-4 py-3 md:py-4 rounded-xl font-bold flex items-center justify-center gap-2 border transition-all ${showFilters ? theme.filterActive : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
                             }`}
                     >
                         <Filter className="w-5 h-5" />
                         <span>Filters</span>
                     </button>
 
-                    {/* My Mandi (Green Magical Button) */}
+                    {/* My Mandi (Magical Button) */}
                     <button
                         onClick={handleSmartSearch}
                         className={`px-6 py-3 md:py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg transition-all transform active:scale-95 ${isSmartSearchActive
-                            ? 'bg-green-100 text-green-800 border-2 border-green-500'
-                            : 'bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-green-200 hover:shadow-green-300'
+                            ? theme.buttonActive
+                            : theme.buttonInactive
                             }`}
                     >
                         {isSmartSearchActive ? <CheckCircle2 className="w-5 h-5" /> : <MapPin className="w-5 h-5" />}
@@ -222,7 +264,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
 
                 {/* Advanced Filters Drawer */}
                 {showFilters && (
-                    <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm animate-in slide-in-from-top-2">
+                    <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm animate-in fade-in slide-in-from-top-4 duration-300 ease-out">
                         <div className="grid grid-cols-2 gap-4">
                             <CustomSelect
                                 label="Commodity"
@@ -230,6 +272,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
                                 value={selectedCommodity}
                                 onChange={setSelectedCommodity}
                                 searchable
+                                color={userType === 'buyer' ? 'blue' : 'green'}
                             />
                             <CustomSelect
                                 label="State"
@@ -237,6 +280,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
                                 value={selectedState}
                                 onChange={setSelectedState}
                                 searchable
+                                color={userType === 'buyer' ? 'blue' : 'green'}
                             />
                             <CustomSelect
                                 label="District"
@@ -244,6 +288,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
                                 value={selectedDistrict}
                                 onChange={setSelectedDistrict}
                                 searchable
+                                color={userType === 'buyer' ? 'blue' : 'green'}
                             />
                             <CustomSelect
                                 label="Mandi"
@@ -251,6 +296,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
                                 value={selectedMandi}
                                 onChange={setSelectedMandi}
                                 searchable
+                                color={userType === 'buyer' ? 'blue' : 'green'}
                             />
                         </div>
                         <div className="flex justify-end mt-4">
@@ -275,7 +321,7 @@ export default function SharedMarketPrices({ backLink }: SharedMarketPricesProps
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden min-h-[400px]">
                 {loading ? (
                     <div className="flex flex-col items-center justify-center py-20">
-                        <div className="w-12 h-12 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+                        <div className={`w-12 h-12 border-4 ${theme.spinnerBorder} border-t-transparent rounded-full animate-spin`}></div>
                         <p className="text-gray-500 mt-4">Fetching live prices...</p>
                     </div>
                 ) : error ? (

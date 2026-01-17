@@ -43,7 +43,7 @@ export default function BuyerSidebar({ isOpen, onClose }: SidebarProps) {
 
     const menuItems = [
         { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard/buyer" },
-        { label: "Market Prices", icon: TrendingUp, path: "/dashboard/buyer/prices" },
+        { label: "Market Prices", icon: TrendingUp, path: "/dashboard/prices?source=buyer" },
         { label: "Buy Crops", icon: ShoppingBag, path: "/dashboard/buyer/listings" },
         { label: "Nearby Sellers", icon: Users, path: "/dashboard/buyer/sellers" },
         { label: "Orders", icon: Package, path: "/dashboard/buyer/orders" },
@@ -57,8 +57,9 @@ export default function BuyerSidebar({ isOpen, onClose }: SidebarProps) {
     ];
 
     const isActive = (path: string) => {
-        if (path === '/dashboard/buyer' && pathname === '/dashboard/buyer') return true;
-        if (path !== '/dashboard/buyer' && pathname.startsWith(path)) return true;
+        const cleanPath = path.split('?')[0];
+        if (cleanPath === '/dashboard/buyer' && pathname === '/dashboard/buyer') return true;
+        if (cleanPath !== '/dashboard/buyer' && pathname.startsWith(cleanPath)) return true;
         return false;
     };
 

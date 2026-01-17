@@ -138,7 +138,7 @@ export default function BuyerDashboardPage() {
                     <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                         <TrendingUp className="w-5 h-5 text-blue-600" /> Live Market Rates
                     </h2>
-                    <Link href="/dashboard/buyer/prices" className="text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline">
+                    <Link href="/dashboard/prices?source=buyer" className="text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline">
                         View All →
                     </Link>
                 </div>

@@ -15,6 +15,7 @@ interface CustomSelectProps {
     placeholder?: string;
     label?: string;
     searchable?: boolean;
+    color?: "green" | "blue";
 }
 
 export default function CustomSelect({
@@ -23,11 +24,33 @@ export default function CustomSelect({
     onChange,
     placeholder = "Select...",
     label,
-    searchable = false
+    searchable = false,
+    color = "green"
 }: CustomSelectProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const dropdownRef = useRef<HTMLDivElement>(null);
+
+    // Theme Configuration
+    const theme = color === "blue" ? {
+        borderActive: "border-blue-500",
+        ringActive: "ring-blue-500/10",
+        hover: "border-gray-200 hover:border-blue-300 hover:bg-blue-50/30",
+        iconActive: "text-blue-500",
+        optionSelected: "bg-blue-50 text-blue-700 font-bold",
+        optionHover: "hover:bg-gray-50 hover:text-gray-900",
+        check: "text-blue-600",
+        focusBorder: "focus:border-blue-500"
+    } : {
+        borderActive: "border-green-500",
+        ringActive: "ring-green-500/10",
+        hover: "border-gray-200 hover:border-green-300 hover:bg-green-50/30",
+        iconActive: "text-green-500",
+        optionSelected: "bg-green-50 text-green-700 font-bold",
+        optionHover: "hover:bg-gray-50 hover:text-gray-900",
+        check: "text-green-600",
+        focusBorder: "focus:border-green-500"
+    };
 
     // Normalize options to object format
     const formattedOptions: Option[] = options.map(opt =>
@@ -66,8 +89,8 @@ export default function CustomSelect({
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-full flex items-center justify-between p-3.5 bg-white border rounded-xl text-left transition-all duration-200 outline-none
                     ${isOpen
-                        ? 'border-green-500 ring-4 ring-green-500/10 shadow-lg'
-                        : 'border-gray-200 hover:border-green-300 hover:bg-green-50/30'
+                        ? `${theme.borderActive} ring-4 ${theme.ringActive} shadow-lg`
+                        : theme.hover
                     }
                 `}
             >
@@ -75,7 +98,7 @@ export default function CustomSelect({
                     {selectedOption ? selectedOption.label : placeholder}
                 </span>
                 <ChevronDown
-                    className={`w-5 h-5 text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-180 text-green-500' : ''}`}
+                    className={`w-5 h-5 text-gray-400 transition-transform duration-300 ${isOpen ? `rotate-180 ${theme.iconActive}` : ''}`}
                 />
             </button>
 
@@ -90,7 +113,7 @@ export default function CustomSelect({
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                                 <input
                                     type="text"
-                                    className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium focus:outline-none focus:border-green-500 transition-colors"
+                                    className={`w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium focus:outline-none ${theme.focusBorder} transition-colors`}
                                     placeholder="Search..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -113,13 +136,13 @@ export default function CustomSelect({
                                     }}
                                     className={`w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg transition-all
                                         ${value === option.value
-                                            ? 'bg-green-50 text-green-700 font-bold'
-                                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium'
+                                            ? theme.optionSelected
+                                            : `text-gray-600 font-medium ${theme.optionHover}`
                                         }
                                     `}
                                 >
                                     <span className="truncate">{option.label}</span>
-                                    {value === option.value && <Check className="w-4 h-4 text-green-600" />}
+                                    {value === option.value && <Check className={`w-4 h-4 ${theme.check}`} />}
                                 </button>
                             ))
                         ) : (

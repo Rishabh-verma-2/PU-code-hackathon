@@ -7,17 +7,15 @@ import BuyerTopBar from "@/components/dashboard/buyer/BuyerTopBar";
 import MobileBottomBar from "@/components/dashboard/farmer/MobileBottomBar";
 import BuyerBottomBar from "@/components/dashboard/buyer/BuyerBottomBar";
 import BuyerSidebar from "@/components/dashboard/buyer/Sidebar";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Toaster } from "react-hot-toast";
 import { CartProvider } from "@/context/CartContext";
+import { Suspense } from "react";
 
-export default function DashboardLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
+function DashboardContent({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const isBuyerDashboard = pathname.startsWith('/dashboard/buyer');
+    const searchParams = useSearchParams();
+    const isBuyerDashboard = pathname.startsWith('/dashboard/buyer') || (pathname === '/dashboard/prices' && searchParams.get('source') === 'buyer');
     const isListingDetail = pathname.startsWith('/dashboard/buyer/listings/') && pathname.split('/').length > 4;
 
     const [isSidebarOpen, setSidebarOpen] = useState(false);
@@ -49,5 +47,17 @@ export default function DashboardLayout({
                 />
             </div>
         </CartProvider>
+    );
+}
+
+export default function DashboardLayout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center">Loading...</div>}>
+            <DashboardContent>{children}</DashboardContent>
+        </Suspense>
     );
 }

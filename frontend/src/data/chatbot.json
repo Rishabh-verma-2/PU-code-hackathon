@@ -18,5 +18,21 @@
   {
     "question": "How can I contact support?",
     "answer": "You can reach out to us via the 'Contact Us' form available in the footer or email us at support@smartfasal.com."
+  },
+  {
+    "question": "Can I sell directly to buyers?",
+    "answer": "Yes! SmartFasal connects you directly with verified retail buyers and businesses, allowing you to negotiate and sell your produce without any middlemen."
+  },
+  {
+    "question": "What if I face payment issues?",
+    "answer": "We have a dedicated dispute resolution team. All transactions are tracked, and we ensure secure payments through our platform escrow service."
+  },
+  {
+    "question": "How are price trends calculated?",
+    "answer": "Our price trends are based on historical data and real-time inputs from local Mandis. We use advanced analytics to predict whether prices will rise or fall."
+  },
+  {
+    "question": "Is SmartFasal free to use?",
+    "answer": "SmartFasal is free for farmers to list crops and check prices. We charge a small commission only on successful transactions with buyers."
   }
 ]

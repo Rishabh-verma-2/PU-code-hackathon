@@ -13,7 +13,7 @@ export default function RecommendedSection() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Recommendation Card 1: Price Drop */}
-                <Link href="/dashboard/buyer/prices">
+                <Link href="/dashboard/prices?source=buyer">
                     <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer group h-full flex flex-col">
                         <div className="flex items-start justify-between mb-2">
                             <div className="bg-green-100 p-2 rounded-full">
