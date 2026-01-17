@@ -31,131 +31,101 @@ function MandiContent() {
         "Tripura": "TR", "Uttar Pradesh": "UP", "Uttarakhand": "UK", "West Bengal": "WB"
     };
 
+    // State for Filter Options (Server-side)
+    const [filterOptions, setFilterOptions] = useState({
+        states: ["All"],
+        districts: ["All"],
+        mandis: ["All"],
+        commodities: ["All"]
+    });
+
     // Live Data State
     const [prices, setPrices] = useState<MandiRecord[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [updatedTime, setUpdatedTime] = useState<string>("Just now");
 
-    // Initial Data Fetch
+    // Pagination State
+    const [offset, setOffset] = useState(0);
+    const [totalCount, setTotalCount] = useState(0);
+    const [hasMoreRecords, setHasMoreRecords] = useState(true);
+
+    // Initial Filter Load & Update on Selection
     useEffect(() => {
-        const fetchPrices = async () => {
-            setLoading(true);
-            try {
-                const data = await mandiService.getPrices(2000, 0);
-                if (data.success) {
-                    setPrices(data.records);
-                    if (data.updated) {
-                        setUpdatedTime(new Date(data.updated * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-                    }
-                } else {
-                    setError("Failed to load market prices.");
-                }
-            } catch (err) {
-                setError("Unable to connect to market service.");
-            } finally {
-                setLoading(false);
+        const loadFilters = async () => {
+            // Pass current selections to get valid cascading options
+            const filters = {
+                state: selectedState,
+                district: selectedDistrict,
+                mandi: selectedMandi,
+                commodity: selectedCommodity
+            };
+            const data = await mandiService.getFilterOptions(filters);
+            if (data && data.filters) {
+                setFilterOptions({
+                    states: data.filters.states,
+                    districts: data.filters.districts,
+                    mandis: data.filters.mandis,
+                    commodities: data.filters.commodities
+                });
             }
         };
-        fetchPrices();
-    }, []);
+        loadFilters();
+    }, [selectedState, selectedDistrict, selectedMandi, selectedCommodity]);
 
-    // Derived Lists for Filters (Cascading Logic)
-
-    // 1. Get States from data
-    const states = useMemo(() => {
-        const s = new Set(prices.map(p => p.state));
-        return ["All", ...Array.from(s).sort()];
-    }, [prices]);
-
-    // 2. Get Districts based on selected State AND Commodity
-    const districts = useMemo(() => {
-        let filtered = prices;
-        if (selectedState !== "All") {
-            filtered = filtered.filter(p => p.state === selectedState);
+    // Data Fetching (Server-Side)
+    const fetchPrices = async (reset = false) => {
+        if (reset) {
+            setLoading(true);
+            setOffset(0);
         }
-        if (selectedCommodity !== "All") {
-            filtered = filtered.filter(p => p.commodity === selectedCommodity);
-        }
-        const d = new Set(filtered.map(p => p.district));
-        return ["All", ...Array.from(d).sort()];
-    }, [prices, selectedState, selectedCommodity]);
 
-    // 3. Get Mandis based on selected District (and State) AND Commodity
-    const mandis = useMemo(() => {
-        let filtered = prices;
-        if (selectedState !== "All") {
-            filtered = filtered.filter(p => p.state === selectedState);
-        }
-        if (selectedDistrict !== "All") {
-            filtered = filtered.filter(p => p.district === selectedDistrict);
-        }
-        if (selectedCommodity !== "All") {
-            filtered = filtered.filter(p => p.commodity === selectedCommodity);
-        }
-        const m = new Set(filtered.map(p => p.market));
-        return ["All", ...Array.from(m).sort()];
-    }, [prices, selectedState, selectedDistrict, selectedCommodity]);
+        try {
+            const currentOffset = reset ? 0 : offset;
+            const data = await mandiService.getPrices(20, currentOffset, {
+                state: selectedState,
+                district: selectedDistrict,
+                mandi: selectedMandi,
+                commodity: selectedCommodity,
+                search: search
+            });
 
-    // 4. Get Commodities (Global or Contextual? Contextual is better)
-    const commodities = useMemo(() => {
-        let filtered = prices;
-        if (selectedState !== "All") filtered = filtered.filter(p => p.state === selectedState);
-        if (selectedDistrict !== "All") filtered = filtered.filter(p => p.district === selectedDistrict);
-        if (selectedMandi !== "All") filtered = filtered.filter(p => p.market === selectedMandi);
+            if (data.success) {
+                if (reset) {
+                    setPrices(data.records);
+                } else {
+                    setPrices(prev => [...prev, ...data.records]);
+                }
 
-        const c = new Set(filtered.map(p => p.commodity));
-        return ["All", ...Array.from(c).sort()];
-    }, [prices, selectedState, selectedDistrict, selectedMandi]);
+                setTotalCount(data.count);
+                // If we got fewer than requested, we reached the end
+                setHasMoreRecords(data.records.length === 20);
+                setOffset(currentOffset + 20);
 
-
-    const filteredData = useMemo(() => {
-        return prices.map((record, index) => {
-            // Trend Logic: Simple Intraday comparison based on Min/Max vs Modal
-            const min = parseFloat(record.min_price);
-            const max = parseFloat(record.max_price);
-            const modal = parseFloat(record.modal_price);
-            let status = "stable";
-            let change = "Avg";
-
-            if (max > min) {
-                const range = max - min;
-                const position = (modal - min) / range;
-                if (position > 0.7) { status = "up"; change = "High"; }
-                else if (position < 0.3) { status = "down"; change = "Low"; }
-                else { status = "stable"; change = "Avg"; }
+                if (data.updated) {
+                    setUpdatedTime(new Date(data.updated * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+                }
+            } else {
+                setError("Failed to load market prices.");
             }
+        } catch (err) {
+            setError("Unable to connect to market service.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-            return {
-                id: index,
-                commodity: record.commodity,
-                variety: record.variety,
-                mandi: record.market,
-                state: record.state, // Changed to keep full state name for filtering comparison, mapped in UI
-                stateCode: stateMap[record.state] || record.state.substring(0, 2).toUpperCase(),
-                price: record.modal_price,
-                min_price: record.min_price,
-                max_price: record.max_price,
-                arrival_date: record.arrival_date,
-                arrival: "N/A",
-                status: status,
-                change: change,
-                description: `Live price for ${record.commodity} in ${record.market}, ${record.district}.`
-            };
-        }).filter(item => {
-            // Updated Cascading Filter Logic
-            const matchesState = selectedState === "All" || item.state === selectedState;
-            const matchesDistrict = selectedDistrict === "All" || prices[item.id].district === selectedDistrict;
-            const matchesMandi = selectedMandi === "All" || item.mandi === selectedMandi;
-            const matchesCommodity = selectedCommodity === "All" || item.commodity === selectedCommodity;
+    // Debounce Search & Filter Changes
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            fetchPrices(true);
+        }, 300); // 300ms debounce
+        return () => clearTimeout(timer);
+    }, [search, selectedState, selectedDistrict, selectedMandi, selectedCommodity]);
 
-            // Search text match
-            const matchesSearch = item.commodity.toLowerCase().includes(search.toLowerCase()) ||
-                item.mandi.toLowerCase().includes(search.toLowerCase());
-
-            return matchesState && matchesDistrict && matchesMandi && matchesCommodity && matchesSearch;
-        });
-    }, [prices, search, selectedState, selectedDistrict, selectedMandi, selectedCommodity]);
+    const handleLoadMore = () => {
+        fetchPrices(false);
+    };
 
     // Effect for URL params (Deep linking)
     useEffect(() => {
@@ -163,27 +133,44 @@ function MandiContent() {
         if (productQuery) setSearch(productQuery);
     }, [searchParams]);
 
+    // Mapped Data for UI
+    const filteredData = prices.map((record, index) => {
+        // Trend Logic: Simple Intraday comparison based on Min/Max vs Modal
+        const min = parseFloat(record.min_price);
+        const max = parseFloat(record.max_price);
+        const modal = parseFloat(record.modal_price);
+        let status = "stable";
+        let change = "Avg";
 
+        if (max > min) {
+            const range = max - min;
+            const position = (modal - min) / range;
+            if (position > 0.7) { status = "up"; change = "High"; }
+            else if (position < 0.3) { status = "down"; change = "Low"; }
+            else { status = "stable"; change = "Avg"; }
+        }
 
-    const [visibleCount, setVisibleCount] = useState(20);
-
-    // Reset pagination when filters change
-    useEffect(() => {
-        setVisibleCount(20);
-    }, [search, selectedState, selectedDistrict, selectedMandi, selectedCommodity, activeTab]);
-
-    const visibleData = useMemo(() => {
-        return filteredData.slice(0, visibleCount);
-    }, [filteredData, visibleCount]);
-
-    const handleLoadMore = () => {
-        setVisibleCount(prev => prev + 20);
-    };
+        return {
+            id: index,
+            commodity: record.commodity,
+            variety: record.variety || "Local",
+            mandi: record.market,
+            state: record.state,
+            stateCode: stateMap[record.state] || (record.state ? record.state.substring(0, 2).toUpperCase() : "IN"),
+            price: record.modal_price,
+            min_price: record.min_price,
+            max_price: record.max_price,
+            arrival_date: record.arrival_date,
+            arrival: "N/A",
+            status: status,
+            change: change,
+            description: `Live price for ${record.commodity} in ${record.market}, ${record.district}.`
+        };
+    });
 
     return (
         <div className="min-h-screen bg-gray-50/50 pt-28 lg:pt-32 pb-20 relative">
 
-            {/* ... (keep existing JSX until Mobile Cards section) ... */}
             {/* BACKGROUND DECOR */}
             <div className="fixed top-0 left-0 w-full h-96 bg-linear-to-b from-green-50 to-transparent -z-10"></div>
 
@@ -299,31 +286,31 @@ function MandiContent() {
                     {showFilters && (
                         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 animate-slide-down">
                             <CustomSelect
+                                label="Commodity"
+                                options={filterOptions.commodities}
+                                value={selectedCommodity}
+                                onChange={setSelectedCommodity}
+                                searchable
+                            />
+                            <CustomSelect
                                 label="State"
-                                options={states}
+                                options={filterOptions.states}
                                 value={selectedState}
                                 onChange={setSelectedState}
                                 searchable
                             />
                             <CustomSelect
                                 label="District"
-                                options={districts}
+                                options={filterOptions.districts}
                                 value={selectedDistrict}
                                 onChange={setSelectedDistrict}
                                 searchable
                             />
                             <CustomSelect
                                 label="Mandi"
-                                options={mandis}
+                                options={filterOptions.mandis}
                                 value={selectedMandi}
                                 onChange={setSelectedMandi}
-                                searchable
-                            />
-                            <CustomSelect
-                                label="Commodity"
-                                options={commodities}
-                                value={selectedCommodity}
-                                onChange={setSelectedCommodity}
                                 searchable
                             />
                         </div>
@@ -335,7 +322,7 @@ function MandiContent() {
                     {loading ? (
                         <div className="flex justify-center p-8"><div className="w-8 h-8 border-2 border-green-600 border-t-transparent rounded-full animate-spin"></div></div>
                     ) : (
-                        visibleData.map((item) => (
+                        filteredData.map((item) => (
                             <div
                                 key={item.id}
                                 onClick={() => setSelectedProduct(item)}
@@ -388,7 +375,7 @@ function MandiContent() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
-                                {visibleData.map((item) => (
+                                {filteredData.map((item) => (
                                     <tr
                                         key={item.id}
                                         className="hover:bg-green-50/30 transition-all cursor-pointer group"
@@ -426,13 +413,13 @@ function MandiContent() {
                 </div>
 
                 {/* LOAD MORE BUTTON */}
-                {filteredData.length > visibleCount && (
+                {hasMoreRecords && !loading && filteredData.length > 0 && (
                     <div className="mt-8 mb-4 flex justify-center">
                         <button
                             onClick={handleLoadMore}
                             className="px-6 py-3 bg-white border border-gray-200 text-gray-600 hover:text-green-600 hover:border-green-600 font-bold rounded-xl shadow-sm transition-all active:scale-95"
                         >
-                            Load More Results ({filteredData.length - visibleCount} remaining)
+                            Load More Results
                         </button>
                     </div>
                 )}

@@ -1,6 +1,6 @@
 
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CloudSun, TrendingUp, ListFilter, Package, Heart, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,12 +10,33 @@ import PriceTrendModal from "@/components/dashboard/buyer/PriceTrendModal";
 import StatsCard from "@/components/dashboard/buyer/StatsCard";
 import AvailableListings from "@/components/dashboard/buyer/AvailableListings";
 import RecommendedSection from "@/components/dashboard/buyer/RecommendedSection";
+import { mandiService, MandiRecord } from "@/services/mandiService";
 
 export default function BuyerDashboardPage() {
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
     const [showUpdateMessage, setShowUpdateMessage] = useState(true);
+    const [marketPrices, setMarketPrices] = useState<MandiRecord[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     const router = useRouter();
+
+    useEffect(() => {
+        const fetchPrices = async () => {
+            try {
+                // Fetch top 5 records for the dashboard preview
+                const data = await mandiService.getPrices(5);
+                if (data.success) {
+                    setMarketPrices(data.records);
+                }
+            } catch (error) {
+                console.error("Failed to fetch market prices", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchPrices();
+    }, []);
 
     const handleCropClick = (crop: any) => {
         setSelectedCrop(crop);
@@ -60,33 +81,39 @@ export default function BuyerDashboardPage() {
             {/* Quick Stats Cards */}
             <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
-                    <StatsCard
-                        title="Today’s Active Listings"
-                        value="124"
-                        icon={<ListFilter className="w-6 h-6" />}
-                        trend="+12 new"
-                        trendUp={true}
-                        inlineTrend={true}
-                        onClick={() => router.push('/dashboard/buyer/listings')}
-                    />
+                    <Link href="/dashboard/buyer/listings">
+                        <StatsCard
+                            title="Today’s Active Listings"
+                            value="124"
+                            icon={<ListFilter className="w-6 h-6" />}
+                            trend="+12 new"
+                            trendUp={true}
+                            inlineTrend={true}
+                            className="h-full cursor-pointer hover:shadow-md transition-shadow"
+                        />
+                    </Link>
                 </div>
-                <StatsCard
-                    title="Orders in Progress"
-                    value="4"
-                    icon={<Package className="w-6 h-6" />}
-                    trend="+1"
-                    trendUp={false} // Blue color since it's informational
-                    color="orange"
-                    onClick={() => router.push('/dashboard/buyer/orders')}
-                />
-                <StatsCard
-                    title="Saved Sellers"
-                    value="15"
-                    icon={<Heart className="w-6 h-6" />}
-                    trend="2 active now"
-                    trendUp={true}
-                    onClick={() => router.push('/dashboard/buyer/wishlist')}
-                />
+                <Link href="/dashboard/buyer/orders">
+                    <StatsCard
+                        title="Orders in Progress"
+                        value="4"
+                        icon={<Package className="w-6 h-6" />}
+                        trend="+1"
+                        trendUp={false} // Blue color since it's informational
+                        color="orange"
+                        className="h-full cursor-pointer hover:shadow-md transition-shadow"
+                    />
+                </Link>
+                <Link href="/dashboard/buyer/wishlist">
+                    <StatsCard
+                        title="Saved Sellers"
+                        value="15"
+                        icon={<Heart className="w-6 h-6" />}
+                        trend="2 active now"
+                        trendUp={true}
+                        className="h-full cursor-pointer hover:shadow-md transition-shadow"
+                    />
+                </Link>
             </div>
 
             {/* Live Crop Prices Preview */}
@@ -94,7 +121,7 @@ export default function BuyerDashboardPage() {
                 <div className="flex justify-center animate-in fade-in slide-in-from-top-2 duration-300">
                     <div className="bg-blue-50 border border-blue-100 px-4 py-1.5 rounded-full flex items-center gap-3 shadow-sm">
                         <span className="flex items-center gap-1.5 text-xs font-medium text-blue-700">
-                            🕒 Last price update: 12:30 PM
+                            🕒 Last price update: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                         <button
                             onClick={() => setShowUpdateMessage(false)}
@@ -117,42 +144,36 @@ export default function BuyerDashboardPage() {
                 </div>
 
                 <div>
-                    <CropPriceRow
-                        name="Wheat"
-                        price="2,450"
-                        trend="up"
-                        change={1.2}
-                        location="Honeypur Mandi"
-                        updatedAt="2 mins ago"
-                        onClick={() => handleCropClick({ name: "Wheat", price: "2,450", trend: "up", updatedAt: "2 mins ago" })}
-                    />
-                    <CropPriceRow
-                        name="Paddy"
-                        price="3,800"
-                        trend="stable"
-                        change={0.0}
-                        location="Honeypur Mandi"
-                        updatedAt="15 mins ago"
-                        onClick={() => handleCropClick({ name: "Paddy", price: "3,800", trend: "stable", updatedAt: "15 mins ago" })}
-                    />
-                    <CropPriceRow
-                        name="Maize"
-                        price="1,950"
-                        trend="down"
-                        change={-0.8}
-                        location="District Mandi"
-                        updatedAt="1 hour ago"
-                        onClick={() => handleCropClick({ name: "Maize", price: "1,950", trend: "down", updatedAt: "1 hour ago" })}
-                    />
-                    <CropPriceRow
-                        name="Soybean"
-                        price="4,200"
-                        trend="up"
-                        change={2.5}
-                        location="Honeypur Mandi"
-                        updatedAt="Just now"
-                        onClick={() => handleCropClick({ name: "Soybean", price: "4,200", trend: "up", updatedAt: "Just now" })}
-                    />
+                    {isLoading ? (
+                        <div className="flex justify-center p-8">
+                            <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                    ) : marketPrices.length > 0 ? (
+                        marketPrices.map((record, index) => (
+                            <CropPriceRow
+                                key={index}
+                                name={record.commodity}
+                                price={record.modal_price}
+                                trend="stable" // Default since history is removed
+                                change={0}
+                                location={`${record.market}, ${record.district}`}
+                                updatedAt={record.arrival_date}
+                                onClick={() => handleCropClick({
+                                    name: record.commodity,
+                                    price: record.modal_price,
+                                    trend: "stable",
+                                    updatedAt: record.arrival_date,
+                                    location: `${record.market}, ${record.district}`,
+                                    state: record.state,
+                                    category: record.variety
+                                })}
+                            />
+                        ))
+                    ) : (
+                        <div className="p-8 text-center text-gray-400 text-sm">
+                            No market data available at the moment.
+                        </div>
+                    )}
                 </div>
             </div>
 

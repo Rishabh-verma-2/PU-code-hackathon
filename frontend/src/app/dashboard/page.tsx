@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import StatsCard from "@/components/dashboard/farmer/StatsCard";
 import CropPriceRow from "@/components/dashboard/farmer/CropPriceRow";
@@ -12,10 +12,29 @@ import WeatherModal from "@/components/dashboard/farmer/WeatherModal";
 
 import RecentTransactions from "@/components/dashboard/farmer/RecentTransactions";
 import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb } from "lucide-react";
+import { mandiService, MandiRecord } from "@/services/mandiService";
 
 export default function DashboardPage() {
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
+    const [marketPrices, setMarketPrices] = useState<MandiRecord[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchPrices = async () => {
+            try {
+                const data = await mandiService.getPrices(5); // Fetch top 5
+                if (data.success) {
+                    setMarketPrices(data.records);
+                }
+            } catch (error) {
+                console.error("Failed to load dashboard prices", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        fetchPrices();
+    }, []);
 
     const handleCropClick = (crop: any) => {
         setSelectedCrop(crop);
@@ -126,42 +145,33 @@ export default function DashboardPage() {
                 </div>
 
                 <div>
-                    <CropPriceRow
-                        name="Wheat"
-                        price="2,450"
-                        trend="up"
-                        change={1.2}
-                        location="Honeypur Mandi"
-                        updatedAt="2 mins ago"
-                        onClick={() => handleCropClick({ name: "Wheat", price: "2,450", trend: "up", updatedAt: "2 mins ago" })}
-                    />
-                    <CropPriceRow
-                        name="Paddy"
-                        price="3,800"
-                        trend="stable"
-                        change={0.0}
-                        location="Honeypur Mandi"
-                        updatedAt="15 mins ago"
-                        onClick={() => handleCropClick({ name: "Paddy", price: "3,800", trend: "stable", updatedAt: "15 mins ago" })}
-                    />
-                    <CropPriceRow
-                        name="Maize"
-                        price="1,950"
-                        trend="down"
-                        change={-0.8}
-                        location="District Mandi"
-                        updatedAt="1 hour ago"
-                        onClick={() => handleCropClick({ name: "Maize", price: "1,950", trend: "down", updatedAt: "1 hour ago" })}
-                    />
-                    <CropPriceRow
-                        name="Soybean"
-                        price="4,200"
-                        trend="up"
-                        change={2.5}
-                        location="Honeypur Mandi"
-                        updatedAt="Just now"
-                        onClick={() => handleCropClick({ name: "Soybean", price: "4,200", trend: "up", updatedAt: "Just now" })}
-                    />
+                    {marketPrices.length > 0 ? (
+                        marketPrices.map((record, index) => (
+                            <CropPriceRow
+                                key={index}
+                                name={record.commodity}
+                                price={record.modal_price}
+                                trend="stable" // History removed, so trend is static/unknown for now
+                                change={0}
+                                location={`${record.market}, ${record.district}`}
+                                updatedAt={record.arrival_date}
+                                onClick={() => handleCropClick({
+                                    name: record.commodity,
+                                    price: record.modal_price,
+                                    trend: 'stable',
+                                    location: `${record.market}, ${record.district}`,
+                                    state: record.state,
+                                    category: record.variety,
+                                    updatedAt: record.arrival_date,
+                                    unit: 'quintal'
+                                })}
+                            />
+                        ))
+                    ) : (
+                        <div className="p-8 text-center text-gray-400 text-sm font-medium">
+                            {isLoading ? "Loading live prices..." : "No market data available"}
+                        </div>
+                    )}
                 </div>
             </div>
 
