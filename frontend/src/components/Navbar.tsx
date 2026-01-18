@@ -62,8 +62,8 @@ export default function Navbar() {
     return (
         <>
             <div className="fixed top-0 left-0 right-0 z-50">
-                <div className={`bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm transition-all duration-300 ease-in-out ${scrolled ? 'py-0' : ''}`}>
-                    <div className={`max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between transition-all duration-300 ${scrolled ? 'h-12' : 'h-16 sm:h-20'}`}>
+                <div className={`bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm transition-all duration-300 ease-in-out`}>
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-14 sm:h-16 transition-all duration-300">
 
                         {/* LEFT SECTION: Hamburger + Logo */}
                         <div className="flex items-center gap-1 md:gap-8">
@@ -95,7 +95,7 @@ export default function Navbar() {
 
                             {/* Desktop Navigation Links (Swapped to Quick Links) */}
                             {/* Desktop Navigation Links (Swapped to Quick Links) */}
-                            <nav className={`hidden md:flex items-center gap-6 font-medium text-gray-600 text-sm lg:text-base transition-all duration-300 ${scrolled ? 'opacity-0 pointer-events-none translate-y-[-10px] hidden' : 'opacity-100 translate-y-0'}`}>
+                            <nav className={`hidden md:flex items-center gap-6 font-medium text-gray-600 text-sm lg:text-base transition-all duration-300 ${scrolled ? 'opacity-0 pointer-events-none translate-y-[-10px]' : 'opacity-100 translate-y-0'}`}>
                                 <Link href="/sellers" className="hover:text-green-600 transition-colors">Sellers</Link>
                                 <Link href="/buyers" className="hover:text-green-600 transition-colors">Buyers</Link>
                                 <Link href="/market-prices" className="hover:text-green-600 transition-colors">Mandi Prices</Link>
@@ -113,14 +113,6 @@ export default function Navbar() {
                                 <span>{language === 'en' ? '🇺🇸 EN' : '🇮🇳 HI'}</span>
                             </button>
 
-                            {/* Dev Dashboard Button (Temporary) */}
-                            <button onClick={handleDashboardClick} className="hidden md:block px-4 py-2.5 text-gray-600 hover:text-green-600 font-bold transition-colors">
-                                Dashboard
-                            </button>
-                            <button onClick={handleDashboardClick} className="md:hidden text-sm font-bold text-gray-600 hover:text-green-600 mr-1">
-                                Dash
-                            </button>
-
                             {/* Desktop Login Button */}
                             <Link href="/login" className="hidden md:block px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-full transition-all shadow-md hover:shadow-green-200">
                                 Login
@@ -134,14 +126,17 @@ export default function Navbar() {
                         </div>
                     </div>
 
-                    <div className={`md:hidden w-full bg-white border-t border-gray-100 py-2 sm:py-3 overflow-x-auto scrollbar-hide transition-all duration-300 origin-top ${scrolled ? 'h-0 opacity-0 py-0 overflow-hidden' : 'h-auto opacity-100'}`}>
-                        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 sm:gap-8 text-sm sm:text-base font-medium text-gray-600 whitespace-nowrap">
-                            <Link href="/sellers" className="hover:text-green-600 transition-colors">Sellers</Link>
-                            <Link href="/buyers" className="hover:text-green-600 transition-colors">Buyers</Link>
-                            <Link href="/market-prices" className="hover:text-green-600 transition-colors">Mandi Prices</Link>
-                            <Link href="/news" className="hover:text-green-600 transition-colors">Agri News</Link>
+                    {/* Mobile Secondary Menu - Hidden on Auth Pages */}
+                    {!pathname.startsWith('/signup') && !pathname.startsWith('/login') && (
+                        <div className={`md:hidden w-full bg-white border-t border-gray-100 overflow-hidden transition-all duration-500 ease-in-out ${scrolled ? 'max-h-0 opacity-0' : 'max-h-12 py-2 sm:py-3 opacity-100'}`}>
+                            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 sm:gap-8 text-sm sm:text-base font-medium text-gray-600 whitespace-nowrap overflow-x-auto scrollbar-hide">
+                                <Link href="/sellers" className="hover:text-green-600 transition-colors">Sellers</Link>
+                                <Link href="/buyers" className="hover:text-green-600 transition-colors">Buyers</Link>
+                                <Link href="/market-prices" className="hover:text-green-600 transition-colors">Mandi Prices</Link>
+                                <Link href="/news" className="hover:text-green-600 transition-colors">Agri News</Link>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
                 {pathname !== '/sellers' && pathname !== '/buyers' && pathname !== '/login' && !pathname.startsWith('/signup') && <PriceTicker />}

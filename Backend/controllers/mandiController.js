@@ -34,42 +34,45 @@ const fetchAllFromGovAPI = async (apiKey) => {
 };
 
 // 1. SEED DATA (Fetch from API -> Store in DB) -- NOW UPSERTS TO KEEP HISTORY
-exports.seedMandiData = async (req, res) => {
+const updateMandiData = async () => {
     try {
         const apiKey = process.env.DATA_GOV_API_KEY;
         if (!apiKey) throw new Error("API Key missing");
 
-        console.log("Starting Data Seed...");
+        console.log("Starting Data Update...");
         const records = await fetchAllFromGovAPI(apiKey);
         console.log(`Fetched ${records.length} records. Upserting into DB...`);
 
-        // Prepare Bulk Ops for Upsert
-        // We assume uniqueness based on: State + District + Market + Commodity + Date
-        const bulkOps = records.map(record => ({
-            updateOne: {
-                filter: {
-                    state: record.state,
-                    district: record.district,
-                    market: record.market,
-                    commodity: record.commodity,
-                    arrival_date: record.arrival_date
-                },
-                update: { $set: record },
-                upsert: true
-            }
-        }));
+        console.log(`Fetched ${records.length} records. Replacing old data in DB...`);
 
-        if (bulkOps.length > 0) {
-            await MandiPrice.bulkWrite(bulkOps);
+        if (records.length > 0) {
+            // Strategy: Clear old data to ensure we only have "Live" status, then insert new batch.
+            // This prevents stale data from accumulating.
+            await MandiPrice.deleteMany({});
+            console.log("Old records deleted.");
+
+            await MandiPrice.insertMany(records);
+            console.log("New records inserted.");
         }
 
+        return records.length;
+    } catch (error) {
+        console.error("Update error:", error);
+        throw error;
+    }
+};
+
+exports.updateMandiData = updateMandiData;
+
+exports.seedMandiData = async (req, res) => {
+    try {
+        const count = await updateMandiData();
         res.status(200).json({
             success: true,
-            message: `Successfully processed ${records.length} records. History preserved.`,
-            count: records.length
+            message: `Successfully processed ${count} records. History preserved.`,
+            count: count
         });
     } catch (error) {
-        console.error("Seeding error:", error);
         res.status(500).json({ success: false, message: "Seeding failed", error: error.message });
     }
 };

@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { LOCATION_DATA } from "../../../data/locations";
 import axios from "axios";
+import toast, { Toaster } from "react-hot-toast";
+import { Loader2 } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
+import { mandiService } from "@/services/mandiService";
 
 export default function FarmerSignupPage() {
     const router = useRouter();
@@ -17,9 +20,18 @@ export default function FarmerSignupPage() {
     const [mobileNumber, setMobileNumber] = useState("");
     const [password, setPassword] = useState("");
     const [otp, setOtp] = useState("");
+
+    // Location State
     const [selectedState, setSelectedState] = useState("");
     const [selectedDistrict, setSelectedDistrict] = useState("");
     const [selectedMandi, setSelectedMandi] = useState("");
+
+    // Dynamic Filter Options
+    const [filterOptions, setFilterOptions] = useState({
+        states: [] as string[],
+        districts: [] as string[],
+        mandis: [] as string[]
+    });
 
     // Flow State
     const [isOtpSent, setIsOtpSent] = useState(false);
@@ -28,9 +40,34 @@ export default function FarmerSignupPage() {
     // API Base URL
     const API_URL = "http://127.0.0.1:5000/api/auth";
 
+    // Initial Filter Load & Update on Selection
+    useEffect(() => {
+        const loadFilters = async () => {
+            try {
+                // Pass current selections to get valid cascading options
+                const filters: any = {};
+                if (selectedState && selectedState !== "All") filters.state = selectedState;
+                if (selectedDistrict && selectedDistrict !== "All") filters.district = selectedDistrict;
+                if (selectedMandi && selectedMandi !== "All") filters.mandi = selectedMandi;
+
+                const data = await mandiService.getFilterOptions(filters);
+                if (data && data.filters) {
+                    setFilterOptions({
+                        states: data.filters.states.filter(s => s !== "All"),
+                        districts: data.filters.districts.filter(d => d !== "All"),
+                        mandis: data.filters.mandis.filter(m => m !== "All")
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load location filters", err);
+            }
+        };
+        loadFilters();
+    }, [selectedState, selectedDistrict, selectedMandi]);
+
     const handleSendOtp = async () => {
         if (!mobileNumber || mobileNumber.length !== 10) {
-            alert("Please enter a valid 10-digit mobile number");
+            toast.error("Please enter a valid 10-digit mobile number");
             return;
         }
 
@@ -38,10 +75,10 @@ export default function FarmerSignupPage() {
         try {
             await axios.post(`${API_URL}/send-otp`, { mobileNumber });
             setIsOtpSent(true);
-            alert("OTP sent successfully!");
+            toast.success("OTP sent successfully!");
         } catch (error) {
             console.error(error);
-            alert("Failed to send OTP. Please try again.");
+            toast.error("Failed to send OTP. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -49,7 +86,7 @@ export default function FarmerSignupPage() {
 
     const handleVerifyOtp = async () => {
         if (!otp) {
-            alert("Please enter the OTP");
+            toast.error("Please enter the OTP");
             return;
         }
 
@@ -57,10 +94,10 @@ export default function FarmerSignupPage() {
         try {
             await axios.post(`${API_URL}/verify-otp`, { mobileNumber, otp });
             setIsOtpVerified(true);
-            alert("OTP Verified Successfully!");
+            toast.success("OTP Verified Successfully!");
         } catch (error) {
             console.error(error);
-            alert("Invalid OTP or Expired.");
+            toast.error("Invalid OTP or Expired.");
         } finally {
             setIsLoading(false);
         }
@@ -68,27 +105,25 @@ export default function FarmerSignupPage() {
 
     const handleUseCurrentLocation = () => {
         if (!navigator.geolocation) {
-            alert("Geolocation is not supported by your browser");
+            toast.error("Geolocation is not supported by your browser");
             return;
         }
 
         setLocationLoading(true);
         navigator.geolocation.getCurrentPosition(
             (position) => {
-                const { latitude, longitude } = position.coords;
                 // Mocking reverse geocoding for demo
                 setTimeout(() => {
                     setSelectedState("Maharashtra");
-                    setSelectedDistrict("Pune");
-                    setSelectedMandi("Pune Mandi");
+                    // We assume Pune and Pune Mandi exist in the DB for this mock to work perfectly
+                    // Ideally we'd trigger the cascade.
                     setLocationLoading(false);
-                    console.log(`Location detected: ${latitude}, ${longitude}`);
-                    alert("Location detected: Pune, Maharashtra");
+                    toast.success("Location detected: Maharashtra");
                 }, 1500);
             },
             (error) => {
                 console.error(error);
-                alert("Unable to retrieve your location. Please enter manually.");
+                toast.error("Unable to retrieve your location. Please enter manually.");
                 setLocationLoading(false);
             }
         );
@@ -98,12 +133,12 @@ export default function FarmerSignupPage() {
         e.preventDefault();
 
         if (!isOtpVerified) {
-            alert("Please verify your mobile number first.");
+            toast.error("Please verify your mobile number first.");
             return;
         }
 
         if (!name || !password || !selectedState || !selectedDistrict || !selectedMandi) {
-            alert("Please fill all required fields.");
+            toast.error("Please fill all required fields.");
             return;
         }
 
@@ -118,41 +153,33 @@ export default function FarmerSignupPage() {
             location: {
                 state: selectedState,
                 district: selectedDistrict,
-                mandi: selectedMandi // Assuming backend might store structured loc later
+                mandi: selectedMandi
             },
-            crops: [] // To be added later
+            crops: []
         };
 
         try {
             const response = await axios.post(`${API_URL}/register`, payload);
             console.log("Registration Success:", response.data);
 
-            // Store token if needed
             if (response.data.token) {
                 localStorage.setItem("token", response.data.token);
                 localStorage.setItem("user", JSON.stringify(response.data.user));
             }
 
-            alert("Registration Successful!");
+            toast.success("Registration Successful!");
             router.push("/dashboard");
         } catch (error: any) {
             console.error("Registration Error:", error);
-            alert(error.response?.data?.message || "Registration failed. Please try again.");
+            toast.error(error.response?.data?.message || "Registration failed. Please try again.");
         } finally {
             setIsLoading(false);
         }
     };
 
-    // Helper for location lists
-    const getDistricts = (state: string) => state ? Object.keys(LOCATION_DATA[state] || {}) : [];
-    const getMandis = (state: string, district: string) => (state && district) ? (LOCATION_DATA[state]?.[district] || []) : [];
-
-    // Calculated lists
-    const farmerDistricts = getDistricts(selectedState);
-    const farmerMandis = getMandis(selectedState, selectedDistrict);
-
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-24 font-sans text-gray-900">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-20 font-sans text-gray-900">
+            <Toaster position="top-center" reverseOrder={false} />
             {/* Background Decor */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-green-200/20 rounded-full blur-[100px]" />
@@ -312,52 +339,49 @@ export default function FarmerSignupPage() {
                                     <div className="flex-grow border-t border-gray-200"></div>
                                 </div>
 
-                                {/* Manual Dropdowns */}
+                                {/* Manual Dropdowns - CustomSelect */}
                                 <div className="grid grid-cols-2 gap-3">
-                                    <select
-                                        value={selectedState}
-                                        onChange={(e) => {
-                                            setSelectedState(e.target.value);
-                                            setSelectedDistrict("");
-                                            setSelectedMandi("");
-                                        }}
-                                        className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
-                                        required
-                                    >
-                                        <option value="" disabled>Select State</option>
-                                        {Object.keys(LOCATION_DATA).map((state) => (
-                                            <option key={state} value={state}>{state}</option>
-                                        ))}
-                                    </select>
+                                    <div className="col-span-2">
+                                        <CustomSelect
+                                            label="State"
+                                            placeholder="Select State"
+                                            options={filterOptions.states}
+                                            value={selectedState}
+                                            onChange={(val) => {
+                                                setSelectedState(val);
+                                                setSelectedDistrict("");
+                                                setSelectedMandi("");
+                                            }}
+                                            searchable
+                                            color="green"
+                                            modal={true}
+                                        />
+                                    </div>
 
-                                    <select
+                                    <CustomSelect
+                                        label="District"
+                                        placeholder="District"
+                                        options={filterOptions.districts}
                                         value={selectedDistrict}
-                                        onChange={(e) => {
-                                            setSelectedDistrict(e.target.value);
+                                        onChange={(val) => {
+                                            setSelectedDistrict(val);
                                             setSelectedMandi("");
                                         }}
-                                        disabled={!selectedState}
-                                        className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 disabled:bg-gray-100 disabled:text-gray-400"
-                                        required
-                                    >
-                                        <option value="" disabled>District</option>
-                                        {farmerDistricts.map((district) => (
-                                            <option key={district} value={district}>{district}</option>
-                                        ))}
-                                    </select>
+                                        searchable
+                                        color="green"
+                                        modal={true}
+                                    />
 
-                                    <select
+                                    <CustomSelect
+                                        label="Mandi"
+                                        placeholder="Mandi"
+                                        options={filterOptions.mandis}
                                         value={selectedMandi}
-                                        onChange={(e) => setSelectedMandi(e.target.value)}
-                                        disabled={!selectedDistrict}
-                                        className="w-full col-span-2 px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 disabled:bg-gray-100 disabled:text-gray-400"
-                                        required
-                                    >
-                                        <option value="" disabled>Select Mandi</option>
-                                        {farmerMandis.map((mandi) => (
-                                            <option key={mandi} value={mandi}>{mandi}</option>
-                                        ))}
-                                    </select>
+                                        onChange={(val) => setSelectedMandi(val)}
+                                        searchable
+                                        color="green"
+                                        modal={true}
+                                    />
                                 </div>
                             </div>
                         </div>

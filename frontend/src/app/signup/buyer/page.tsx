@@ -1,36 +1,72 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { LOCATION_DATA } from "../../../data/locations";
 import axios from "axios";
+import toast, { Toaster } from "react-hot-toast";
+import { Loader2 } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
+import { mandiService } from "@/services/mandiService";
 
 export default function BuyerSignupPage() {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
 
-    // Form State
+    // Form inputs
     const [name, setName] = useState("");
     const [mobileNumber, setMobileNumber] = useState(""); // Used as identifier
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [otp, setOtp] = useState("");
     const [buyerType, setBuyerType] = useState("");
-    const [buyerState, setBuyerState] = useState("");
-    const [buyerDistrict, setBuyerDistrict] = useState("");
 
-    // Flow State
+    // Location State
+    const [selectedState, setSelectedState] = useState("");
+    const [selectedDistrict, setSelectedDistrict] = useState("");
+
+    // Dynamic Filter Options
+    const [filterOptions, setFilterOptions] = useState({
+        states: [] as string[],
+        districts: [] as string[],
+        mandis: [] as string[]
+    });
+
+    // Flow triggers
     const [isOtpSent, setIsOtpSent] = useState(false);
     const [isOtpVerified, setIsOtpVerified] = useState(false);
+
+    // Initial Filter Load & Update on Selection
+    useEffect(() => {
+        const loadFilters = async () => {
+            try {
+                // Pass current selections to get valid cascading options
+                const filters: any = {};
+                if (selectedState && selectedState !== "All") filters.state = selectedState;
+                if (selectedDistrict && selectedDistrict !== "All") filters.district = selectedDistrict;
+
+                const data = await mandiService.getFilterOptions(filters);
+                if (data && data.filters) {
+                    setFilterOptions({
+                        states: data.filters.states.filter(s => s !== "All"),
+                        districts: data.filters.districts.filter(d => d !== "All"),
+                        mandis: data.filters.mandis // Not used but kept for type safety
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load location filters", err);
+            }
+        };
+        loadFilters();
+    }, [selectedState, selectedDistrict]);
 
     // API Base URL
     const API_URL = "http://127.0.0.1:5000/api/auth";
 
     const handleSendOtp = async () => {
         if (!mobileNumber || mobileNumber.length !== 10) {
-            alert("Please enter a valid 10-digit mobile number");
+            toast.error("Please enter a valid 10-digit mobile number");
             return;
         }
 
@@ -38,10 +74,10 @@ export default function BuyerSignupPage() {
         try {
             await axios.post(`${API_URL}/send-otp`, { mobileNumber });
             setIsOtpSent(true);
-            alert("OTP sent successfully!");
-        } catch (error) {
+            toast.success("OTP sent successfully!");
+        } catch (error: any) {
             console.error(error);
-            alert("Failed to send OTP. Please try again.");
+            toast.error(error.response?.data?.message || "Failed to send OTP. Try again.");
         } finally {
             setIsLoading(false);
         }
@@ -49,7 +85,7 @@ export default function BuyerSignupPage() {
 
     const handleVerifyOtp = async () => {
         if (!otp) {
-            alert("Please enter the OTP");
+            toast.error("Please enter the OTP");
             return;
         }
 
@@ -57,10 +93,10 @@ export default function BuyerSignupPage() {
         try {
             await axios.post(`${API_URL}/verify-otp`, { mobileNumber, otp });
             setIsOtpVerified(true);
-            alert("OTP Verified Successfully!");
-        } catch (error) {
+            toast.success("OTP Verified Successfully!");
+        } catch (error: any) {
             console.error(error);
-            alert("Invalid OTP or Expired.");
+            toast.error("Invalid OTP or Expired.");
         } finally {
             setIsLoading(false);
         }
@@ -70,12 +106,12 @@ export default function BuyerSignupPage() {
         e.preventDefault();
 
         if (!isOtpVerified) {
-            alert("Please verify your mobile number first.");
+            toast.error("Please verify your mobile number first.");
             return;
         }
 
-        if (!name || !password || !buyerType || !buyerState || !buyerDistrict) {
-            alert("Please fill all required fields.");
+        if (!name || !password || !buyerType || !selectedState || !selectedDistrict) {
+            toast.error("Please fill all required fields.");
             return;
         }
 
@@ -87,15 +123,11 @@ export default function BuyerSignupPage() {
             mobileNumber,
             email, // Optional, can be empty
             password,
-            companyName: buyerType, // Mapping buyer type to company field or keep separate if schema supports
+            companyName: buyerType, // Mapping buyer type to company field
             location: {
-                state: buyerState,
-                district: buyerDistrict
+                state: selectedState,
+                district: selectedDistrict
             },
-            // Sending buyer type as companyName for now as per schema or just sending it as extra field if allowed
-            // Ideally update schema for buyerType, but using companyName as proxy or adding it.
-            // Schema has 'companyName'. Let's use that for Buyer Type or just add it if schema is flexible.
-            // Based on schema `companyName` exists. I'll put buyerType there or just send it.
         };
 
         try {
@@ -107,22 +139,24 @@ export default function BuyerSignupPage() {
                 localStorage.setItem("user", JSON.stringify(response.data.user));
             }
 
-            alert("Registration Successful!");
-            router.push("/dashboard");
+            toast.success("Registration Successful!");
+
+            // Redirect to dashboard
+            setTimeout(() => {
+                router.push("/dashboard");
+            }, 1000);
+
         } catch (error: any) {
             console.error("Registration Error:", error);
-            alert(error.response?.data?.message || "Registration failed. Please try again.");
+            toast.error(error.response?.data?.message || "Registration failed. Please try again.");
         } finally {
             setIsLoading(false);
         }
     };
 
-    // Helper for location lists
-    const getDistricts = (state: string) => state ? Object.keys(LOCATION_DATA[state] || {}) : [];
-    const buyerDistricts = getDistricts(buyerState);
-
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-24 font-sans text-gray-900">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-20 font-sans text-gray-900">
+            <Toaster position="top-center" reverseOrder={false} />
             {/* Background Decor */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-blue-200/20 rounded-full blur-[100px]" />
@@ -282,33 +316,34 @@ export default function BuyerSignupPage() {
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Location</label>
                             <div className="grid grid-cols-2 gap-3">
-                                <select
-                                    value={buyerState}
-                                    onChange={(e) => {
-                                        setBuyerState(e.target.value);
-                                        setBuyerDistrict("");
-                                    }}
-                                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
-                                    required
-                                >
-                                    <option value="" disabled>Select State</option>
-                                    {Object.keys(LOCATION_DATA).map((state) => (
-                                        <option key={state} value={state}>{state}</option>
-                                    ))}
-                                </select>
+                                <div className="col-span-2">
+                                    <CustomSelect
+                                        label="State"
+                                        placeholder="Select State"
+                                        options={filterOptions.states}
+                                        value={selectedState}
+                                        onChange={(val) => {
+                                            setSelectedState(val);
+                                            setSelectedDistrict("");
+                                        }}
+                                        searchable
+                                        color="blue"
+                                        modal={true}
+                                    />
+                                </div>
 
-                                <select
-                                    value={buyerDistrict}
-                                    onChange={(e) => setBuyerDistrict(e.target.value)}
-                                    disabled={!buyerState}
-                                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-gray-100 disabled:text-gray-400 transition-all"
-                                    required
-                                >
-                                    <option value="" disabled>City / District</option>
-                                    {buyerDistricts.map((district) => (
-                                        <option key={district} value={district}>{district}</option>
-                                    ))}
-                                </select>
+                                <div className="col-span-2">
+                                    <CustomSelect
+                                        label="City / District"
+                                        placeholder="City / District"
+                                        options={filterOptions.districts}
+                                        value={selectedDistrict}
+                                        onChange={(val) => setSelectedDistrict(val)}
+                                        searchable
+                                        color="blue"
+                                        modal={true}
+                                    />
+                                </div>
                             </div>
                         </div>
 

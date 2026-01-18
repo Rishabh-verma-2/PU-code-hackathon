@@ -37,7 +37,7 @@ export default function HowItWorks() {
     ];
 
     return (
-        <div className="bg-white min-h-screen pt-40 pb-24 px-4 md:px-6">
+        <div className="bg-white min-h-screen pt-36 pb-24 px-4 md:px-6">
             <div className="max-w-4xl mx-auto space-y-12 text-center">
                 {/* Header */}
                 <div className="space-y-4">

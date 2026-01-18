@@ -57,7 +57,7 @@ export default function Home() {
 
 
       {/* HERO SECTION */}
-      <main className="pt-44 pb-12 lg:pt-52 lg:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <main className="pt-36 pb-12 lg:pt-44 lg:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start lg:items-center">
 
           {/* Left Content */}
@@ -158,7 +158,7 @@ export default function Home() {
           </div>
 
           {/* Right Image */}
-          <div className="col-start-1 row-start-1 z-0 relative animate-pop-in delay-200 lg:col-auto lg:row-auto lg:z-auto opacity-50 sm:opacity-75 lg:opacity-100 mt-20 lg:mt-0">
+          <div className="col-start-1 row-start-1 z-0 relative animate-pop-in delay-200 lg:col-auto lg:row-auto lg:z-auto opacity-50 sm:opacity-75 lg:opacity-100 mt-8 lg:mt-0">
             <div className="absolute -inset-4 bg-green-50 rounded-full blur-3xl opacity-60 -z-10"></div>
             <Image
               src="/hero-illustration-v3.png"

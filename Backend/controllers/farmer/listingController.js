@@ -1,0 +1,121 @@
+const Listing = require("../../models/farmer/Listing");
+const Commodity = require("../../models/Commodity.model");
+const mongoose = require("mongoose");
+
+// Create a new listing
+exports.createListing = async (req, res) => {
+    try {
+        const {
+            commodityId, // ID from dropdown selection
+            variety,
+            quantity,
+            pricePerUnit,
+            location,
+            description,
+            qualityGrade,
+            images,
+            deliveryRadius,
+            unit
+        } = req.body;
+
+        // Verify commodity exists
+        const commodity = await Commodity.findById(commodityId);
+        if (!commodity) {
+            return res.status(404).json({ success: false, message: "Commodity not found" });
+        }
+
+        const newListing = await Listing.create({
+            farmer: req.user.id, // Assumes authMiddleware attaches user to req
+            commodity: commodityId,
+            variety,
+            quantity,
+            pricePerUnit,
+            unit,
+            location,
+            description,
+            qualityGrade,
+            images,
+            deliveryRadius
+        });
+
+        res.status(201).json({
+            success: true,
+            data: newListing,
+            message: "Listing created successfully"
+        });
+
+    } catch (error) {
+        console.error("Create listing error:", error);
+        res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    }
+};
+
+// Get all listings for the logged-in farmer
+exports.getMyListings = async (req, res) => {
+    try {
+        const listings = await Listing.find({ farmer: req.user.id, isActive: true })
+            .populate("commodity", "name image") // Populate specific fields
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: listings.length,
+            data: listings
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    }
+};
+
+// Update a listing
+exports.updateListing = async (req, res) => {
+    try {
+        let listing = await Listing.findById(req.params.id);
+
+        if (!listing) {
+            return res.status(404).json({ success: false, message: "Listing not found" });
+        }
+
+        // Make sure user owns the listing
+        if (listing.farmer.toString() !== req.user.id) {
+            return res.status(401).json({ success: false, message: "Not authorized to update this listing" });
+        }
+
+        listing = await Listing.findByIdAndUpdate(req.params.id, req.body, {
+            new: true,
+            runValidators: true
+        });
+
+        res.status(200).json({
+            success: true,
+            data: listing,
+            message: "Listing updated successfully"
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    }
+};
+
+// Delete (Soft Delete)
+exports.deleteListing = async (req, res) => {
+    try {
+        const listing = await Listing.findById(req.params.id);
+
+        if (!listing) {
+            return res.status(404).json({ success: false, message: "Listing not found" });
+        }
+
+        if (listing.farmer.toString() !== req.user.id) {
+            return res.status(401).json({ success: false, message: "Not authorized to delete this listing" });
+        }
+
+        // Soft delete
+        listing.isActive = false;
+        listing.status = "sold"; // or just inactive
+        await listing.save();
+
+        res.status(200).json({ success: true, message: "Listing removed successfully" });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    }
+};

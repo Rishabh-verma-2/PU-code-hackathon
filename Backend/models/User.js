@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema(
         password: {
             type: String,
             select: false,  // hidden by default
-        }, 
+        },
 
         //farmer specific fields
         farmLocation: {
@@ -44,9 +44,22 @@ const userSchema = new mongoose.Schema(
             },
         ],
 
+        farmSize: {
+            type: String,
+        },
+
+        farmType: {
+            type: String,
+        },
+
         //buyer specific fields
         companyName: {
             type: String,
+        },
+
+        profilePicture: {
+            type: String,
+            default: "",
         },
 
         isVerified: {

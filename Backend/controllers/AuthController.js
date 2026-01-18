@@ -15,23 +15,25 @@ const generateOtp = () => {
 // Send OTP
 exports.sendOtp = async (req, res) => {
     try {
-        const { mobileNumber } = req.body;
+        const { mobileNumber, isLogin } = req.body;
 
         if (!mobileNumber) {
             return res.status(400).json({ message: "Mobile number is required" });
         }
 
-        // Development Backdoor: Bypass SMS and DB for specific number
-        if (mobileNumber === '1234567890') {
-            return res.status(200).json({
-                message: "OTP sent successfully (DEV BACKDOOR)",
-                sessionId: "dev-session-id"
-            });
+        // Check if user exists for Login flow
+        if (isLogin) {
+            const userExists = await User.findOne({ mobileNumber });
+            if (!userExists) {
+                return res.status(404).json({ message: "User not found. Please register first." });
+            }
         }
+
+
 
         // 2factor.in works best with 10 digit numbers for Indian routes.
         // We strip +91 or 91 if present to ensure reliable delivery and API behavior.
-        let cleanNumber = mobileNumber.replace(/[^0-9]/g, '');  
+        let cleanNumber = mobileNumber.replace(/[^0-9]/g, '');
 
         if (cleanNumber.length > 10 && (cleanNumber.startsWith('91'))) {
             cleanNumber = cleanNumber.slice(-10);
@@ -100,27 +102,7 @@ exports.verifyOtp = async (req, res) => {
             return res.status(400).json({ message: "Mobile number and OTP are required" });
         }
 
-        // Development Backdoor: Bypass DB for specific number and OTP
-        if (mobileNumber === '1234567890' && otp === '123456') {
-            const token = jwt.sign(
-                { userId: "dev_user_id_123", role: "farmer" },
-                process.env.JWT_SECRET || "your-secret-key",
-                { expiresIn: "7d" }
-            );
 
-            return res.status(200).json({
-                message: "Login successful (DEV BACKDOOR)",
-                token,
-                user: {
-                    _id: "dev_user_id_123",
-                    name: "Developer",
-                    role: "farmer",
-                    mobileNumber: "1234567890",
-                    email: "dev@local.com"
-                },
-                isNewUser: false
-            });
-        }
 
         // Verify OTP - LOCAL CHECK
         // Find the OTP record
@@ -179,7 +161,7 @@ exports.verifyOtp = async (req, res) => {
 // Register User
 exports.register = async (req, res) => {
     try {
-        const { name, role, mobileNumber, email, password, farmLocation, crops, companyName } = req.body;
+        const { name, role, mobileNumber, email, password, farmLocation, crops, farmSize, farmType, companyName } = req.body;
 
         // Basic validation
         if (!name || !role || !mobileNumber || !password) {
@@ -203,8 +185,11 @@ exports.register = async (req, res) => {
             mobileNumber,
             email,
             password: hashedPassword,
+            password: hashedPassword,
             farmLocation,
             crops,
+            farmSize, // Ensure this is destructured from body
+            farmType, // Ensure this is destructured from body
             companyName,
             isVerified: role === 'farmer' // Auto-verify farmers for now, or based on requirement
         });
@@ -226,7 +211,13 @@ exports.register = async (req, res) => {
                 name: newUser.name,
                 role: newUser.role,
                 mobileNumber: newUser.mobileNumber,
-                email: newUser.email
+                email: newUser.email,
+                farmLocation: newUser.farmLocation,
+                farmLocation: newUser.farmLocation,
+                crops: newUser.crops,
+                farmSize: newUser.farmSize,
+                farmType: newUser.farmType,
+                companyName: newUser.companyName
             }
         });
 
@@ -276,12 +267,114 @@ exports.login = async (req, res) => {
                 name: user.name,
                 role: user.role,
                 mobileNumber: user.mobileNumber,
-                email: user.email
+                mobileNumber: user.mobileNumber,
+                email: user.email,
+                farmLocation: user.farmLocation,
+                farmLocation: user.farmLocation,
+                crops: user.crops,
+                farmSize: user.farmSize,
+                farmType: user.farmType,
+                companyName: user.companyName
             }
         });
 
     } catch (error) {
         console.error("Error in login:", error);
         return res.status(500).json({ message: "Internal Server Error" });
+    }
+};
+
+// Get Current User Profile
+exports.getMe = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id).select("-password");
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        res.status(200).json({ success: true, user });
+    } catch (error) {
+        console.error("Error fetching user profile:", error);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// Update User Profile
+exports.updateProfile = async (req, res) => {
+    try {
+        const { name, email, farmLocation, farmSize, farmType, crops, profilePicture } = req.body;
+        const user = await User.findById(req.user._id);
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        if (name) user.name = name;
+        if (email) user.email = email;
+        if (farmLocation) user.farmLocation = farmLocation;
+        if (farmLocation) user.farmLocation = farmLocation;
+        if (farmSize) user.farmSize = farmSize;
+        if (farmType) user.farmType = farmType;
+        if (crops) user.crops = crops;
+
+        await user.save();
+
+        res.status(200).json({ success: true, message: "Profile updated successfully", user: user.toObject({ getters: true }) });
+    } catch (error) {
+        console.error("Error updating profile:", error);
+        res.status(500).json({ message: "Server Error" });
+    }
+};
+
+// Upload Profile Picture
+exports.uploadProfilePicture = async (req, res) => {
+    try {
+        const { uploadOnCloudinary } = require("../utils/cloudinary");
+
+        if (!req.file) {
+            return res.status(400).json({ message: "No file uploaded" });
+        }
+
+        const avatarLocalPath = req.file.path;
+        const avatar = await uploadOnCloudinary(avatarLocalPath);
+
+        if (!avatar) {
+            return res.status(500).json({ message: "Failed to upload image to Cloudinary" });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            req.user._id,
+            { profilePicture: avatar.url },
+            { new: true }
+        ).select("-password");
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile picture updated successfully",
+            user
+        });
+
+    } catch (error) {
+        console.error("Upload error:", error);
+        res.status(500).json({ message: "Server Error", error: error.message });
+    }
+};
+
+// Remove Profile Picture
+exports.removeProfilePicture = async (req, res) => {
+    try {
+        const user = await User.findByIdAndUpdate(
+            req.user._id,
+            { profilePicture: "" },
+            { new: true }
+        ).select("-password");
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile picture removed successfully",
+            user
+        });
+    } catch (error) {
+        console.error("Error removing profile picture:", error);
+        res.status(500).json({ message: "Server Error" });
     }
 };

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { authService } from "@/services/authService";
 import {
     User,
     Sprout,
@@ -14,15 +15,16 @@ import {
     LogOut,
     ChevronRight,
     Camera,
-    CheckCircle2,
-    AlertCircle,
-    Clock,
-    Upload,
+    X,
+    ArrowLeft,
     PenSquare,
     Save,
-    X,
-    ArrowLeft
+    Clock,
+    AlertCircle,
+    Upload,
+    Trash2
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 export default function SettingsPage() {
     const router = useRouter();
@@ -32,16 +34,111 @@ export default function SettingsPage() {
     const [isBankEditing, setIsBankEditing] = useState(false);
     const [isKycEditing, setIsKycEditing] = useState(false);
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const [user, setUser] = useState<any>(null);
+    const [formData, setFormData] = useState<any>({});
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            const userData = await authService.getCurrentUser();
+            if (userData) {
+                setUser(userData);
+                setFormData(userData);
+            } else {
+                const stored = localStorage.getItem('user');
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    setUser(parsed);
+                    setFormData(parsed);
+                }
+            }
+        };
+        fetchUser();
+    }, []);
+
+    const handleChange = (e: any) => {
+        const { name, value } = e.target;
+        setFormData((prev: any) => ({ ...prev, [name]: value }));
+    };
+
+    const handleSave = async (section: string) => {
+        try {
+            // In a real app, you'd send only the changed fields or the whole formData
+            // For simplicity, we're sending the whole formData here.
+            await authService.updateProfile(formData);
+            setUser({ ...formData }); // Update local user state immediately
+            if (section === 'profile') setIsProfileEditing(false);
+            if (section === 'farm') setIsFarmEditing(false);
+            if (section === 'bank') setIsBankEditing(false);
+            if (section === 'kyc') setIsKycEditing(false);
+
+            toast.success("Profile updated successfully!");
+        } catch (error) {
+            console.error("Failed to update profile", error);
+            toast.error("Failed to update profile. Please try again.");
+        }
+    };
+
+    const handleImageUpload = async (e: any) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("profilePicture", file);
+
+        const toastId = toast.loading("Uploading profile picture...");
+
+        try {
+            const response = await authService.uploadProfilePicture(formData);
+            if (response && response.success) {
+                setUser((prev: any) => ({ ...prev, profilePicture: response.user.profilePicture }));
+                setFormData((prev: any) => ({ ...prev, profilePicture: response.user.profilePicture }));
+                toast.success("Profile picture updated!", { id: toastId });
+            } else {
+                toast.error("Failed to upload image", { id: toastId });
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Error uploading image", { id: toastId });
+        }
+    };
+
+    const handleImageRemove = () => {
+        setIsDeleteModalOpen(true);
+    };
+
+    const confirmDeleteImage = async () => {
+        setIsDeleteModalOpen(false);
+        const toastId = toast.loading("Removing profile picture...");
+        try {
+            const response = await authService.removeProfilePicture();
+            if (response && response.success) {
+                setUser((prev: any) => ({ ...prev, profilePicture: "" }));
+                setFormData((prev: any) => ({ ...prev, profilePicture: "" }));
+                toast.success("Profile picture removed!", { id: toastId });
+            } else {
+                toast.error("Failed to remove image", { id: toastId });
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Error removing image", { id: toastId });
+        }
+    };
+
+    if (!user) return <div className="p-10 text-center">Loading Settings...</div>;
 
     return (
-        <div className="max-w-4xl mx-auto py-8">
-            <button
-                onClick={() => router.back()}
-                className="flex items-center gap-2 text-gray-500 hover:text-gray-900 font-bold mb-6 px-4 transition-colors"
-            >
-                <ArrowLeft className="w-5 h-5" />
-                
-            </button>
+        <div className="max-w-4xl mx-auto pb-20 pt-2 px-4">
+            {/* <div className="sticky top-20 z-30 inline-block mb-1">
+                <button
+                    onClick={() => router.back()}
+                    className="p-2 -ml-2 bg-gray-50/80 backdrop-blur-sm rounded-full text-gray-700 hover:text-black hover:bg-gray-200/50 transition-all"
+                    aria-label="Go Back"
+                >
+                    <ArrowLeft className="w-6 h-6" />
+                </button>
+            </div> */}
             <h1 className="text-3xl font-black text-gray-900 mb-2 px-4">Account Settings</h1>
             <p className="text-gray-500 px-4 mb-8">Manage your profile, farm details, and preferences.</p>
 
@@ -49,34 +146,35 @@ export default function SettingsPage() {
 
                 {/* 1. Profile Settings */}
                 <section className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-xl shadow-gray-200/50 transition-all hover:shadow-2xl hover:shadow-gray-200/50">
-                    <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-4">
-                            <div className="p-3 bg-blue-100/50 text-blue-600 rounded-2xl">
+                            <div className="p-3 bg-blue-100/50 text-blue-600 rounded-2xl shrink-0">
                                 <User className="w-6 h-6" />
                             </div>
-                            <div>
+                            <div className="flex items-center gap-3">
                                 <h2 className="text-xl font-bold text-gray-900">Personal Profile</h2>
-                                <p className="text-sm text-gray-500">Your personal identity details</p>
+                                {!isProfileEditing && (
+                                    <button
+                                        onClick={() => setIsProfileEditing(true)}
+                                        className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 hover:text-gray-900 transition-colors"
+                                        title="Edit Profile"
+                                    >
+                                        <PenSquare className="w-4 h-4" />
+                                    </button>
+                                )}
                             </div>
                         </div>
-                        {!isProfileEditing ? (
-                            <button
-                                onClick={() => setIsProfileEditing(true)}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-xl font-bold hover:bg-gray-800 transition-all active:scale-95 shadow-lg shadow-gray-900/20"
-                            >
-                                <PenSquare className="w-4 h-4" /> Edit
-                            </button>
-                        ) : (
+                        {isProfileEditing && (
                             <div className="flex gap-2">
                                 <button
-                                    onClick={() => setIsProfileEditing(false)}
-                                    className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors"
+                                    onClick={() => { setIsProfileEditing(false); setFormData(user); }}
+                                    className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button
-                                    onClick={() => setIsProfileEditing(false)}
-                                    className="flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-all shadow-lg shadow-green-600/20"
+                                    onClick={() => handleSave('profile')}
+                                    className="px-4 py-2 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 text-sm flex items-center gap-2"
                                 >
                                     <Save className="w-4 h-4" /> Save
                                 </button>
@@ -86,14 +184,50 @@ export default function SettingsPage() {
 
                     <div className="flex flex-col md:flex-row gap-8 items-start">
                         {/* Avatar */}
-                        <div className="relative group mx-auto md:mx-0">
-                            <div className="w-28 h-28 bg-gradient-to-br from-green-100 to-emerald-200 rounded-full flex items-center justify-center text-green-800 font-black text-4xl border-[6px] border-white shadow-2xl">
-                                R
+                        <div className="relative group mx-auto md:mx-0 shrink-0">
+                            <div className="w-28 h-28 bg-gradient-to-br from-green-100 to-emerald-200 rounded-full flex items-center justify-center text-green-800 font-black text-4xl border-[6px] border-white shadow-2xl overflow-hidden">
+                                {formData.profilePicture ? (
+                                    <img src={formData.profilePicture} alt="Profile" className="w-full h-full object-cover" />
+                                ) : (
+                                    formData.name?.charAt(0).toUpperCase()
+                                )}
                             </div>
                             {isProfileEditing && (
-                                <button className="absolute bottom-1 right-1 p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg">
-                                    <Camera className="w-4 h-4" />
-                                </button>
+                                <>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        id="profile-upload"
+                                        className="hidden"
+                                        onChange={handleImageUpload}
+                                    />
+                                    {formData.profilePicture ? (
+                                        <div className="absolute -bottom-2 -right-4 flex flex-col gap-2 z-10">
+                                            <button
+                                                onClick={() => document.getElementById('profile-upload')?.click()}
+                                                className="p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg"
+                                                title="Change Photo"
+                                            >
+                                                <Camera className="w-4 h-4" />
+                                            </button>
+                                            <button
+                                                onClick={handleImageRemove}
+                                                className="p-2 bg-red-100 text-red-600 rounded-full border-2 border-white hover:bg-red-200 transition-colors shadow-lg"
+                                                title="Remove Photo"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            onClick={() => document.getElementById('profile-upload')?.click()}
+                                            className="absolute bottom-1 right-1 p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg z-10"
+                                            title="Upload Photo"
+                                        >
+                                            <Camera className="w-4 h-4" />
+                                        </button>
+                                    )}
+                                </>
                             )}
                         </div>
 
@@ -103,7 +237,9 @@ export default function SettingsPage() {
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Full Name</label>
                                 <input
                                     type="text"
-                                    defaultValue="Ramesh Kumar"
+                                    name="name"
+                                    value={formData.name || ''}
+                                    onChange={handleChange}
                                     disabled={!isProfileEditing}
                                     className={`w-full p-4 rounded-xl border-2 font-bold text-gray-900 outline-none transition-all ${isProfileEditing
                                         ? "bg-white border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
@@ -116,7 +252,7 @@ export default function SettingsPage() {
                                 <div className="relative">
                                     <input
                                         type="tel"
-                                        defaultValue="+91 98765 43210"
+                                        value={formData.mobileNumber ? `+91 ${formData.mobileNumber}` : ''}
                                         disabled
                                         className="w-full p-4 rounded-xl border-2 border-transparent bg-gray-50 font-bold text-gray-500 cursor-not-allowed"
                                     />
@@ -127,8 +263,10 @@ export default function SettingsPage() {
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Email (Optional)</label>
                                 <input
                                     type="email"
+                                    name="email"
                                     placeholder="Add email address"
-                                    defaultValue="ramesh@example.com"
+                                    value={formData.email || ''}
+                                    onChange={handleChange}
                                     disabled={!isProfileEditing}
                                     className={`w-full p-4 rounded-xl border-2 font-bold text-gray-900 outline-none transition-all ${isProfileEditing
                                         ? "bg-white border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
@@ -140,7 +278,9 @@ export default function SettingsPage() {
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Village / City</label>
                                 <input
                                     type="text"
-                                    defaultValue="Honeypur, Pune, Maharashtra"
+                                    name="farmLocation"
+                                    value={formData.farmLocation || ''}
+                                    onChange={handleChange}
                                     disabled={!isProfileEditing}
                                     className={`w-full p-4 rounded-xl border-2 font-bold text-gray-900 outline-none transition-all ${isProfileEditing
                                         ? "bg-white border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
@@ -154,34 +294,35 @@ export default function SettingsPage() {
 
                 {/* 2. Farm & Business Details */}
                 <section className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-xl shadow-gray-200/50 transition-all hover:shadow-2xl hover:shadow-gray-200/50">
-                    <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-4">
-                            <div className="p-3 bg-green-100/50 text-green-600 rounded-2xl">
+                            <div className="p-3 bg-green-100/50 text-green-600 rounded-2xl shrink-0">
                                 <Sprout className="w-6 h-6" />
                             </div>
-                            <div>
+                            <div className="flex items-center gap-3">
                                 <h2 className="text-xl font-bold text-gray-900">Farm Details</h2>
-                                <p className="text-sm text-gray-500">Your agricultural information</p>
+                                {!isFarmEditing && (
+                                    <button
+                                        onClick={() => setIsFarmEditing(true)}
+                                        className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 hover:text-gray-900 transition-colors"
+                                        title="Edit Farm Details"
+                                    >
+                                        <PenSquare className="w-4 h-4" />
+                                    </button>
+                                )}
                             </div>
                         </div>
-                        {!isFarmEditing ? (
-                            <button
-                                onClick={() => setIsFarmEditing(true)}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-50 transition-all active:scale-95"
-                            >
-                                <PenSquare className="w-4 h-4" /> Edit
-                            </button>
-                        ) : (
+                        {isFarmEditing && (
                             <div className="flex gap-2">
                                 <button
-                                    onClick={() => setIsFarmEditing(false)}
-                                    className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors"
+                                    onClick={() => { setIsFarmEditing(false); setFormData(user); }}
+                                    className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button
-                                    onClick={() => setIsFarmEditing(false)}
-                                    className="flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-all shadow-lg shadow-green-600/20"
+                                    onClick={() => handleSave('farm')}
+                                    className="px-4 py-2 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 text-sm flex items-center gap-2"
                                 >
                                     <Save className="w-4 h-4" /> Save
                                 </button>
@@ -193,6 +334,9 @@ export default function SettingsPage() {
                         <div className="space-y-2">
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Farm Type</label>
                             <select
+                                name="farmType"
+                                value={formData.farmType || 'Individual Farmer'} // Assuming a default or initial value
+                                onChange={handleChange}
                                 disabled={!isFarmEditing}
                                 className={`w-full p-4 rounded-xl border-2 font-bold text-gray-900 outline-none transition-all ${isFarmEditing
                                     ? "bg-white border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
@@ -207,7 +351,9 @@ export default function SettingsPage() {
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Farm Size (Acres)</label>
                             <input
                                 type="number"
-                                defaultValue="5.5"
+                                name="farmSize"
+                                value={formData.farmSize || ''}
+                                onChange={handleChange}
                                 disabled={!isFarmEditing}
                                 className={`w-full p-4 rounded-xl border-2 font-bold text-gray-900 outline-none transition-all ${isFarmEditing
                                     ? "bg-white border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
@@ -219,10 +365,10 @@ export default function SettingsPage() {
                             <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Main Crops</label>
                             <div className={`p-4 rounded-xl border-2 min-h-[60px] transition-all flex flex-wrap gap-2 ${isFarmEditing ? "bg-white border-blue-200" : "bg-gray-50 border-transparent"
                                 }`}>
-                                {['Wheat', 'Rice', 'Tomato', 'Potato'].map(crop => (
+                                {(formData.crops || ['Wheat', 'Rice']).map((crop: string) => (
                                     <span key={crop} className="px-4 py-1.5 bg-green-100 text-green-800 text-sm font-bold rounded-full border border-green-200 flex items-center gap-2">
                                         {crop}
-                                        {isFarmEditing && <button className="hover:text-red-500"><XIcon /></button>}
+                                        {isFarmEditing && <button className="hover:text-red-500"><X className="w-3 h-3" /></button>}
                                     </span>
                                 ))}
                                 {isFarmEditing && (
@@ -237,7 +383,7 @@ export default function SettingsPage() {
 
                 {/* 3. Bank & Payment Settings */}
                 <section className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-xl shadow-gray-200/50">
-                    <div className="flex items-center justify-between mb-8">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                         <div className="flex items-center gap-4">
                             <div className="p-3 bg-purple-100/50 text-purple-600 rounded-2xl">
                                 <Landmark className="w-6 h-6" />
@@ -247,7 +393,7 @@ export default function SettingsPage() {
                                 <p className="text-sm text-gray-500">Manage your financial details</p>
                             </div>
                         </div>
-                        <span className="px-4 py-1.5 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-full flex items-center gap-1.5 border border-yellow-200">
+                        <span className="px-4 py-1.5 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-full flex items-center justify-center gap-1.5 border border-yellow-200 w-fit">
                             <Clock className="w-3.5 h-3.5" /> Verification Pending
                         </span>
                     </div>
@@ -308,7 +454,7 @@ export default function SettingsPage() {
 
                 {/* 4. KYC & Verification */}
                 <section className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-xl shadow-gray-200/50">
-                    <div className="flex items-center justify-between mb-8">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                         <div className="flex items-center gap-4">
                             <div className="p-3 bg-blue-100/50 text-blue-600 rounded-2xl">
                                 <FileCheck className="w-6 h-6" />
@@ -318,7 +464,7 @@ export default function SettingsPage() {
                                 <p className="text-sm text-gray-500">Platform trust & compliance</p>
                             </div>
                         </div>
-                        <span className="px-4 py-1.5 bg-red-100 text-red-700 text-xs font-bold rounded-full flex items-center gap-1.5 border border-red-200">
+                        <span className="px-4 py-1.5 bg-red-100 text-red-700 text-xs font-bold rounded-full flex items-center justify-center gap-1.5 border border-red-200 w-fit">
                             <AlertCircle className="w-3.5 h-3.5" /> Not submitted
                         </span>
                     </div>
@@ -521,6 +667,34 @@ export default function SettingsPage() {
             </div>
 
             <p className="text-center text-xs text-gray-400 font-bold">Version 1.2.0 • SmartFasal</p>
+
+            {/* Request Delete Confirmation Modal */}
+            {isDeleteModalOpen && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+                    <div className="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl scale-100 animate-in zoom-in-95 duration-200 text-center">
+                        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600">
+                            <Trash2 className="w-8 h-8" />
+                        </div>
+                        <h3 className="text-xl font-black text-gray-900 mb-2">Remove Profile Picture?</h3>
+                        <p className="text-gray-500 mb-6 text-sm">Are you sure you want to remove your profile picture? This action cannot be undone.</p>
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setIsDeleteModalOpen(false)}
+                                className="flex-1 py-3 text-gray-700 font-bold hover:bg-gray-100 rounded-xl transition-colors bg-gray-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmDeleteImage}
+                                className="flex-1 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-all shadow-lg shadow-red-600/20 active:scale-95"
+                            >
+                                Yes, Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Report Problem Modal */}
             {isReportModalOpen && (

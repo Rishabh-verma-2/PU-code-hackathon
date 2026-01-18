@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { authService } from "@/services/authService";
 import {
     MapPin,
     Star,
@@ -27,6 +28,19 @@ export default function ProfilePage() {
     const router = useRouter();
     const [isListingsModalOpen, setIsListingsModalOpen] = useState(false);
     const [isEarningsModalOpen, setIsEarningsModalOpen] = useState(false);
+    const [user, setUser] = useState<any>(null);
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            const userData = await authService.getCurrentUser();
+            if (userData) setUser(userData);
+            else {
+                const stored = localStorage.getItem('user');
+                if (stored) setUser(JSON.parse(stored));
+            }
+        };
+        fetchUser();
+    }, []);
 
     // Mock Active Listings Data
     const activeListings = [
@@ -34,6 +48,8 @@ export default function ProfilePage() {
         { id: 2, crop: "Basmati Rice", price: "₹3,800/qtl", date: "Listed 5 days ago", image: "🍚" },
         { id: 3, crop: "Fresh Tomatoes", price: "₹1,200/qtl", date: "Listed 1 week ago", image: "🍅" },
     ];
+
+    if (!user) return <div className="p-10 text-center">Loading Profile...</div>;
 
     return (
         <div className="max-w-5xl mx-auto pt-2 px-4 pb-24">
@@ -50,8 +66,12 @@ export default function ProfilePage() {
                 <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-r from-green-50 to-emerald-50 z-0"></div>
                 <div className="relative z-10 flex flex-col md:flex-row items-start gap-6 pt-12">
                     <div className="relative w-32 h-32 bg-white rounded-full p-2 shadow-xl shrink-0 mx-auto md:mx-0">
-                        <div className="w-full h-full bg-gradient-to-br from-green-100 to-emerald-200 rounded-full flex items-center justify-center text-green-800 font-black text-4xl border-4 border-white">
-                            R
+                        <div className="w-full h-full bg-gradient-to-br from-green-100 to-emerald-200 rounded-full flex items-center justify-center text-green-800 font-black text-4xl border-4 border-white overflow-hidden">
+                            {user.profilePicture ? (
+                                <img src={user.profilePicture} alt="Profile" className="w-full h-full object-cover" />
+                            ) : (
+                                user.name?.charAt(0).toUpperCase() || "F"
+                            )}
                         </div>
                         <div className="absolute -bottom-2 -right-2 bg-white p-1.5 rounded-full shadow-lg">
                             <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-1.5 rounded-full">
@@ -62,18 +82,18 @@ export default function ProfilePage() {
 
                     <div className="flex-1 text-center md:text-left space-y-2">
                         <div className="flex flex-col md:flex-row items-center gap-3 mb-1">
-                            <h1 className="text-3xl font-black text-gray-900">Ramesh Kumar</h1>
+                            <h1 className="text-3xl font-black text-gray-900">{user.name}</h1>
                         </div>
                         <p className="flex items-center justify-center md:justify-start gap-2 text-gray-600 font-medium">
                             <MapPin className="w-4 h-4 text-gray-400" />
-                            Honeypur, Pune District, Maharashtra
+                            {user.farmLocation || "Location not set"}
                         </p>
                         <div className="flex items-center justify-center md:justify-start gap-4 text-sm text-gray-500 font-bold pt-2">
                             <span className="flex items-center gap-1 text-yellow-500">
                                 <Star className="w-4 h-4 fill-current" /> 4.8 Rating
                             </span>
                             <span>•</span>
-                            <span>Member since 2025</span>
+                            <span>Member since {new Date(user.createdAt || Date.now()).getFullYear()}</span>
                         </div>
                     </div>
 
@@ -101,11 +121,11 @@ export default function ProfilePage() {
                             </div>
                             <div className="p-4 bg-gray-50 rounded-2xl border-l-4 border-yellow-500">
                                 <span className="text-xs font-bold text-gray-400 uppercase">Main Crops</span>
-                                <p className="font-bold text-gray-800 mt-1">Wheat, Rice, Tomato</p>
+                                <p className="font-bold text-gray-800 mt-1">{user.crops?.join(", ") || "None Listed"}</p>
                             </div>
                             <div className="p-4 bg-gray-50 rounded-2xl border-l-4 border-blue-500">
                                 <span className="text-xs font-bold text-gray-400 uppercase">Size</span>
-                                <p className="font-bold text-gray-800 mt-1">5.5 Acres</p>
+                                <p className="font-bold text-gray-800 mt-1">{user.farmSize || "5.0"} Acres</p>
                             </div>
                         </div>
                         <div className="mt-4 grid sm:grid-cols-2 gap-4">

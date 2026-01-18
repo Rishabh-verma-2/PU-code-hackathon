@@ -19,8 +19,20 @@ export default function DashboardPage() {
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
     const [marketPrices, setMarketPrices] = useState<MandiRecord[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [userName, setUserName] = useState("Farmer");
 
     useEffect(() => {
+        // Fetch User Info
+        const storedUser = localStorage.getItem("user");
+        if (storedUser) {
+            try {
+                const user = JSON.parse(storedUser);
+                setUserName(user.name?.split(' ')[0] || "Farmer");
+            } catch (e) {
+                console.error("Error parsing user data", e);
+            }
+        }
+
         const fetchPrices = async () => {
             try {
                 const data = await mandiService.getPrices(5); // Fetch top 5
@@ -57,8 +69,8 @@ export default function DashboardPage() {
             <div className="bg-gradient-to-r from-green-600 to-green-500 rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
                 <div className="relative z-10 flex items-center justify-between">
                     <div>
-                        <p className="text-green-100 font-medium text-xs mb-0.5">Monday, 12th Jan</p>
-                        <h1 className="text-lg md:text-2xl font-bold leading-tight">Good Morning, Ramesh!</h1>
+                        <p className="text-green-100 font-medium text-xs mb-0.5">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}</p>
+                        <h1 className="text-lg md:text-2xl font-bold leading-tight">Good Morning, {userName}!</h1>
                     </div>
 
                     <button

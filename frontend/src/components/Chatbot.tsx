@@ -33,8 +33,8 @@ export default function Chatbot() {
     scrollToBottom();
   }, [messages, isTyping, isOpen]);
 
-  // Hide chatbot on dashboard pages
-  if (pathname.startsWith("/dashboard")) {
+  // Hide chatbot on dashboard, signup, and login pages
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/signup") || pathname.startsWith("/login")) {
     return null;
   }
 

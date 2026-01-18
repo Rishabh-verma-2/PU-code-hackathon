@@ -10,9 +10,12 @@ interface FloatingDockProps {
 export default function FloatingDock({ isVisible }: FloatingDockProps) {
     const pathname = usePathname();
 
+    // Hide on signup and login pages
+    const isHidden = pathname.startsWith('/signup') || pathname.startsWith('/login');
+
     return (
         <div
-            className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${isVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0 pointer-events-none"
+            className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${isVisible && !isHidden ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0 pointer-events-none"
                 }`}
         >
             <div className="flex items-center gap-1 p-1.5 bg-black/80 backdrop-blur-xl border border-white/10 rounded-full shadow-2xl shadow-black/20">
