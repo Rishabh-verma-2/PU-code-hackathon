@@ -11,15 +11,32 @@ import OrdersSnapshot from "@/components/dashboard/farmer/OrdersSnapshot";
 import WeatherModal from "@/components/dashboard/farmer/WeatherModal";
 
 import RecentTransactions from "@/components/dashboard/farmer/RecentTransactions";
-import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb } from "lucide-react";
+import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb, Moon } from "lucide-react";
 import { mandiService, MandiRecord } from "@/services/mandiService";
+
+import { weatherService, WeatherIconType } from "@/services/weatherService";
 
 export default function DashboardPage() {
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
     const [marketPrices, setMarketPrices] = useState<MandiRecord[]>([]);
+    const [currentWeather, setCurrentWeather] = useState<{ temp: number, status: string, icon: WeatherIconType } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [userName, setUserName] = useState("Farmer");
+
+    // Helper to render weather icon
+    const renderWeatherIcon = (iconType: WeatherIconType, className: string = "w-6 h-6") => {
+        const props = { className };
+        switch (iconType) {
+            case 'sun': return <CloudSun {...props} className={`${className} text-yellow-300`} />; // Dashboard uses white text mostly, adjusted colors
+            case 'moon': return <Moon {...props} className={`${className} text-indigo-100`} />;
+            case 'cloud-sun': return <CloudSun {...props} className={`${className} text-yellow-200`} />;
+            case 'cloud-moon': return <CloudSun {...props} className={`${className} text-indigo-100`} />;
+            case 'cloud': return <CloudSun {...props} className={`${className} text-gray-200`} />;
+            case 'rain': return <CloudSun {...props} className={`${className} text-blue-200`} />; // Fallback icon for simplicity or use specific ones if imported
+            default: return <CloudSun {...props} className={`${className} text-white`} />;
+        }
+    };
 
     useEffect(() => {
         // Fetch User Info
@@ -34,6 +51,7 @@ export default function DashboardPage() {
         }
 
         const fetchPrices = async () => {
+            // ... existing price fetch logic ...
             try {
                 const data = await mandiService.getPrices(5); // Fetch top 5
                 if (data.success) {
@@ -45,7 +63,25 @@ export default function DashboardPage() {
                 setIsLoading(false);
             }
         };
+
+        const fetchLiveWeather = async () => {
+            try {
+                // Fetch weather silently without blocking UI
+                const data = await weatherService.fetchWeatherForUser();
+                if (data && data.current) {
+                    setCurrentWeather({
+                        temp: data.current.temp,
+                        status: data.current.status,
+                        icon: data.current.icon
+                    });
+                }
+            } catch (error) {
+                console.warn("Failed to load dashboard weather", error);
+            }
+        };
+
         fetchPrices();
+        fetchLiveWeather();
     }, []);
 
     const handleCropClick = (crop: any) => {
@@ -75,13 +111,24 @@ export default function DashboardPage() {
 
                     <button
                         onClick={() => setIsWeatherModalOpen(true)}
-                        className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl flex-shrink-0 hover:bg-white/30 transition-colors cursor-pointer"
+                        className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl flex-shrink-0 hover:bg-white/30 transition-colors cursor-pointer min-w-[110px] justify-end"
                     >
-                        <CloudSun className="w-6 h-6 text-white" />
-                        <div className="text-right">
-                            <p className="font-bold text-sm leading-none">24°C</p>
-                            <p className="text-[10px] text-green-50 opacity-90 hidden sm:block">Partly Cloudy</p>
-                        </div>
+                        {currentWeather ? (
+                            <>
+                                {renderWeatherIcon(currentWeather.icon, "w-8 h-8")}
+                                <div className="text-right">
+                                    <p className="font-bold text-lg leading-none">{currentWeather.temp}°</p>
+                                    <p className="text-[10px] text-green-50 opacity-90 hidden sm:block whitespace-nowrap">{currentWeather.status}</p>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="flex items-center gap-2 opacity-80">
+                                <CloudSun className="w-6 h-6 animate-pulse" />
+                                <div className="text-right">
+                                    <p className="text-xs">Loading...</p>
+                                </div>
+                            </div>
+                        )}
                     </button>
                 </div>
                 {/* Decorative Pattern */}

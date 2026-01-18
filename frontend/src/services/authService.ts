@@ -95,6 +95,20 @@ export const authService = {
         }
     },
 
+    // Get Weather
+    getWeather: async (location: string) => {
+        try {
+            const response = await axios.get(`http://127.0.0.1:5000/api/weather`, {
+                params: { location },
+                headers: getAuthHeader()
+            });
+            return response.data;
+        } catch (error) {
+            // console.error("Error fetching weather:", error); // Component handles error
+            throw error;
+        }
+    },
+
     // Logout
     logout: () => {
         localStorage.removeItem('token');
