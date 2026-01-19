@@ -7,6 +7,7 @@ import { authService } from "@/services/authService";
 import { mandiService } from "@/services/mandiService";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 // Types
 interface Listing {
@@ -34,8 +35,17 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [commodities, setCommodities] = useState<string[]>([]);
-    const [previewImages, setPreviewImages] = useState<string[]>([]);
+
+    // Image State
+    // existingImages: URLs of images already saved on server
+    // selectedImages: New File objects to uploading
+    const [existingImages, setExistingImages] = useState<string[]>([]);
     const [selectedImages, setSelectedImages] = useState<File[]>([]);
+    // Previews for new images only (to avoid re-renders) could be kept or derived.
+    // Let's keep a derived approach for simplicity in render, but needed state for object URLs to revoke?
+    // Actually, simple URL.createObjectURL is fine, but we should store them to avoid flicker or just mapping.
+    const [newImagePreviews, setNewImagePreviews] = useState<string[]>([]);
+
     const [priceSuggestion, setPriceSuggestion] = useState<string | null>(null);
 
     const [searchQuery, setSearchQuery] = useState("");
@@ -84,7 +94,9 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
             status: listingToEdit.status || "available"
         });
         setSearchQuery(listingToEdit.commodity || "");
-        setPreviewImages(listingToEdit.images || []);
+        setExistingImages(listingToEdit.images || []);
+        setSelectedImages([]);
+        setNewImagePreviews([]);
     };
 
     const fetchCommodities = async () => {
@@ -224,25 +236,36 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
         if (e.target.files && e.target.files.length > 0) {
             const files = Array.from(e.target.files);
 
-            if (files.length + selectedImages.length > 5) {
+            if (existingImages.length + selectedImages.length + files.length > 5) {
                 alert("Maximum 5 images allowed");
                 return;
             }
 
             setSelectedImages([...selectedImages, ...files]);
             const newPreviews = files.map(file => URL.createObjectURL(file));
-            setPreviewImages([...previewImages, ...newPreviews]);
+            setNewImagePreviews([...newImagePreviews, ...newPreviews]);
         }
     };
 
     const removeImage = (index: number) => {
-        const newFiles = [...selectedImages];
-        newFiles.splice(index, 1);
-        setSelectedImages(newFiles);
+        // Determine if it's existing or new
+        if (index < existingImages.length) {
+            // It's an existing image
+            const newExisting = [...existingImages];
+            newExisting.splice(index, 1);
+            setExistingImages(newExisting);
+        } else {
+            // It's a new image
+            const newIndex = index - existingImages.length;
 
-        const newPreviews = [...previewImages];
-        newPreviews.splice(index, 1);
-        setPreviewImages(newPreviews);
+            const newSelected = [...selectedImages];
+            newSelected.splice(newIndex, 1);
+            setSelectedImages(newSelected);
+
+            const newPreviews = [...newImagePreviews];
+            newPreviews.splice(newIndex, 1);
+            setNewImagePreviews(newPreviews);
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -255,6 +278,12 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
                 data.append(key, formData[key]);
             });
 
+            // Append existing images (Backend expects 'images' field for retained URLs)
+            existingImages.forEach(url => {
+                data.append("images", url);
+            });
+
+            // Append new images (Backend expects 'images' field but as Files, handled by Multer)
             selectedImages.forEach(file => {
                 data.append("images", file);
             });
@@ -267,14 +296,18 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
             }
 
             if (response.success) {
+                toast.success(listingToEdit ? "Listing updated successfully!" : "Listing created successfully!");
                 router.push('/dashboard/listings');
             }
         } catch (err: any) {
             console.error(err);
-            alert(err.message || "Failed to save listing");
+            toast.error(err.message || "Failed to save listing");
             setLoading(false);
         }
     };
+
+    // Derived display array for rendering
+    const displayImages = [...existingImages, ...newImagePreviews];
 
     return (
         <div className="bg-white md:max-w-3xl mx-auto md:rounded-2xl md:shadow-sm md:border md:border-gray-100 min-h-screen md:min-h-0 pb-20 md:pb-0">
@@ -319,9 +352,9 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
                         </div>
 
                         {/* Previews */}
-                        {previewImages.length > 0 && (
+                        {displayImages.length > 0 && (
                             <div className="grid grid-cols-4 md:grid-cols-5 gap-3 mt-4">
-                                {previewImages.map((src, i) => (
+                                {displayImages.map((src, i) => (
                                     <div key={i} className="relative aspect-square group">
                                         <img src={src} className="w-full h-full object-cover rounded-xl border border-gray-200 shadow-sm" />
                                         <button

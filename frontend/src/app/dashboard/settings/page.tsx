@@ -24,7 +24,11 @@ import {
     Upload,
     Trash2
 } from "lucide-react";
+
 import toast from "react-hot-toast";
+import Cropper from "react-easy-crop";
+import getCroppedImg from "@/utils/cropImage";
+
 
 export default function SettingsPage() {
     const router = useRouter();
@@ -38,6 +42,15 @@ export default function SettingsPage() {
 
     const [user, setUser] = useState<any>(null);
     const [formData, setFormData] = useState<any>({});
+
+    // Crop State
+    const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = useState(1);
+    const [rotation, setRotation] = useState(0);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+    const [isPhotoOptionsOpen, setIsPhotoOptionsOpen] = useState(false);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -80,28 +93,83 @@ export default function SettingsPage() {
         }
     };
 
-    const handleImageUpload = async (e: any) => {
-        const file = e.target.files[0];
-        if (!file) return;
+    const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
+        setCroppedAreaPixels(croppedAreaPixels);
+    };
 
-        const formData = new FormData();
-        formData.append("profilePicture", file);
+    const handleFileSelect = async (e: any) => {
+        if (e.target.files && e.target.files.length > 0) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.addEventListener("load", () => {
+                setImageSrc(reader.result?.toString() || "");
+                setIsCropModalOpen(true);
+            });
+            reader.readAsDataURL(file);
+        }
+    };
 
-        const toastId = toast.loading("Uploading profile picture...");
-
+    const handleSaveCrop = async () => {
         try {
+            if (!imageSrc || !croppedAreaPixels) return;
+            const toastId = toast.loading("Processing image...");
+
+            const croppedImageBlob = await getCroppedImg(
+                imageSrc,
+                croppedAreaPixels,
+                rotation
+            );
+
+            if (!croppedImageBlob) {
+                toast.error("Failed to crop image", { id: toastId });
+                return;
+            }
+
+            // Convert Blob to File
+            const file = new File([croppedImageBlob], "profile_pic.jpg", { type: "image/jpeg" });
+            const formData = new FormData();
+            formData.append("profilePicture", file);
+
+            toast.loading("Uploading...", { id: toastId });
+
             const response = await authService.uploadProfilePicture(formData);
             if (response && response.success) {
                 setUser((prev: any) => ({ ...prev, profilePicture: response.user.profilePicture }));
                 setFormData((prev: any) => ({ ...prev, profilePicture: response.user.profilePicture }));
                 toast.success("Profile picture updated!", { id: toastId });
+                setIsCropModalOpen(false);
+                // Reset crop state
+                setImageSrc(null);
+                setZoom(1);
+                setRotation(0);
             } else {
                 toast.error("Failed to upload image", { id: toastId });
             }
         } catch (error) {
             console.error(error);
-            toast.error("Error uploading image", { id: toastId });
+            toast.error("Error cropping/uploading image");
         }
+    };
+
+    const handleCameraClick = (e: any) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (formData.profilePicture) {
+            setIsPhotoOptionsOpen(true);
+        } else {
+            document.getElementById('profile-upload')?.click();
+        }
+    };
+
+    const handleEditCurrentPhoto = () => {
+        setImageSrc(formData.profilePicture);
+        setIsPhotoOptionsOpen(false);
+        setIsCropModalOpen(true);
+    };
+
+    const handleUploadNewPhoto = () => {
+        setIsPhotoOptionsOpen(false);
+        document.getElementById('profile-upload')?.click();
     };
 
     const handleImageRemove = () => {
@@ -124,6 +192,16 @@ export default function SettingsPage() {
             console.error(error);
             toast.error("Error removing image", { id: toastId });
         }
+    };
+
+    const handleNestedChange = (section: string, field: string, value: string) => {
+        setFormData((prev: any) => ({
+            ...prev,
+            [section]: {
+                ...prev[section],
+                [field]: value
+            }
+        }));
     };
 
     if (!user) return <div className="p-10 text-center">Loading Settings...</div>;
@@ -199,13 +277,15 @@ export default function SettingsPage() {
                                         accept="image/*"
                                         id="profile-upload"
                                         className="hidden"
-                                        onChange={handleImageUpload}
+                                        onChange={handleFileSelect}
                                     />
                                     {formData.profilePicture ? (
                                         <div className="absolute -bottom-2 -right-4 flex flex-col gap-2 z-10">
+
                                             <button
-                                                onClick={() => document.getElementById('profile-upload')?.click()}
-                                                className="p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg"
+                                                type="button"
+                                                onClick={handleCameraClick}
+                                                className="p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg pointer-events-auto"
                                                 title="Change Photo"
                                             >
                                                 <Camera className="w-4 h-4" />
@@ -256,7 +336,9 @@ export default function SettingsPage() {
                                         disabled
                                         className="w-full p-4 rounded-xl border-2 border-transparent bg-gray-50 font-bold text-gray-500 cursor-not-allowed"
                                     />
-                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-md">Verified</span>
+                                    {formData.mobileNumber && (
+                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-md">Verified</span>
+                                    )}
                                 </div>
                             </div>
                             <div className="space-y-2">
@@ -408,6 +490,10 @@ export default function SettingsPage() {
                         </div>
                     </div>
 
+
+
+
+
                     {!isBankEditing ? (
                         <div className="text-center py-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
                             <p className="text-gray-500 font-medium mb-4">No bank account linked yet.</p>
@@ -422,16 +508,34 @@ export default function SettingsPage() {
                         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
                             <div className="space-y-2">
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Account Holder Name</label>
-                                <input type="text" placeholder="As per passbook" className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none" />
+                                <input
+                                    type="text"
+                                    placeholder="As per passbook"
+                                    value={formData.bankDetails?.accountHolderName || ''}
+                                    onChange={(e) => handleNestedChange('bankDetails', 'accountHolderName', e.target.value)}
+                                    className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none"
+                                />
                             </div>
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Account Number</label>
-                                    <input type="text" placeholder="XXXX XXXX XXXX" className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none" />
+                                    <input
+                                        type="text"
+                                        placeholder="XXXX XXXX XXXX"
+                                        value={formData.bankDetails?.accountNumber || ''}
+                                        onChange={(e) => handleNestedChange('bankDetails', 'accountNumber', e.target.value)}
+                                        className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none"
+                                    />
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">IFSC Code</label>
-                                    <input type="text" placeholder="SBIN000XXXX" className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none uppercase" />
+                                    <input
+                                        type="text"
+                                        placeholder="SBIN000XXXX"
+                                        value={formData.bankDetails?.ifscCode || ''}
+                                        onChange={(e) => handleNestedChange('bankDetails', 'ifscCode', e.target.value)}
+                                        className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none uppercase"
+                                    />
                                 </div>
                             </div>
                             <div className="flex gap-3 pt-4">
@@ -442,7 +546,7 @@ export default function SettingsPage() {
                                     Cancel
                                 </button>
                                 <button
-                                    onClick={() => setIsBankEditing(false)}
+                                    onClick={() => handleSave('bank')}
                                     className="flex-1 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors shadow-lg"
                                 >
                                     Save & Request Verification
@@ -478,7 +582,9 @@ export default function SettingsPage() {
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-gray-700">Aadhaar / PAN</h4>
-                                        <p className="text-xs text-gray-400 font-medium">Identity Proof</p>
+                                        <p className="text-xs text-gray-400 font-medium">
+                                            {formData.kycDetails?.aadharNumber ? "Submitted" : "Not Submitted"}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="p-4 rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 flex items-center gap-4">
@@ -497,31 +603,31 @@ export default function SettingsPage() {
                                 className="w-full py-4 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition-colors shadow-lg flex items-center justify-center gap-2"
                             >
                                 <Upload className="w-5 h-5" />
-                                Upload / Update Documents
+                                Update Verification Details
                             </button>
                         </div>
                     ) : (
                         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-2">Aadhaar Card / PAN Card</label>
-                                    <div className="border-2 border-dashed border-blue-200 rounded-xl p-8 bg-blue-50/50 text-center hover:bg-blue-50 transition-colors cursor-pointer group">
-                                        <div className="p-3 bg-white rounded-full w-fit mx-auto shadow-sm mb-3 group-hover:scale-110 transition-transform">
-                                            <Upload className="w-6 h-6 text-blue-500" />
-                                        </div>
-                                        <p className="font-bold text-blue-900">Click to upload or drag and drop</p>
-                                        <p className="text-xs text-blue-600 mt-1">PDF, JPG or PNG (Max 5MB)</p>
-                                    </div>
+                                    <label className="block text-sm font-bold text-gray-700 mb-2">Aadhaar Number</label>
+                                    <input
+                                        type="text"
+                                        placeholder="XXXX XXXX XXXX"
+                                        value={formData.kycDetails?.aadharNumber || ''}
+                                        onChange={(e) => handleNestedChange('kycDetails', 'aadharNumber', e.target.value)}
+                                        className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none"
+                                    />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-2">Address Proof (Optional)</label>
-                                    <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 bg-gray-50 text-center hover:bg-gray-100 transition-colors cursor-pointer group">
-                                        <div className="p-3 bg-white rounded-full w-fit mx-auto shadow-sm mb-3 group-hover:scale-110 transition-transform">
-                                            <Upload className="w-6 h-6 text-gray-400" />
-                                        </div>
-                                        <p className="font-bold text-gray-600">Click to upload or drag and drop</p>
-                                        <p className="text-xs text-gray-400 mt-1">Utility Bill, Rent Agreement etc.</p>
-                                    </div>
+                                    <label className="block text-sm font-bold text-gray-700 mb-2">PAN Number</label>
+                                    <input
+                                        type="text"
+                                        placeholder="ABCDE1234F"
+                                        value={formData.kycDetails?.panNumber || ''}
+                                        onChange={(e) => handleNestedChange('kycDetails', 'panNumber', e.target.value)}
+                                        className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none uppercase"
+                                    />
                                 </div>
                             </div>
 
@@ -533,7 +639,7 @@ export default function SettingsPage() {
                                     Cancel
                                 </button>
                                 <button
-                                    onClick={() => setIsKycEditing(false)}
+                                    onClick={() => handleSave('kyc')}
                                     className="flex-1 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors shadow-lg"
                                 >
                                     Submit for Verification
@@ -750,6 +856,121 @@ export default function SettingsPage() {
                 </div>
             )}
 
+            {/* Image Crop Modal */}
+            {isCropModalOpen && (
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] flex flex-col animate-in fade-in duration-200">
+                    <div className="flex-1 relative bg-black/90">
+                        <div className="absolute top-4 right-4 z-50">
+                            <button
+                                onClick={() => { setIsCropModalOpen(false); setImageSrc(null); }}
+                                className="p-2 bg-white/10 rounded-full hover:bg-white/20 text-white transition-colors"
+                            >
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+                        <div className="h-full w-full relative" style={{ minHeight: '400px' }}>
+                            <Cropper
+                                image={imageSrc || ""}
+                                crop={crop}
+                                zoom={zoom} // Added zoom back
+                                rotation={rotation}
+                                aspect={1}
+                                onCropChange={setCrop}
+                                onCropComplete={onCropComplete}
+                                onZoomChange={setZoom}
+                                onRotationChange={setRotation}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="bg-white p-6 border-t border-gray-100">
+                        <div className="max-w-xl mx-auto space-y-6">
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="flex justify-between text-sm font-bold text-gray-700 mb-2">
+                                        <span>Zoom</span>
+                                        <span className="text-gray-500">{zoom.toFixed(1)}x</span>
+                                    </label>
+                                    <input
+                                        type="range"
+                                        value={zoom}
+                                        min={1}
+                                        max={3}
+                                        step={0.02}
+                                        aria-labelledby="Zoom"
+                                        onChange={(e) => setZoom(Number(e.target.value))}
+                                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="flex justify-between text-sm font-bold text-gray-700 mb-2">
+                                        <span>Rotation</span>
+                                        <span className="text-gray-500">{rotation}°</span>
+                                    </label>
+                                    <input
+                                        type="range"
+                                        value={rotation}
+                                        min={0}
+                                        max={360}
+                                        step={1}
+                                        aria-labelledby="Rotation"
+                                        onChange={(e) => setRotation(Number(e.target.value))}
+                                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex gap-3">
+                                <button
+                                    onClick={() => { setIsCropModalOpen(false); setImageSrc(null); }}
+                                    className="flex-1 py-3 text-gray-700 font-bold hover:bg-gray-100 rounded-xl transition-colors bg-gray-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSaveCrop}
+                                    className="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20 active:scale-95"
+                                >
+                                    Save & Upload
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Photo Options Modal */}
+            {isPhotoOptionsOpen && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-end md:items-center justify-center p-4 animate-in fade-in duration-200">
+                    <div className="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl scale-100 animate-in slide-in-from-bottom-10 md:zoom-in-95 duration-200">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-xl font-black text-gray-900">Profile Photo</h3>
+                            <button
+                                onClick={() => setIsPhotoOptionsOpen(false)}
+                                className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
+                            >
+                                <X className="w-5 h-5 text-gray-500" />
+                            </button>
+                        </div>
+                        <div className="space-y-3">
+                            <button
+                                onClick={handleUploadNewPhoto}
+                                className="w-full py-4 bg-gray-900 text-white font-bold rounded-2xl hover:bg-gray-800 transition-all flex items-center justify-center gap-3"
+                            >
+                                <Camera className="w-5 h-5" />
+                                Upload New Photo
+                            </button>
+                            <button
+                                onClick={handleEditCurrentPhoto}
+                                className="w-full py-4 bg-gray-50 text-gray-900 font-bold rounded-2xl hover:bg-gray-100 transition-all flex items-center justify-center gap-3 border-2 border-gray-100"
+                            >
+                                <PenSquare className="w-5 h-5" />
+                                Edit Current Photo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

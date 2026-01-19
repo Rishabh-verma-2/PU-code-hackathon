@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import StatsCard from "@/components/dashboard/farmer/StatsCard";
 import CropPriceRow from "@/components/dashboard/farmer/CropPriceRow";
 import PriceTrendModal from "@/components/dashboard/farmer/PriceTrendModal";
@@ -13,16 +14,21 @@ import WeatherModal from "@/components/dashboard/farmer/WeatherModal";
 import RecentTransactions from "@/components/dashboard/farmer/RecentTransactions";
 import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb, Moon } from "lucide-react";
 import { mandiService, MandiRecord } from "@/services/mandiService";
-
 import { weatherService, WeatherIconType } from "@/services/weatherService";
+import { listingService } from "@/services/listingService";
 
 export default function DashboardPage() {
+    const router = useRouter();
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
     const [marketPrices, setMarketPrices] = useState<MandiRecord[]>([]);
     const [currentWeather, setCurrentWeather] = useState<{ temp: number, status: string, icon: WeatherIconType } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [userName, setUserName] = useState("Farmer");
+    const [greeting, setGreeting] = useState("Good Morning");
+
+    // Stats State
+    const [activeListingsCount, setActiveListingsCount] = useState<number | string>("-");
 
     // Helper to render weather icon
     const renderWeatherIcon = (iconType: WeatherIconType, className: string = "w-6 h-6") => {
@@ -39,11 +45,21 @@ export default function DashboardPage() {
     };
 
     useEffect(() => {
+        // Set Greeting based on time
+        const hour = new Date().getHours();
+        if (hour < 12) setGreeting("Good Morning");
+        else if (hour < 18) setGreeting("Good Afternoon");
+        else setGreeting("Good Evening");
+
         // Fetch User Info
         const storedUser = localStorage.getItem("user");
         if (storedUser) {
             try {
                 const user = JSON.parse(storedUser);
+                if (user.role === 'buyer') {
+                    router.push('/dashboard/buyer');
+                    return;
+                }
                 setUserName(user.name?.split(' ')[0] || "Farmer");
             } catch (e) {
                 console.error("Error parsing user data", e);
@@ -66,7 +82,6 @@ export default function DashboardPage() {
 
         const fetchLiveWeather = async () => {
             try {
-                // Fetch weather silently without blocking UI
                 const data = await weatherService.fetchWeatherForUser();
                 if (data && data.current) {
                     setCurrentWeather({
@@ -80,8 +95,22 @@ export default function DashboardPage() {
             }
         };
 
+        const fetchStats = async () => {
+            try {
+                const response = await listingService.getMyListings();
+                if (response.success && Array.isArray(response.data)) {
+                    // Count listings where status is 'available'
+                    const activeCount = response.data.filter((l: any) => l.status === 'available').length;
+                    setActiveListingsCount(activeCount);
+                }
+            } catch (error) {
+                console.error("Failed to load dashboard stats", error);
+            }
+        };
+
         fetchPrices();
         fetchLiveWeather();
+        fetchStats();
     }, []);
 
     const handleCropClick = (crop: any) => {
@@ -106,7 +135,7 @@ export default function DashboardPage() {
                 <div className="relative z-10 flex items-center justify-between">
                     <div>
                         <p className="text-green-100 font-medium text-xs mb-0.5">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}</p>
-                        <h1 className="text-lg md:text-2xl font-bold leading-tight">Good Morning, {userName}!</h1>
+                        <h1 className="text-lg md:text-2xl font-bold leading-tight">{greeting}, {userName}!</h1>
                     </div>
 
                     <button
@@ -136,18 +165,17 @@ export default function DashboardPage() {
             </div>
 
             {/* Quick Stats */}
-            {/* Quick Stats */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <Link href="/dashboard/listings" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
                         title="Active Listings"
-                        value="12"
+                        value={activeListingsCount.toString()}
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl shadow-lg shadow-green-200 text-white">
                                 <Sprout className="w-5 h-5" />
                             </div>
                         }
-                        trend="+3 this week"
+                        trend="+1 this week"
                         trendUp={true}
                     />
                 </Link>
@@ -255,6 +283,6 @@ export default function DashboardPage() {
                     </p>
                 </div>
             </div>
-        </div>
+        </div >
     );
 }

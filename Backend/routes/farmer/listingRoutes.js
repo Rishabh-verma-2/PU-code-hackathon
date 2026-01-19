@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { createListing, getMyListings, updateListing, deleteListing } = require("../../controllers/farmer/listingController");
+const { createListing, getMyListings, updateListing, deleteListing, getListingById } = require("../../controllers/farmer/listingController");
 const { protect, authorize } = require("../../middlewares/authMiddleware");
 
 // All routes are protected and for farmers only
@@ -22,6 +22,7 @@ router.route("/my-listings")
     .get(getMyListings);
 
 router.route("/:id")
+    .get(getListingById)
     .put(upload.array("images", 5), updateListing)
     .delete(deleteListing);
 

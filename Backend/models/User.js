@@ -62,6 +62,28 @@ const userSchema = new mongoose.Schema(
             default: "",
         },
 
+        // Verification Details
+        bankDetails: {
+            accountHolderName: String,
+            accountNumber: String,
+            ifscCode: String,
+            bankName: String,
+            isVerified: {
+                type: Boolean,
+                default: false
+            }
+        },
+
+        kycDetails: {
+            aadharNumber: String,
+            panNumber: String,
+            isVerified: {
+                type: Boolean,
+                default: false
+            }
+        },
+
+        // Global Verified Status (Only true if Bank + KYC are verified)
         isVerified: {
             type: Boolean,
             default: false,

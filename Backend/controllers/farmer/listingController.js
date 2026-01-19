@@ -8,7 +8,7 @@ const { uploadOnCloudinary } = require("../../utils/cloudinary");
 exports.createListing = async (req, res) => {
     try {
         const {
-            commodityId, // ID from dropdown selection
+            commodity, // Name from dropdown
             variety,
             quantity,
             pricePerUnit,
@@ -19,10 +19,8 @@ exports.createListing = async (req, res) => {
             unit
         } = req.body;
 
-        // Verify commodity exists
-        const commodity = await Commodity.findById(commodityId);
         if (!commodity) {
-            return res.status(404).json({ success: false, message: "Commodity not found" });
+            return res.status(400).json({ success: false, message: "Commodity name is required" });
         }
 
         // Handle Image Uploads
@@ -35,11 +33,13 @@ exports.createListing = async (req, res) => {
             imageUrls = uploadResults
                 .filter(result => result !== null)
                 .map(result => result.secure_url); // Use secure_url
+
+            console.log("Uploaded Image URLs:", imageUrls);
         }
 
         const newListing = await Listing.create({
             farmer: req.user.id, // Assumes authMiddleware attaches user to req
-            commodity: commodityId,
+            commodity,
             variety,
             quantity,
             pricePerUnit,
@@ -67,13 +67,35 @@ exports.createListing = async (req, res) => {
 exports.getMyListings = async (req, res) => {
     try {
         const listings = await Listing.find({ farmer: req.user.id, isActive: true })
-            .populate("commodity", "name image") // Populate specific fields
             .sort({ createdAt: -1 });
 
         res.status(200).json({
             success: true,
             count: listings.length,
             data: listings
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    }
+};
+
+// Get single listing by ID
+exports.getListingById = async (req, res) => {
+    try {
+        const listing = await Listing.findById(req.params.id);
+
+        if (!listing) {
+            return res.status(404).json({ success: false, message: "Listing not found" });
+        }
+
+        // Ensure the farmer owns the listing
+        if (listing.farmer.toString() !== req.user.id) {
+            return res.status(403).json({ success: false, message: "Not authorized to view this listing" });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: listing
         });
     } catch (error) {
         res.status(500).json({ success: false, message: "Server Error", error: error.message });

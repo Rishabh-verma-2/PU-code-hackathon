@@ -52,11 +52,13 @@ export default function FarmerSignupPage() {
 
                 const data = await mandiService.getFilterOptions(filters);
                 if (data && data.filters) {
-                    setFilterOptions({
-                        states: data.filters.states.filter(s => s !== "All"),
-                        districts: data.filters.districts.filter(d => d !== "All"),
-                        mandis: data.filters.mandis.filter(m => m !== "All")
-                    });
+                    setFilterOptions(prev => ({
+                        states: (prev.states.length > 0 && selectedState)
+                            ? prev.states
+                            : data.filters.states.filter((s: string) => s !== "All"),
+                        districts: data.filters.districts.filter((d: string) => d !== "All"),
+                        mandis: data.filters.mandis.filter((m: string) => m !== "All")
+                    }));
                 }
             } catch (err) {
                 console.error("Failed to load location filters", err);

@@ -41,7 +41,7 @@ export default function LoginPage() {
 
         setIsLoading(true);
         try {
-            await axios.post(`${API_URL}/send-otp`, { mobileNumber: phone, isLogin: true });
+            await axios.post(`${API_URL}/send-otp`, { mobileNumber: phone, isLogin: true, role: selectedRole });
             setStep("otp");
             toast.success("OTP sent successfully!");
         } catch (error: any) {
@@ -85,7 +85,12 @@ export default function LoginPage() {
                 localStorage.setItem("token", response.data.token);
                 localStorage.setItem("user", JSON.stringify(response.data.user));
                 toast.success("Login Successful!");
-                router.push("/dashboard");
+
+                if (response.data.user.role === 'buyer') {
+                    router.push("/dashboard/buyer");
+                } else {
+                    router.push("/dashboard");
+                }
             } else {
                 toast.error("Something went wrong. Please try again.");
             }

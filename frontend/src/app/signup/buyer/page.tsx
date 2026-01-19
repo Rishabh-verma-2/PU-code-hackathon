@@ -48,11 +48,13 @@ export default function BuyerSignupPage() {
 
                 const data = await mandiService.getFilterOptions(filters);
                 if (data && data.filters) {
-                    setFilterOptions({
-                        states: data.filters.states.filter(s => s !== "All"),
-                        districts: data.filters.districts.filter(d => d !== "All"),
+                    setFilterOptions(prev => ({
+                        states: (prev.states.length > 0 && selectedState)
+                            ? prev.states
+                            : data.filters.states.filter((s: string) => s !== "All"),
+                        districts: data.filters.districts.filter((d: string) => d !== "All"),
                         mandis: data.filters.mandis // Not used but kept for type safety
-                    });
+                    }));
                 }
             } catch (err) {
                 console.error("Failed to load location filters", err);
@@ -143,7 +145,7 @@ export default function BuyerSignupPage() {
 
             // Redirect to dashboard
             setTimeout(() => {
-                router.push("/dashboard");
+                router.push("/dashboard/buyer");
             }, 1000);
 
         } catch (error: any) {

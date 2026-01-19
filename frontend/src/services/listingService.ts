@@ -17,6 +17,20 @@ export const listingService = {
         }
     },
 
+    // Get a single listing by ID
+    getListingById: async (id: string) => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await axios.get(`${API_URL}/${id}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            return response.data;
+        } catch (error: any) {
+            console.error("Error fetching listing:", error);
+            throw error.response?.data || error.message;
+        }
+    },
+
     // Create a new listing (supports images)
     createListing: async (formData: FormData) => {
         try {

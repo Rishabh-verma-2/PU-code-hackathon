@@ -23,9 +23,13 @@ exports.sendOtp = async (req, res) => {
 
         // Check if user exists for Login flow
         if (isLogin) {
-            const userExists = await User.findOne({ mobileNumber });
+            const query = { mobileNumber };
+            if (req.body.role) {
+                query.role = req.body.role;
+            }
+            const userExists = await User.findOne(query);
             if (!userExists) {
-                return res.status(404).json({ message: "User not found. Please register first." });
+                return res.status(404).json({ message: "User not found with this role. Please register first." });
             }
         }
 
@@ -161,7 +165,7 @@ exports.verifyOtp = async (req, res) => {
 // Register User
 exports.register = async (req, res) => {
     try {
-        const { name, role, mobileNumber, email, password, farmLocation, crops, farmSize, farmType, companyName } = req.body;
+        const { name, role, mobileNumber, email, password, farmLocation, crops, farmSize, farmType, companyName, location } = req.body;
 
         // Basic validation
         if (!name || !role || !mobileNumber || !password) {
@@ -185,13 +189,13 @@ exports.register = async (req, res) => {
             mobileNumber,
             email,
             password: hashedPassword,
-            password: hashedPassword,
+            location, // Save location (state, district)
             farmLocation,
             crops,
             farmSize, // Ensure this is destructured from body
             farmType, // Ensure this is destructured from body
             companyName,
-            isVerified: role === 'farmer' // Auto-verify farmers for now, or based on requirement
+            isVerified: false // Auto-verify removed. Requires KYC + Bank.
         });
 
         await newUser.save();
@@ -301,7 +305,7 @@ exports.getMe = async (req, res) => {
 // Update User Profile
 exports.updateProfile = async (req, res) => {
     try {
-        const { name, email, farmLocation, farmSize, farmType, crops, profilePicture } = req.body;
+        const { name, email, farmLocation, farmSize, farmType, crops, profilePicture, bankDetails, kycDetails } = req.body;
         const user = await User.findById(req.user._id);
 
         if (!user) {
@@ -311,10 +315,32 @@ exports.updateProfile = async (req, res) => {
         if (name) user.name = name;
         if (email) user.email = email;
         if (farmLocation) user.farmLocation = farmLocation;
-        if (farmLocation) user.farmLocation = farmLocation;
         if (farmSize) user.farmSize = farmSize;
         if (farmType) user.farmType = farmType;
         if (crops) user.crops = crops;
+
+        // Update Bank Details
+        if (bankDetails) {
+            user.bankDetails = { ...user.bankDetails, ...bankDetails };
+        }
+
+        // Update KYC Details
+        if (kycDetails) {
+            user.kycDetails = { ...user.kycDetails, ...kycDetails };
+        }
+
+        // Auto-Verification Logic: Check if all required fields are present
+        const hasBankDetails = user.bankDetails &&
+            user.bankDetails.accountHolderName &&
+            user.bankDetails.accountNumber &&
+            user.bankDetails.ifscCode;
+
+        const hasKycDetails = user.kycDetails &&
+            user.kycDetails.aadharNumber &&
+            user.kycDetails.panNumber;
+
+        // Set verified status
+        user.isVerified = hasBankDetails && hasKycDetails;
 
         await user.save();
 

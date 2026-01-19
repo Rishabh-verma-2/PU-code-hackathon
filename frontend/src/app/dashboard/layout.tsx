@@ -17,6 +17,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     const searchParams = useSearchParams();
     const isBuyerDashboard = pathname.startsWith('/dashboard/buyer') || (pathname === '/dashboard/prices' && searchParams.get('source') === 'buyer');
     const isListingDetail = pathname.startsWith('/dashboard/buyer/listings/') && pathname.split('/').length > 4;
+    const isAddOrEditListing = pathname === '/dashboard/listings/add' || pathname.startsWith('/dashboard/listings/edit/');
 
     const [isSidebarOpen, setSidebarOpen] = useState(false);
 
@@ -38,7 +39,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
                     </div>
                 </div>
 
-                {isBuyerDashboard ? (!isListingDetail && <BuyerBottomBar />) : <MobileBottomBar />}
+                {isBuyerDashboard ? (!isListingDetail && <BuyerBottomBar />) : (!isAddOrEditListing && <MobileBottomBar />)}
                 <Toaster
                     position="top-center"
                     containerStyle={{

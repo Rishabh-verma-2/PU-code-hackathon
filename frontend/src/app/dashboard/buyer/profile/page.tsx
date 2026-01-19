@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,23 +9,31 @@ import { ArrowLeft, Edit2, Mail, Phone, MapPin, Calendar, Package, IndianRupee, 
 export default function BuyerProfilePage() {
     const router = useRouter();
 
-    // Mock User Data
-    const user = {
-        name: "FreshMart Retail",
-        role: "Retail Buyer",
-        email: "purchasing@freshmart.com",
-        phone: "+91 98765 43210",
-        location: "Koramangala, Bangalore, KA",
-        joinedDate: "October 2023",
-        language: "English (India)",
-        kycStatus: "Verified",
-        avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=200",
-        stats: {
-            totalOrders: 142,
-            totalSpent: "₹ 12.4L",
-            activeBids: 5
+    const [user, setUser] = useState<any>(null);
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem("user");
+        if (storedUser) {
+            const parsedUser = JSON.parse(storedUser);
+            // Enhance user object with safe defaults for profile display
+            setUser({
+                ...parsedUser,
+                displayName: parsedUser.companyName || parsedUser.name,
+                displayLocation: parsedUser.location ? `${parsedUser.location.district || ''}, ${parsedUser.location.state || ''}` : "Location not set",
+                joinedDate: parsedUser.createdAt ? new Date(parsedUser.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : "Just Joined",
+                language: "English (India)", // Default
+                kycStatus: parsedUser.isVerified ? "Verified" : "Pending",
+                avatar: parsedUser.profilePicture || "", // Will use fallback if empty
+                stats: {
+                    totalOrders: 0,
+                    totalSpent: "₹ 0",
+                    activeBids: 0
+                }
+            });
         }
-    };
+    }, []);
+
+    if (!user) return <div className="p-10 text-center">Loading Profile...</div>;
 
     return (
         <div className="p-4 md:p-8 pb-20 max-w-7xl mx-auto space-y-6">
@@ -56,7 +64,7 @@ export default function BuyerProfilePage() {
                                     />
                                 </div>
                             </div>
-                            <h2 className="text-2xl font-black text-gray-900">{user.name}</h2>
+                            <h2 className="text-2xl font-black text-gray-900">{user.displayName}</h2>
                             <p className="text-blue-600 font-medium bg-blue-50 px-3 py-1 rounded-full text-sm mt-2">{user.role}</p>
 
                             <Link href="/dashboard/buyer/settings" className="mt-6 flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-xl text-sm font-bold hover:bg-gray-800 transition-all shadow-lg shadow-gray-200 hover:-translate-y-0.5">
@@ -123,7 +131,7 @@ export default function BuyerProfilePage() {
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
                                     <MapPin className="w-3.5 h-3.5" /> primary Location
                                 </label>
-                                <p className="text-base font-bold text-gray-900 border-b border-gray-100 pb-2">{user.location}</p>
+                                <p className="text-base font-bold text-gray-900 border-b border-gray-100 pb-2">{user.displayLocation}</p>
                             </div>
 
                             <div className="space-y-1">

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { listingService } from "@/services/listingService";
 import { authService } from "@/services/authService";
 import { mandiService } from "@/services/mandiService";
@@ -25,15 +26,12 @@ interface Listing {
     createdAt: string;
 }
 
-import AddListingModal from "@/components/dashboard/farmer/AddListingModal";
-
 export default function ManageListingsPage() {
+    const router = useRouter();
     const [listings, setListings] = useState<Listing[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [editingListing, setEditingListing] = useState<Listing | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
 
@@ -60,16 +58,6 @@ export default function ManageListingsPage() {
     };
 
     // Handlers
-    const handleAddNew = async () => {
-        setEditingListing(null);
-        setIsModalOpen(true);
-    };
-
-    const handleEdit = (listing: Listing) => {
-        setEditingListing(listing);
-        setIsModalOpen(true);
-    };
-
     const handleDelete = (id: string) => {
         setDeleteConfirmation(id);
     };
@@ -83,11 +71,6 @@ export default function ManageListingsPage() {
         } catch (err: any) {
             alert(err.message || "Failed to delete");
         }
-    };
-
-    const handleModalClose = () => {
-        setIsModalOpen(false);
-        fetchData(); // Refresh list on close
     };
 
     const filteredListings = listings.filter(l => {
@@ -132,7 +115,11 @@ export default function ManageListingsPage() {
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                         {filteredListings.length > 0 ? (
                             filteredListings.map(listing => (
-                                <div key={listing._id} className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group flex flex-col">
+                                <div
+                                    key={listing._id}
+                                    onClick={() => router.push(`/dashboard/listings/${listing._id}`)}
+                                    className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group flex flex-col cursor-pointer"
+                                >
                                     {/* Image Section */}
                                     <div className="relative aspect-[4/3] w-full bg-gray-100 group">
                                         {listing.images && listing.images.length > 0 ? (
@@ -155,11 +142,15 @@ export default function ManageListingsPage() {
                                                 href={`/dashboard/listings/edit/${listing._id}`}
                                                 className="p-2 bg-white text-gray-700 rounded-full hover:text-green-600 hover:scale-110 transition-all shadow-lg"
                                                 title="Edit Listing"
+                                                onClick={(e) => e.stopPropagation()}
                                             >
                                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                             </Link>
                                             <button
-                                                onClick={() => handleDelete(listing._id)}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDelete(listing._id);
+                                                }}
                                                 className="p-2 bg-white text-gray-700 rounded-full hover:text-red-500 hover:scale-110 transition-all shadow-lg"
                                                 title="Delete Listing"
                                             >
