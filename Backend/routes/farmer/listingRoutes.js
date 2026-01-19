@@ -10,17 +10,19 @@ const { protect, authorize } = require("../../middlewares/authMiddleware");
 // Using middleware placeholder naming, adjust to your actual middleware file
 // From previous context: middleware might be missing or named differently. I will verify.
 
+const { upload } = require("../../middlewares/uploadMiddleware");
+
 router.use(protect);
 router.use(authorize("farmer"));
 
 router.route("/")
-    .post(createListing);
+    .post(upload.array("images", 5), createListing);
 
 router.route("/my-listings")
     .get(getMyListings);
 
 router.route("/:id")
-    .put(updateListing)
+    .put(upload.array("images", 5), updateListing)
     .delete(deleteListing);
 
 module.exports = router;

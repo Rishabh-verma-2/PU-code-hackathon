@@ -2,6 +2,8 @@ const Listing = require("../../models/farmer/Listing");
 const Commodity = require("../../models/Commodity.model");
 const mongoose = require("mongoose");
 
+const { uploadOnCloudinary } = require("../../utils/cloudinary");
+
 // Create a new listing
 exports.createListing = async (req, res) => {
     try {
@@ -13,7 +15,6 @@ exports.createListing = async (req, res) => {
             location,
             description,
             qualityGrade,
-            images,
             deliveryRadius,
             unit
         } = req.body;
@@ -22,6 +23,18 @@ exports.createListing = async (req, res) => {
         const commodity = await Commodity.findById(commodityId);
         if (!commodity) {
             return res.status(404).json({ success: false, message: "Commodity not found" });
+        }
+
+        // Handle Image Uploads
+        let imageUrls = [];
+        if (req.files && req.files.length > 0) {
+            const uploadPromises = req.files.map(file => uploadOnCloudinary(file.path));
+            const uploadResults = await Promise.all(uploadPromises);
+
+            // Filter out any failed uploads and get URLs
+            imageUrls = uploadResults
+                .filter(result => result !== null)
+                .map(result => result.secure_url); // Use secure_url
         }
 
         const newListing = await Listing.create({
@@ -34,7 +47,7 @@ exports.createListing = async (req, res) => {
             location,
             description,
             qualityGrade,
-            images,
+            images: imageUrls,
             deliveryRadius
         });
 
@@ -81,7 +94,52 @@ exports.updateListing = async (req, res) => {
             return res.status(401).json({ success: false, message: "Not authorized to update this listing" });
         }
 
-        listing = await Listing.findByIdAndUpdate(req.params.id, req.body, {
+        // Handle Image Uploads & Merging
+        let newImageUrls = [];
+        if (req.files && req.files.length > 0) {
+            const uploadPromises = req.files.map(file => uploadOnCloudinary(file.path));
+            const uploadResults = await Promise.all(uploadPromises);
+
+            newImageUrls = uploadResults
+                .filter(result => result !== null)
+                .map(result => result.secure_url);
+        }
+
+        // Parse existing images from body (FormData sends arrays as multiple fields or singular)
+        // If 'images' is passed in body, it represents the images the user wants to KEEP.
+        // It might be a string (one image) or array (multiple).
+        let currentImages = [];
+        if (req.body.images) {
+            currentImages = Array.isArray(req.body.images) ? req.body.images : [req.body.images];
+        } else {
+            // If not provided in body, assume we keep existing ones? Or if strictly PUT, it might mean empty?
+            // For safety in this form-data context, let's strictly rely on what's sent.
+            // If the frontend sends nothing for 'images', it means remove all old ones?? 
+            // Better: If frontend sends 'existingImages' or sends 'images' strings.
+            // Let's assume req.body.images contains the list of *old URLs to keep*.
+            // If undefined, maybe we shouldn't wipe? 
+            // Let's initialize with empty if undefined to support full update semantics, 
+            // BUT typical FormData behavior needs care. 
+            // Let's use listing.images if req.body.images is undefined/null to prevent accidental wipe, 
+            // unless we introduce a specific "clear_images" flag.
+            // However, for this implementation: appending new ones to what's sent in 'images' is safest.
+            if (req.body.images === undefined) {
+                // If not part of form data, keep existing
+                currentImages = listing.images;
+            }
+        }
+
+        // Combine
+        const finalImages = [...currentImages, ...newImageUrls];
+
+        // Prepare update data
+        const updateData = {
+            ...req.body,
+            images: finalImages
+        };
+
+
+        listing = await Listing.findByIdAndUpdate(req.params.id, updateData, {
             new: true,
             runValidators: true
         });
