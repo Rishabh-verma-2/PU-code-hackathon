@@ -4,6 +4,24 @@ const mongoose = require("mongoose");
 
 const { uploadOnCloudinary } = require("../../utils/cloudinary");
 
+// Get All Active Listings (Public/Buyer)
+exports.getAllListings = async (req, res) => {
+    try {
+        const listings = await Listing.find({ isActive: true })
+            .populate('farmer', 'name location isVerified') // Minimal farmer details
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: listings.length,
+            data: listings
+        });
+    } catch (error) {
+        console.error("Error fetching all listings:", error);
+        res.status(500).json({ success: false, message: "Server Error", error: error.message });
+    }
+};
+
 // Create a new listing
 exports.createListing = async (req, res) => {
     try {
@@ -80,24 +98,25 @@ exports.getMyListings = async (req, res) => {
 };
 
 // Get single listing by ID
+// Get single listing by ID
 exports.getListingById = async (req, res) => {
     try {
-        const listing = await Listing.findById(req.params.id);
+        console.log(`Fetching listing details for ID: ${req.params.id}`);
+        const listing = await Listing.findById(req.params.id)
+            .populate('farmer', 'name location isVerified rating');
 
         if (!listing) {
             return res.status(404).json({ success: false, message: "Listing not found" });
         }
 
-        // Ensure the farmer owns the listing
-        if (listing.farmer.toString() !== req.user.id) {
-            return res.status(403).json({ success: false, message: "Not authorized to view this listing" });
-        }
+        // Removed ownership check to allow buyers to view details
 
         res.status(200).json({
             success: true,
             data: listing
         });
     } catch (error) {
+        console.error("Error in getListingById:", error);
         res.status(500).json({ success: false, message: "Server Error", error: error.message });
     }
 };

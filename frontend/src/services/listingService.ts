@@ -3,6 +3,20 @@ import axios from 'axios';
 const API_URL = 'http://localhost:5000/api/listings';
 
 export const listingService = {
+    // Get all active listings (for Buyers)
+    getAllListings: async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await axios.get(`${API_URL}/`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            return response.data;
+        } catch (error: any) {
+            console.error("Error fetching all listings:", error);
+            throw error.response?.data || error.message;
+        }
+    },
+
     // Get all listings for the current farmer
     getMyListings: async () => {
         try {

@@ -139,9 +139,19 @@ export const weatherService = {
             }
         }
 
-        // 3. District (Fallback)
+        // 3. District + State (High Priority for Buyers)
+        if (district && state) {
+            // Clean parentheses like Vadodara(Baroda) -> Vadodara
+            const cleanDistrict = district.replace(/\(.*?\)/g, "").trim();
+            const cleanState = state.replace(/\(.*?\)/g, "").trim();
+            const query = `${cleanDistrict}, ${cleanState}`;
+            queriesToTry.push({ q: query, name: query });
+        }
+
+        // 4. District Only (Fallback)
         if (district) {
-            queriesToTry.push({ q: district, name: district });
+            const cleanDistrict = district.replace(/\(.*?\)/g, "").trim();
+            queriesToTry.push({ q: cleanDistrict, name: cleanDistrict });
         }
 
         // Execute searches
@@ -155,8 +165,11 @@ export const weatherService = {
                     // Filter logic: Find one that matches STATE
                     if (state) {
                         const normalize = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
-                        const userState = normalize(state);
-                        const userDistrict = district ? normalize(district) : "";
+                        // Clean user inputs essentially removing (Any Content)
+                        const cleanParams = (s: string) => s.replace(/\(.*?\)/g, "").trim();
+
+                        const userState = normalize(cleanParams(state));
+                        const userDistrict = district ? normalize(cleanParams(district)) : "";
 
                         // Priority 1: State AND District match
                         if (userDistrict) {
@@ -210,16 +223,21 @@ export const weatherService = {
 
         // Final Fallback
         if (!geoResult) {
-            const fallbackQ = user?.city || "Pune";
-            const results = await getGeoData(fallbackQ);
-            if (results.length > 0) {
-                geoResult = results[0];
-                displayLocation = fallbackQ;
+            // Only fallback to Pune if we really had NO location data to start with
+            if (!state && !district && !farmLocation) {
+                const fallbackQ = "Pune";
+                const results = await getGeoData(fallbackQ);
+                if (results.length > 0) {
+                    geoResult = results[0];
+                    displayLocation = fallbackQ;
+                }
             }
         }
 
         if (!geoResult) {
-            throw new Error(`Location not found for: ${farmLocation || district || "your profile"}`);
+            // detailed error message
+            const attemptedQueries = queriesToTry.map(a => a.name).join(' OR ');
+            throw new Error(`Could not find location for: ${attemptedQueries || "Your Profile"}`);
         }
 
         const { latitude, longitude } = geoResult;

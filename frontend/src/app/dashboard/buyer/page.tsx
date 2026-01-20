@@ -1,7 +1,7 @@
 
 "use client";
 import { useState, useEffect } from "react";
-import { CloudSun, TrendingUp, ListFilter, Package, Heart, X } from "lucide-react";
+import { CloudSun, TrendingUp, ListFilter, Package, Heart, X, Sun, Moon, Cloud, CloudRain, CloudLightning, Snowflake, Wind } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import WeatherModal from "@/components/dashboard/buyer/WeatherModal";
@@ -11,6 +11,8 @@ import StatsCard from "@/components/dashboard/buyer/StatsCard";
 import AvailableListings from "@/components/dashboard/buyer/AvailableListings";
 import RecommendedSection from "@/components/dashboard/buyer/RecommendedSection";
 import { mandiService, MandiRecord } from "@/services/mandiService";
+import { weatherService, WeatherIconType } from "@/services/weatherService";
+import { listingService } from "@/services/listingService";
 
 export default function BuyerDashboardPage() {
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
@@ -18,9 +20,37 @@ export default function BuyerDashboardPage() {
     const [showUpdateMessage, setShowUpdateMessage] = useState(true);
     const [marketPrices, setMarketPrices] = useState<MandiRecord[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [currentWeather, setCurrentWeather] = useState<{ temp: number, status: string, icon: WeatherIconType } | null>(null);
+    const [user, setUser] = useState<any>(null);
+    const [activeListingsCount, setActiveListingsCount] = useState(0);
+    const [newListingsCount, setNewListingsCount] = useState(0);
     const router = useRouter();
 
+    // Helper to render weather icon
+    const renderWeatherIcon = (iconType: WeatherIconType, className: string = "w-6 h-6") => {
+        const props = { className };
+        switch (iconType) {
+            case 'sun': return <Sun {...props} className={`${className} text-yellow-300`} />;
+            case 'moon': return <Moon {...props} className={`${className} text-indigo-100`} />;
+            case 'cloud-sun': return <CloudSun {...props} className={`${className} text-yellow-200`} />;
+            case 'cloud-moon': return <CloudSun {...props} className={`${className} text-indigo-100`} />;
+            case 'cloud': return <Cloud {...props} className={`${className} text-gray-200`} />;
+            case 'rain': return <CloudRain {...props} className={`${className} text-blue-200`} />;
+            case 'cloud-rain': return <CloudRain {...props} className={`${className} text-blue-200`} />;
+            case 'cloud-lightning': return <CloudLightning {...props} className={`${className} text-purple-200`} />;
+            case 'snowflake': return <Snowflake {...props} className={`${className} text-white`} />;
+            case 'fog': return <Wind {...props} className={`${className} text-gray-300`} />;
+            default: return <CloudSun {...props} className={`${className} text-white`} />;
+        }
+    };
+
     useEffect(() => {
+        // Load User
+        const storedUser = localStorage.getItem("user");
+        if (storedUser) {
+            setUser(JSON.parse(storedUser));
+        }
+
         const fetchPrices = async () => {
             try {
                 // Fetch top 5 records for the dashboard preview
@@ -35,7 +65,39 @@ export default function BuyerDashboardPage() {
             }
         };
 
+        const fetchLiveWeather = async () => {
+            try {
+                const data = await weatherService.fetchWeatherForUser();
+                if (data && data.current) {
+                    setCurrentWeather({
+                        temp: data.current.temp,
+                        status: data.current.status,
+                        icon: data.current.icon
+                    });
+                }
+            } catch (error) {
+                console.warn("Failed to load dashboard weather", error);
+            }
+        };
+
+        const fetchStats = async () => {
+            try {
+                const response = await listingService.getAllListings();
+                if (response.success && Array.isArray(response.data)) {
+                    setActiveListingsCount(response.data.length);
+                    // Calculate listings created in the last 24 hours
+                    const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+                    const newCount = response.data.filter((item: any) => new Date(item.createdAt).getTime() > oneDayAgo).length;
+                    setNewListingsCount(newCount);
+                }
+            } catch (error) {
+                console.error("Failed to fetch dashboard stats", error);
+            }
+        };
+
         fetchPrices();
+        fetchLiveWeather();
+        fetchStats();
     }, []);
 
     const handleCropClick = (crop: any) => {
@@ -59,19 +121,30 @@ export default function BuyerDashboardPage() {
             <div className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
                 <div className="relative z-10 flex items-center justify-between">
                     <div>
-                        <p className="text-blue-100 font-medium text-xs mb-0.5">Monday, 12th Jan</p>
-                        <h1 className="text-lg md:text-2xl font-bold leading-tight">Welcome, FreshMart Retail!</h1>
+                        <p className="text-blue-100 font-medium text-xs mb-0.5">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}</p>
+                        <h1 className="text-lg md:text-2xl font-bold leading-tight">Welcome, {user ? user.name : "Buyer"}!</h1>
                     </div>
 
                     <button
                         onClick={() => setIsWeatherModalOpen(true)}
-                        className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl flex-shrink-0 hover:bg-white/30 transition-colors cursor-pointer"
+                        className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-xl flex-shrink-0 hover:bg-white/30 transition-colors cursor-pointer min-w-[110px] justify-end"
                     >
-                        <CloudSun className="w-6 h-6 text-white" />
-                        <div className="text-right">
-                            <p className="font-bold text-sm leading-none">28°C</p>
-                            <p className="text-[10px] text-blue-50 opacity-90 hidden sm:block">Sunny</p>
-                        </div>
+                        {currentWeather ? (
+                            <>
+                                {renderWeatherIcon(currentWeather.icon, "w-8 h-8")}
+                                <div className="text-right">
+                                    <p className="font-bold text-lg leading-none">{currentWeather.temp}°</p>
+                                    <p className="text-[10px] text-blue-50 opacity-90 hidden sm:block whitespace-nowrap">{currentWeather.status}</p>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="flex items-center gap-2 opacity-80">
+                                <CloudSun className="w-6 h-6 animate-pulse" />
+                                <div className="text-right">
+                                    <p className="text-xs">Loading...</p>
+                                </div>
+                            </div>
+                        )}
                     </button>
                 </div>
                 {/* Decorative Pattern */}
@@ -84,9 +157,9 @@ export default function BuyerDashboardPage() {
                     <Link href="/dashboard/buyer/listings">
                         <StatsCard
                             title="Today’s Active Listings"
-                            value="124"
+                            value={activeListingsCount.toString()}
                             icon={<ListFilter className="w-6 h-6" />}
-                            trend="+12 new"
+                            trend={`+${newListingsCount} new`}
                             trendUp={true}
                             inlineTrend={true}
                             className="h-full cursor-pointer hover:shadow-md transition-shadow"
@@ -185,4 +258,3 @@ export default function BuyerDashboardPage() {
         </div>
     );
 }
-// Force rebuild

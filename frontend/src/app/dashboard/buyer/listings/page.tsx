@@ -1,44 +1,105 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { Search, Filter, X, ArrowUpDown } from "lucide-react";
 import ListingCard from "@/components/dashboard/buyer/ListingCard";
-import { ALL_LISTINGS } from "@/lib/mockData";
+import { listingService } from "@/services/listingService";
+import { mandiService } from "@/services/mandiService";
+import { formatDistanceToNow } from "date-fns";
+import ReusableDropdown from "@/components/common/ReusableDropdown";
 
 export default function BuyerListingsPage() {
     const [searchQuery, setSearchQuery] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState("All");
+    const [selectedCategory, setSelectedCategory] = useState("All Categories");
     const [selectedLocation, setSelectedLocation] = useState("All Locations");
     const [sortBy, setSortBy] = useState("newest");
+    const [listings, setListings] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [filterOptions, setFilterOptions] = useState<{
+        commodities: string[];
+        states: string[];
+    }>({ commodities: [], states: [] });
 
+    useEffect(() => {
+        const fetchFilters = async () => {
+            const data = await mandiService.getFilterOptions();
+            if (data && data.filters) {
+                setFilterOptions({
+                    commodities: data.filters.commodities || [],
+                    states: data.filters.states || []
+                });
+            }
+        };
+
+        const fetchListings = async () => {
+            try {
+                const response = await listingService.getAllListings();
+                if (response.success && Array.isArray(response.data)) {
+                    // Map API data to ListingCard format
+                    const mappedListings = response.data.map((item: any) => ({
+                        id: item._id,
+                        name: item.commodity,
+                        variety: item.variety,
+                        price: item.pricePerUnit,
+                        unit: item.unit,
+                        quantity: item.quantity,
+                        seller: item.farmer?.name || "Verified Farmer",
+                        location: item.location || "Location not specified",
+                        category: item.category || "Vegetables", // Fallback if not in API
+                        image: item.images?.[0] || "/placeholder-crop.jpg", // Fallback image
+                        postedAt: item.createdAt ? formatDistanceToNow(new Date(item.createdAt), { addSuffix: true }) : "Recently",
+                        status: "Active", // Default status
+                        verified: item.farmer?.isVerified || false,
+                        rawCreatedAt: item.createdAt // For sorting
+                    }));
+                    setListings(mappedListings);
+                }
+            } catch (error) {
+                console.error("Failed to load listings", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchFilters();
+        fetchListings();
+    }, []);
 
     // Filter Logic
     const filteredListings = useMemo(() => {
-        let result = ALL_LISTINGS.filter(item => {
+        let result = listings.filter(item => {
             const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 item.variety.toLowerCase().includes(searchQuery.toLowerCase());
-            const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
-            const matchesLocation = selectedLocation === "All Locations" || item.location.includes(selectedLocation); // Simple check
+            // Improved Category Matching: Check if item.name (commodity) is selected if category is not distinct
+            const matchesCategory = selectedCategory === "All Categories" ||
+                item.category === selectedCategory ||
+                item.name === selectedCategory;
+
+            // Improved Location Matching: Check if state is selected
+            const matchesLocation = selectedLocation === "All Locations" ||
+                item.location.includes(selectedLocation);
+
             return matchesSearch && matchesCategory && matchesLocation;
         });
 
         // Sorting Logic
         if (sortBy === "priceLowHigh") {
-            result.sort((a, b) => parseInt(a.price.replace(/,/g, '')) - parseInt(b.price.replace(/,/g, '')));
+            result.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
         } else if (sortBy === "priceHighLow") {
-            result.sort((a, b) => parseInt(b.price.replace(/,/g, '')) - parseInt(a.price.replace(/,/g, '')));
+            result.sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
         } else if (sortBy === "nearest") {
-            result.sort((a, b) => a.distance - b.distance);
+            // Placeholder for now as we don't have distance
+            result.sort((a, b) => a.id.localeCompare(b.id));
         } else if (sortBy === "highestRated") {
-            result.sort((a, b) => b.rating - a.rating);
+            // Placeholder for now
+            result.sort((a, b) => a.id.localeCompare(b.id));
         } else if (sortBy === "newest") {
-            // Assuming IDs somewhat reflect newness for mock, or we could parse dates
-            result.sort((a, b) => b.id - a.id);
+            result.sort((a, b) => new Date(b.rawCreatedAt).getTime() - new Date(a.rawCreatedAt).getTime());
         }
 
         return result;
-    }, [searchQuery, selectedCategory, selectedLocation, sortBy]);
+    }, [searchQuery, selectedCategory, selectedLocation, sortBy, listings]);
 
     return (
         <div className="p-4 md:p-6 pb-24 space-y-6">
@@ -77,32 +138,26 @@ export default function BuyerListingsPage() {
                 </div>
 
                 <div className="grid grid-cols-2 md:flex md:flex-wrap gap-3">
-                    <select
+                    <ReusableDropdown
+                        options={filterOptions.commodities}
                         value={selectedCategory}
-                        onChange={(e) => setSelectedCategory(e.target.value)}
-                        className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 outline-none focus:border-blue-500 shadow-sm w-full md:w-auto md:min-w-[140px]"
-                    >
-                        <option value="All">Categories</option>
-                        <option value="Grains">Grains</option>
-                        <option value="Vegetables">Vegetables</option>
-                        <option value="Pulses">Pulses</option>
-                        <option value="Commercial">Commercial</option>
-                    </select>
+                        onChange={setSelectedCategory}
+                        placeholder="All Categories"
+                        className="w-full md:w-auto md:min-w-[160px]"
+                        icon={<Filter className="w-4 h-4" />}
+                    />
 
-                    <select
+                    <ReusableDropdown
+                        options={filterOptions.states}
                         value={selectedLocation}
-                        onChange={(e) => setSelectedLocation(e.target.value)}
-                        className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 outline-none focus:border-blue-500 shadow-sm w-full md:w-auto md:min-w-[140px]"
-                    >
-                        <option value="All Locations">Locations</option>
-                        <option value="MP">Madhya Pradesh</option>
-                        <option value="MH">Maharashtra</option>
-                        <option value="PB">Punjab</option>
-                        <option value="RJ">Rajasthan</option>
-                    </select>
+                        onChange={setSelectedLocation}
+                        placeholder="All Locations"
+                        className="w-full md:w-auto md:min-w-[160px]"
+                        icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>}
+                    />
 
                     <div className="relative col-span-2 md:col-span-1 md:w-auto">
-                        <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                        <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 z-10 pointer-events-none" />
                         <select
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
@@ -119,7 +174,11 @@ export default function BuyerListingsPage() {
             </div>
 
             {/* Listings Grid */}
-            {filteredListings.length > 0 ? (
+            {isLoading ? (
+                <div className="flex justify-center items-center py-20">
+                    <div className="w-10 h-10 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+            ) : filteredListings.length > 0 ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {filteredListings.map((item) => (
                         <ListingCard key={item.id} listing={item} />
@@ -128,7 +187,7 @@ export default function BuyerListingsPage() {
             ) : (
                 <div className="flex flex-col items-center justify-center py-20 text-gray-400">
                     <span className="text-4xl mb-2">📦</span>
-                    <p>No listings found.</p>
+                    <p>No listings found matching your criteria.</p>
                 </div>
             )}
         </div>

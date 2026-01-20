@@ -299,19 +299,17 @@ export default function BuyerSignupPage() {
 
                         {/* Buyer Details */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Buyer Type</label>
-                            <select
+                            <div className="mb-1.5 ml-1">
+                                {/* Label handled by CustomSelect or outer div if needed, but CustomSelect has its own label prop */}
+                            </div>
+                            <CustomSelect
+                                label="Buyer Type"
+                                placeholder="Select Buyer Type"
+                                options={["Trader", "Wholesaler", "Retailer", "Processor"]}
                                 value={buyerType}
-                                onChange={(e) => setBuyerType(e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium"
-                                required
-                            >
-                                <option value="" disabled>Select Buyer Type</option>
-                                <option value="Trader">Trader</option>
-                                <option value="Wholesaler">Wholesaler</option>
-                                <option value="Retailer">Retailer</option>
-                                <option value="Processor">Processor</option>
-                            </select>
+                                onChange={(val) => setBuyerType(val)}
+                                color="blue"
+                            />
                         </div>
 
                         {/* Location */}

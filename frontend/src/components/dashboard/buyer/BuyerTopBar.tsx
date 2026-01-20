@@ -35,6 +35,13 @@ export default function BuyerTopBar({ onMenuClick }: BuyerTopBarProps) {
         if (storedUser) {
             setUser(JSON.parse(storedUser));
         }
+
+        const handleUserUpdate = (event: CustomEvent) => {
+            setUser(event.detail);
+        };
+
+        window.addEventListener("user-updated", handleUserUpdate as EventListener);
+        return () => window.removeEventListener("user-updated", handleUserUpdate as EventListener);
     }, []);
 
     // Helper to get initials
@@ -54,13 +61,22 @@ export default function BuyerTopBar({ onMenuClick }: BuyerTopBarProps) {
                 </button>
 
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-lg border border-blue-200">
-                        {user ? getInitials(user.name) : "F"}
+                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-lg border border-blue-200 overflow-hidden relative">
+                        {user?.profilePicture ? (
+                            <img
+                                src={user.profilePicture}
+                                alt={user.name}
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            user ? getInitials(user.name) : "B"
+                        )}
                     </div>
                     <div className="flex flex-col">
                         <h2 className="text-sm font-bold text-gray-900 leading-tight">
-                            {user ? (user.companyName || user.name) : "Loading..."}
+                            {user ? (user.name || "Buyer") : "Loading..."}
                         </h2>
+
                         <div className="flex items-center gap-1 text-xs text-gray-500">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                             <span>

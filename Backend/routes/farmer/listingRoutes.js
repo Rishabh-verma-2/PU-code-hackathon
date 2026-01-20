@@ -1,29 +1,23 @@
 const express = require("express");
 const router = express.Router();
-const { createListing, getMyListings, updateListing, deleteListing, getListingById } = require("../../controllers/farmer/listingController");
+const { createListing, getMyListings, updateListing, deleteListing, getListingById, getAllListings } = require("../../controllers/farmer/listingController");
 const { protect, authorize } = require("../../middlewares/authMiddleware");
-
-// All routes are protected and for farmers only
-// Assuming 'protect' adds user to req, and 'authorize' checks role
-// 'protect' logic in your codebase might vary (req.user vs req.userData), adjust if needed.
-
-// Using middleware placeholder naming, adjust to your actual middleware file
-// From previous context: middleware might be missing or named differently. I will verify.
-
 const { upload } = require("../../middlewares/uploadMiddleware");
 
+// Base Protection - All routes require login
 router.use(protect);
-router.use(authorize("farmer"));
 
+// Public Routes (Accessible to Buyers & Farmers)
 router.route("/")
-    .post(upload.array("images", 5), createListing);
+    .get(getAllListings)
+    .post(authorize("farmer"), upload.array("images", 5), createListing); // Create is Farmer only
 
 router.route("/my-listings")
-    .get(getMyListings);
+    .get(authorize("farmer"), getMyListings); // My Listings is Farmer only
 
 router.route("/:id")
-    .get(getListingById)
-    .put(upload.array("images", 5), updateListing)
-    .delete(deleteListing);
+    .get(getListingById) // Viewing details is public (auth required)
+    .put(authorize("farmer"), upload.array("images", 5), updateListing) // Edit is Farmer only
+    .delete(authorize("farmer"), deleteListing); // Delete is Farmer only
 
 module.exports = router;
