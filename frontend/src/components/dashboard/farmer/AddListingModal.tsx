@@ -307,13 +307,8 @@ export default function AddListingModal({ onClose, onSuccess, listingToEdit }: A
     };
 
     return (
-<<<<<<< HEAD
-        <div className="fixed inset-0 bg-black/50 z-100 flex items-end md:items-center justify-center p-0 md:p-4 animate-in fade-in duration-200">
-            <div className="bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh]">
-=======
         <div className="fixed inset-0 bg-black/50 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 animate-in fade-in duration-200 backdrop-blur-sm">
             <div className="bg-white w-full md:max-w-xl md:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] md:max-h-[85vh]">
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                 {/* Header */}
                 <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-2xl sticky top-0 z-10">
                     <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">

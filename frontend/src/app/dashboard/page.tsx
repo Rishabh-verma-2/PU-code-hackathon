@@ -16,17 +16,12 @@ import RecentTransactions from "@/components/dashboard/farmer/RecentTransactions
 import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb, Moon, Sparkles } from "lucide-react";
 import { mandiService, MandiRecord } from "@/services/mandiService";
 import { weatherService, WeatherIconType } from "@/services/weatherService";
-<<<<<<< HEAD
 import { useLanguage } from "@/context/LanguageContext";
-
-export default function DashboardPage() {
-    const { t } = useLanguage();
-=======
 import { listingService } from "@/services/listingService";
 
 export default function DashboardPage() {
     const router = useRouter();
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
+    const { t } = useLanguage();
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
     const [isAIModalOpen, setIsAIModalOpen] = useState(false);
@@ -149,11 +144,7 @@ export default function DashboardPage() {
                 <div className="relative z-10 flex items-center justify-between">
                     <div>
                         <p className="text-green-100 font-medium text-xs mb-0.5">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}</p>
-<<<<<<< HEAD
                         <h1 className="text-lg md:text-2xl font-bold leading-tight">{t("dashboard.welcome", { name: userName })}</h1>
-=======
-                        <h1 className="text-lg md:text-2xl font-bold leading-tight">{greeting}, {userName}!</h1>
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                     </div>
 
                     <button
@@ -186,13 +177,8 @@ export default function DashboardPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <Link href="/dashboard/listings" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
-<<<<<<< HEAD
                         title={t("dashboard.activeListings")}
-                        value="12"
-=======
-                        title="Active Listings"
                         value={activeListingsCount.toString()}
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl shadow-lg shadow-green-200 text-white">
                                 <Sprout className="w-5 h-5" />

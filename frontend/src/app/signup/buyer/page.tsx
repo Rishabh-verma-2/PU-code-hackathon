@@ -301,18 +301,12 @@ export default function BuyerSignupPage() {
 
                         {/* Buyer Details */}
                         <div>
-<<<<<<< HEAD
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.buyerType")}</label>
-                            <select
-=======
                             <div className="mb-1.5 ml-1">
-                                {/* Label handled by CustomSelect or outer div if needed, but CustomSelect has its own label prop */}
                             </div>
                             <CustomSelect
                                 label="Buyer Type"
                                 placeholder="Select Buyer Type"
                                 options={["Trader", "Wholesaler", "Retailer", "Processor"]}
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                                 value={buyerType}
                                 onChange={(val) => setBuyerType(val)}
                                 color="blue"

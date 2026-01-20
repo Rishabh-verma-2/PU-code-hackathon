@@ -106,7 +106,7 @@ export default function BuyerProfilePage() {
             <div className="grid md:grid-cols-3 gap-8">
 
                 {/* Left Column: Details */}
-                <div className="md:col-span-2 space-y-8">
+                <div className="md:col-span-2 flex flex-col gap-6">
 
                     {/* 2. Business Overview */}
                     <section className="bg-white rounded-3xl p-6 border border-gray-100 shadow-lg shadow-gray-100/50">
@@ -147,7 +147,7 @@ export default function BuyerProfilePage() {
                     </section>
 
                     {/* 3. Recent Orders Banner */}
-                    <Link href="/dashboard/buyer/orders">
+                    <Link href="/dashboard/buyer/orders" className="block transform transition-transform hover:-translate-y-1">
                         <div className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-6 text-white text-left shadow-lg hover:shadow-xl transition-all group relative overflow-hidden cursor-pointer">
                             <div className="relative z-10 flex items-center justify-between">
                                 <div>
@@ -163,8 +163,8 @@ export default function BuyerProfilePage() {
                     </Link>
 
                     {/* 4. Wishlist Banner */}
-                    <Link href="/dashboard/buyer/wishlist">
-                        <div className="w-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-3xl p-6 text-white text-left shadow-lg hover:shadow-xl transition-all group relative overflow-hidden cursor-pointer mt-0">
+                    <Link href="/dashboard/buyer/wishlist" className="block transform transition-transform hover:-translate-y-1">
+                        <div className="w-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-3xl p-6 text-white text-left shadow-lg hover:shadow-xl transition-all group relative overflow-hidden cursor-pointer">
                             <div className="relative z-10 flex items-center justify-between">
                                 <div>
                                     <h3 className="text-2xl font-black mb-1">Saved Items</h3>

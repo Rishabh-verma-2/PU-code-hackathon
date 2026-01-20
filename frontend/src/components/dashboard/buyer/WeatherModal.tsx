@@ -59,11 +59,7 @@ export default function WeatherModal({ isOpen, onClose }: WeatherModalProps) {
             {/* Reduced max-width and internal padding for mobile */}
             <div className="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[65vh] md:max-h-[85vh] flex flex-col">
                 {/* Header */}
-<<<<<<< HEAD
-                <div className="bg-linear-to-br from-blue-500 to-blue-600 p-4 text-white relative">
-=======
                 <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-4 md:p-6 text-white relative flex-shrink-0">
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                     <button
                         onClick={onClose}
                         className="absolute top-3 right-3 p-1.5 bg-white/20 hover:bg-white/30 rounded-full transition-colors z-10"

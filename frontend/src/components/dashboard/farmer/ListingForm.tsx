@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Upload, Sprout, ArrowLeft } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { listingService } from "@/services/listingService";
 import { authService } from "@/services/authService";
 import { mandiService } from "@/services/mandiService";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 
 // Types
 interface Listing {
@@ -25,33 +24,28 @@ interface Listing {
     status: 'available' | 'matched' | 'sold';
     isActive: boolean;
     createdAt: string;
+    deliveryRadius?: number;
+    harvestDate?: string;
+    shelfLife?: number;
 }
 
 interface ListingFormProps {
     listingToEdit?: Listing | null;
+    onSuccess?: () => void;
+    onCancel?: () => void;
 }
 
-export default function ListingForm({ listingToEdit }: ListingFormProps) {
+export default function ListingForm({ listingToEdit, onSuccess, onCancel }: ListingFormProps) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [commodities, setCommodities] = useState<string[]>([]);
-
-    // Image State
-    // existingImages: URLs of images already saved on server
-    // selectedImages: New File objects to uploading
     const [existingImages, setExistingImages] = useState<string[]>([]);
     const [selectedImages, setSelectedImages] = useState<File[]>([]);
-    // Previews for new images only (to avoid re-renders) could be kept or derived.
-    // Let's keep a derived approach for simplicity in render, but needed state for object URLs to revoke?
-    // Actually, simple URL.createObjectURL is fine, but we should store them to avoid flicker or just mapping.
-    const [newImagePreviews, setNewImagePreviews] = useState<string[]>([]);
-
     const [priceSuggestion, setPriceSuggestion] = useState<string | null>(null);
 
+    // Dropdown State
     const [searchQuery, setSearchQuery] = useState("");
     const [showDropdown, setShowDropdown] = useState(false);
-    const [showGradeDropdown, setShowGradeDropdown] = useState(false);
-    const [showStatusDropdown, setShowStatusDropdown] = useState(false);
 
     const [formData, setFormData] = useState<any>({
         commodity: "",
@@ -63,7 +57,8 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
         location: "",
         qualityGrade: "A",
         deliveryRadius: 0,
-        status: "available"
+        harvestDate: "",
+        shelfLife: ""
     });
 
     // Location Details State
@@ -83,20 +78,19 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
         if (!listingToEdit) return;
         setFormData({
             commodity: listingToEdit.commodity || "",
-            variety: listingToEdit.variety,
+            variety: listingToEdit.variety || "",
             pricePerUnit: listingToEdit.pricePerUnit,
             unit: listingToEdit.unit,
             quantity: listingToEdit.quantity,
             description: listingToEdit.description || "",
             location: listingToEdit.location,
-            qualityGrade: listingToEdit.qualityGrade,
-            deliveryRadius: 0,
-            status: listingToEdit.status || "available"
+            qualityGrade: listingToEdit.qualityGrade || "A",
+            deliveryRadius: listingToEdit.deliveryRadius || 0,
+            harvestDate: listingToEdit.harvestDate ? new Date(listingToEdit.harvestDate).toISOString().split('T')[0] : "",
+            shelfLife: listingToEdit.shelfLife || ""
         });
         setSearchQuery(listingToEdit.commodity || "");
         setExistingImages(listingToEdit.images || []);
-        setSelectedImages([]);
-        setNewImagePreviews([]);
     };
 
     const fetchCommodities = async () => {
@@ -111,11 +105,11 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
     };
 
     const updateLocationFromUser = (user: any) => {
+        // ... (Keep existing implementation)
         let locationStr = "";
         let state = "";
         let district = "";
 
-        // 1. Try structured location (Priority)
         if (user?.location && (user.location.state || user.location.district)) {
             const parts = [
                 user.location.village,
@@ -124,15 +118,11 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
                 user.location.state
             ].filter(part => typeof part === 'string' && part.trim() !== "");
             locationStr = parts.join(", ");
-
             state = user.location.state;
             district = user.location.district;
         }
-        // 2. Fallback to farmLocation (String)
         else if (user?.farmLocation) {
             locationStr = user.farmLocation;
-
-            // Attempt to extract State/District from string (Best Effort)
             const parts = locationStr.split(',').map(s => s.trim());
             if (parts.length > 0) {
                 if (parts.length >= 2) {
@@ -151,24 +141,16 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
                 }
                 return prev;
             });
-
-            setUserLocDetails({
-                state: state,
-                district: district
-            });
+            setUserLocDetails({ state, district });
         }
     };
 
     const fetchUserLocation = async () => {
         try {
-            // 1. Try Local Storage first
             const storedUserStr = localStorage.getItem('user');
             if (storedUserStr) {
-                const storedUser = JSON.parse(storedUserStr);
-                updateLocationFromUser(storedUser);
+                updateLocationFromUser(JSON.parse(storedUserStr));
             }
-
-            // 2. Fetch fresh from API
             const user = await authService.getCurrentUser();
             if (user) {
                 updateLocationFromUser(user);
@@ -194,17 +176,14 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
 
         try {
             setPriceSuggestion("Fetching market rates...");
-
             let attempts = [
                 { state: state || 'All', district: district || 'All' },
                 { state: state || 'All', district: 'All' },
                 { state: 'All', district: 'All' }
             ];
-
             attempts = attempts.filter((v, i, a) => a.findIndex(t => (t.state === v.state && t.district === v.district)) === i);
 
             let foundRecord = null;
-
             for (const loc of attempts) {
                 const response = await mandiService.getPrices(1, 0, {
                     state: loc.state,
@@ -235,37 +214,24 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files.length > 0) {
             const files = Array.from(e.target.files);
-
-            if (existingImages.length + selectedImages.length + files.length > 5) {
+            if (files.length + selectedImages.length + existingImages.length > 5) {
                 alert("Maximum 5 images allowed");
                 return;
             }
-
             setSelectedImages([...selectedImages, ...files]);
-            const newPreviews = files.map(file => URL.createObjectURL(file));
-            setNewImagePreviews([...newImagePreviews, ...newPreviews]);
         }
     };
 
-    const removeImage = (index: number) => {
-        // Determine if it's existing or new
-        if (index < existingImages.length) {
-            // It's an existing image
-            const newExisting = [...existingImages];
-            newExisting.splice(index, 1);
-            setExistingImages(newExisting);
-        } else {
-            // It's a new image
-            const newIndex = index - existingImages.length;
+    const removeExistingImage = (index: number) => {
+        const newImages = [...existingImages];
+        newImages.splice(index, 1);
+        setExistingImages(newImages);
+    };
 
-            const newSelected = [...selectedImages];
-            newSelected.splice(newIndex, 1);
-            setSelectedImages(newSelected);
-
-            const newPreviews = [...newImagePreviews];
-            newPreviews.splice(newIndex, 1);
-            setNewImagePreviews(newPreviews);
-        }
+    const removeSelectedImage = (index: number) => {
+        const newFiles = [...selectedImages];
+        newFiles.splice(index, 1);
+        setSelectedImages(newFiles);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -278,12 +244,12 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
                 data.append(key, formData[key]);
             });
 
-            // Append existing images (Backend expects 'images' field for retained URLs)
-            existingImages.forEach(url => {
-                data.append("images", url);
+            // Append existing images (strings)
+            existingImages.forEach(img => {
+                data.append("images", img);
             });
 
-            // Append new images (Backend expects 'images' field but as Files, handled by Multer)
+            // Append new images (files)
             selectedImages.forEach(file => {
                 data.append("images", file);
             });
@@ -296,315 +262,274 @@ export default function ListingForm({ listingToEdit }: ListingFormProps) {
             }
 
             if (response.success) {
-                toast.success(listingToEdit ? "Listing updated successfully!" : "Listing created successfully!");
-                router.push('/dashboard/listings');
+                if (onSuccess) {
+                    onSuccess();
+                } else {
+                    router.push('/dashboard/listings');
+                }
             }
         } catch (err: any) {
             console.error(err);
-            toast.error(err.message || "Failed to save listing");
+            alert(err.message || "Failed to save listing");
+        } finally {
             setLoading(false);
         }
     };
 
-    // Derived display array for rendering
-    const displayImages = [...existingImages, ...newImagePreviews];
-
     return (
-        <div className="bg-white md:max-w-3xl mx-auto md:rounded-2xl md:shadow-sm md:border md:border-gray-100 min-h-screen md:min-h-0 pb-20 md:pb-0">
-            {/* Mobile Header (Hidden on Desktop usually, but good for context) */}
-            <div className="p-4 border-b border-gray-100 flex items-center gap-4 sticky top-0 bg-white z-10 md:hidden">
-                <button onClick={() => router.back()} className="p-2 -ml-2 text-gray-600">
-                    <ArrowLeft className="w-6 h-6" />
-                </button>
-                <h1 className="text-xl font-bold text-gray-900">
-                    {listingToEdit ? 'Edit Listing' : 'Add New Listing'}
-                </h1>
-            </div>
+        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-6 space-y-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+                {listingToEdit ? 'Edit Listing' : 'Add New Listing'}
+            </h2>
 
-            {/* Desktop Header */}
-            <div className="hidden md:flex p-6 border-b border-gray-100 justify-between items-center bg-gray-50 rounded-t-2xl">
-                <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                        <Sprout className="w-5 h-5" />
+            {/* Images */}
+            <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">Upload Photos (Max 5)</label>
+                <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 flex flex-col items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer group relative overflow-hidden">
+                    <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                        onChange={handleImageChange}
+                    />
+                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                        <Upload className="w-6 h-6 text-green-600" />
                     </div>
-                    {listingToEdit ? 'Edit Listing' : 'Add New Listing'}
-                </h2>
+                    <p className="text-sm font-bold text-gray-600">Click to upload photos</p>
+                    <p className="text-xs text-gray-400">Supports JPG, PNG</p>
+                </div>
+
+                {/* Previews */}
+                {(existingImages.length > 0 || selectedImages.length > 0) && (
+                    <div className="flex gap-2 mt-3 overflow-x-auto pb-2 scrollbar-hide">
+                        {/* Existing Images */}
+                        {existingImages.map((src, i) => (
+                            <div key={`existing-${i}`} className="relative w-20 h-20 flex-shrink-0 group">
+                                <img src={src} className="w-full h-full object-cover rounded-lg border border-gray-200 shadow-sm" />
+                                <button
+                                    type="button"
+                                    onClick={() => removeExistingImage(i)}
+                                    className="absolute top-1 right-1 bg-white text-red-500 rounded-full w-5 h-5 flex items-center justify-center shadow-sm hover:bg-gray-100 transition-colors z-10"
+                                >
+                                    <X className="w-3 h-3" />
+                                </button>
+                            </div>
+                        ))}
+
+                        {/* New Images */}
+                        {selectedImages.map((file, i) => (
+                            <div key={`new-${i}`} className="relative w-20 h-20 flex-shrink-0 group">
+                                <img src={URL.createObjectURL(file)} className="w-full h-full object-cover rounded-lg border border-gray-200 shadow-sm" />
+                                <button
+                                    type="button"
+                                    onClick={() => removeSelectedImage(i)}
+                                    className="absolute top-1 right-1 bg-white text-red-500 rounded-full w-5 h-5 flex items-center justify-center shadow-sm hover:bg-gray-100 transition-colors z-10"
+                                >
+                                    <X className="w-3 h-3" />
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
 
-            <div className="p-4 md:p-8">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    {/* Images */}
-                    <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Upload Photos (Max 5)</label>
-                        <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center bg-gray-50 hover:bg-green-50/50 hover:border-green-200 transition-all cursor-pointer group relative overflow-hidden">
-                            <input
-                                type="file"
-                                multiple
-                                accept="image/*"
-                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                                onChange={handleImageChange}
-                            />
-                            <div className="w-16 h-16 bg-white rounded-full shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                                <Upload className="w-8 h-8 text-green-600" />
-                            </div>
-                            <p className="text-base font-bold text-gray-700">Click to upload photos</p>
-                            <p className="text-sm text-gray-500">Supports JPG, PNG</p>
-                        </div>
-
-                        {/* Previews */}
-                        {displayImages.length > 0 && (
-                            <div className="grid grid-cols-4 md:grid-cols-5 gap-3 mt-4">
-                                {displayImages.map((src, i) => (
-                                    <div key={i} className="relative aspect-square group">
-                                        <img src={src} className="w-full h-full object-cover rounded-xl border border-gray-200 shadow-sm" />
-                                        <button
-                                            type="button"
-                                            onClick={() => removeImage(i)}
-                                            className="absolute top-1 right-1 bg-white text-red-500 rounded-full w-6 h-6 flex items-center justify-center shadow-sm hover:bg-gray-100 transition-colors z-10 border border-gray-100"
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="md:col-span-2 relative">
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Select Crop</label>
+                    <div className="relative">
+                        <input
+                            type="text"
+                            required
+                            placeholder="Search crop..."
+                            value={formData.commodity}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setFormData({ ...formData, commodity: val });
+                                setSearchQuery(val);
+                                setShowDropdown(true);
+                            }}
+                            onFocus={() => setShowDropdown(true)}
+                            className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
+                        />
+                        {showDropdown && searchQuery && (
+                            <div className="absolute z-50 w-full mt-1 bg-white border border-gray-100 rounded-xl shadow-xl max-h-60 overflow-y-auto">
+                                {commodities
+                                    .filter(c => c.toLowerCase().includes(searchQuery.toLowerCase()))
+                                    .map((c, i) => (
+                                        <div
+                                            key={i}
+                                            onClick={() => {
+                                                setFormData({ ...formData, commodity: c });
+                                                setSearchQuery(c);
+                                                handleCommoditySelect(c);
+                                                setShowDropdown(false);
+                                            }}
+                                            className="px-4 py-3 hover:bg-green-50 cursor-pointer text-gray-700 font-medium border-b border-gray-50 last:border-0"
                                         >
-                                            <X className="w-3.5 h-3.5" />
-                                        </button>
-                                    </div>
-                                ))}
+                                            {c}
+                                        </div>
+                                    ))}
+                                {commodities.filter(c => c.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
+                                    <div className="px-4 py-3 text-gray-500 text-sm">No crops found</div>
+                                )}
                             </div>
                         )}
                     </div>
+                    {showDropdown && (
+                        <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)}></div>
+                    )}
+                </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="md:col-span-2 relative">
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Select Crop</label>
-                            <div className="relative">
-                                <input
-                                    type="text"
-                                    required
-                                    placeholder="Search crop..."
-                                    value={formData.commodity}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
-                                        setFormData({ ...formData, commodity: val });
-                                        setSearchQuery(val);
-                                        setShowDropdown(true);
-                                    }}
-                                    onFocus={() => setShowDropdown(true)}
-                                    className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500 text-gray-900 bg-white"
-                                />
-                                {showDropdown && searchQuery && (
-                                    <div className="absolute z-50 w-full mt-1 bg-white border border-gray-100 rounded-xl shadow-xl max-h-60 overflow-y-auto">
-                                        {commodities
-                                            .filter(c => c.toLowerCase().includes(searchQuery.toLowerCase()))
-                                            .map((c, i) => (
-                                                <div
-                                                    key={i}
-                                                    onClick={() => {
-                                                        setFormData({ ...formData, commodity: c });
-                                                        setSearchQuery(c);
-                                                        handleCommoditySelect(c);
-                                                        setShowDropdown(false);
-                                                    }}
-                                                    className="px-4 py-3.5 hover:bg-green-50 cursor-pointer text-gray-700 font-medium border-b border-gray-50 last:border-0"
-                                                >
-                                                    {c}
-                                                </div>
-                                            ))}
-                                        {commodities.filter(c => c.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
-                                            <div className="px-4 py-3 text-gray-500 text-sm">No crops found</div>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                            {showDropdown && (
-                                <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)}></div>
-                            )}
-                        </div>
+                <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">
+                        Price (₹) <span className="text-[10px] font-normal text-gray-500">/{formData.unit}</span>
+                    </label>
+                    <input
+                        type="number"
+                        required
+                        placeholder="0.00"
+                        value={formData.pricePerUnit}
+                        onChange={e => setFormData({ ...formData, pricePerUnit: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                    {priceSuggestion && (
+                        <p className="text-[10px] text-green-600 mt-1 font-medium animate-pulse">
+                            {priceSuggestion}
+                        </p>
+                    )}
+                </div>
 
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Variety <span className="text-xs font-normal text-gray-500">(Optional)</span></label>
-                            <input
-                                type="text"
-                                placeholder="e.g. Desi, Hybrid"
-                                value={formData.variety}
-                                onChange={e => setFormData({ ...formData, variety: e.target.value })}
-                                className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Quality Grade</label>
-                            <div className="relative">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowGradeDropdown(!showGradeDropdown)}
-                                    className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500 bg-white flex items-center justify-between text-left"
-                                >
-                                    <span className={formData.qualityGrade ? "text-gray-900" : "text-gray-400"}>
-                                        {formData.qualityGrade ?
-                                            (formData.qualityGrade === 'A' ? 'Grade A (Best)' :
-                                                formData.qualityGrade === 'B' ? 'Grade B (Good)' : 'Grade C (Fair)')
-                                            : 'Select Grade'}
-                                    </span>
-                                    <svg className={`w-5 h-5 text-gray-400 transition-transform ${showGradeDropdown ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </button>
-
-                                {showGradeDropdown && (
-                                    <>
-                                        <div className="fixed inset-0 z-30" onClick={() => setShowGradeDropdown(false)}></div>
-                                        <div className="absolute z-40 w-full mt-1 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-                                            {[
-                                                { val: 'A', label: 'Grade A (Best)' },
-                                                { val: 'B', label: 'Grade B (Good)' },
-                                                { val: 'C', label: 'Grade C (Fair)' }
-                                            ].map((opt) => (
-                                                <div
-                                                    key={opt.val}
-                                                    onClick={() => {
-                                                        setFormData({ ...formData, qualityGrade: opt.val });
-                                                        setShowGradeDropdown(false);
-                                                    }}
-                                                    className={`px-4 py-3 hover:bg-green-50 cursor-pointer border-b border-gray-50 last:border-0 ${formData.qualityGrade === opt.val ? 'bg-green-50 text-green-700 font-medium' : 'text-gray-700'}`}
-                                                >
-                                                    {opt.label}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">
-                                Price (₹) <span className="text-[10px] font-normal text-gray-500">/{formData.unit}</span>
-                            </label>
-                            <input
-                                type="number"
-                                required
-                                placeholder="0.00"
-                                value={formData.pricePerUnit}
-                                onChange={e => setFormData({ ...formData, pricePerUnit: e.target.value })}
-                                className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
-                            />
-                            {priceSuggestion && (
-                                <p className="text-xs text-green-600 mt-1.5 font-medium flex items-center gap-1">
-                                    <span className="inline-block w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-                                    {priceSuggestion}
-                                </p>
-                            )}
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Quantity</label>
-                            <div className="flex gap-2">
-                                <input
-                                    type="number"
-                                    required
-                                    value={formData.quantity}
-                                    onChange={e => setFormData({ ...formData, quantity: e.target.value })}
-                                    className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
-                                />
-                                <select
-                                    value={formData.unit}
-                                    onChange={e => setFormData({ ...formData, unit: e.target.value })}
-                                    className="px-3 py-3.5 border border-gray-200 rounded-xl bg-gray-50 text-sm font-medium outline-none focus:ring-2 focus:ring-green-500"
-                                >
-                                    <option value="quintal">Qtl</option>
-                                    <option value="kg">Kg</option>
-                                    <option value="ton">Ton</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Delivery Radius <span className="text-xs font-normal text-gray-500">(0 = Pickup Only)</span></label>
-                            <div className="relative">
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={formData.deliveryRadius}
-                                    onChange={e => setFormData({ ...formData, deliveryRadius: e.target.value })}
-                                    className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
-                                />
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">km</span>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Status</label>
-                            <div className="relative">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowStatusDropdown(!showStatusDropdown)}
-                                    className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500 bg-white flex items-center justify-between text-left"
-                                >
-                                    <span className="text-gray-900 capitalize">
-                                        {formData.status}
-                                    </span>
-                                    <svg className={`w-5 h-5 text-gray-400 transition-transform ${showStatusDropdown ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </button>
-
-                                {showStatusDropdown && (
-                                    <>
-                                        <div className="fixed inset-0 z-30" onClick={() => setShowStatusDropdown(false)}></div>
-                                        <div className="absolute z-40 w-full mt-1 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-                                            {['available', 'matched', 'sold'].map((status) => (
-                                                <div
-                                                    key={status}
-                                                    onClick={() => {
-                                                        setFormData({ ...formData, status: status });
-                                                        setShowStatusDropdown(false);
-                                                    }}
-                                                    className={`px-4 py-3 hover:bg-green-50 cursor-pointer border-b border-gray-50 last:border-0 capitalize ${formData.status === status ? 'bg-green-50 text-green-700 font-medium' : 'text-gray-700'}`}
-                                                >
-                                                    {status}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="md:col-span-2">
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Location <span className="text-xs font-normal text-gray-500">(Auto-detected)</span></label>
-                            <input
-                                type="text"
-                                required
-                                value={formData.location}
-                                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                                placeholder="e.g. Rampur, Indore, MP"
-                                className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500 bg-white"
-                            />
-                        </div>
-
-                        <div className="md:col-span-2">
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Description (Optional)</label>
-                            <textarea
-                                rows={3}
-                                value={formData.description}
-                                onChange={e => setFormData({ ...formData, description: e.target.value })}
-                                className="w-full px-4 py-3.5 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500 resize-none"
-                                placeholder="Add details about quality, harvest date etc."
-                            ></textarea>
-                        </div>
-                    </div>
-
-                    <div className="pt-4">
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full py-4 bg-[#00b207] text-white font-bold text-lg rounded-xl shadow-lg shadow-green-500/30 hover:bg-[#009906] active:scale-[0.98] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
+                <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Quantity</label>
+                    <div className="flex gap-2">
+                        <input
+                            type="number"
+                            required
+                            value={formData.quantity}
+                            onChange={e => setFormData({ ...formData, quantity: e.target.value })}
+                            className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
+                        />
+                        <select
+                            value={formData.unit}
+                            onChange={e => setFormData({ ...formData, unit: e.target.value })}
+                            className="px-2 py-3 border border-gray-200 rounded-xl bg-gray-50 text-sm font-medium"
                         >
-                            {loading ? (
-                                <>
-                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                                    {listingToEdit ? 'Save Changes' : 'Creating Listing...'}
-                                </>
-                            ) : (
-                                listingToEdit ? 'Save Changes' : 'Create Listing'
-                            )}
-                        </button>
+                            <option value="quintal">Qtl</option>
+                            <option value="kg">Kg</option>
+                            <option value="ton">Ton</option>
+                        </select>
                     </div>
-                </form>
+                </div>
+
+                <div className="md:col-span-2">
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Location <span className="text-xs font-normal text-gray-500">(Auto-detected)</span></label>
+                    <input
+                        type="text"
+                        required
+                        value={formData.location}
+                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                        placeholder="e.g. Rampur, Indore, MP"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500 bg-white"
+                    />
+                </div>
+
+                <div className="md:col-span-2">
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Description (Optional)</label>
+                    <textarea
+                        rows={2}
+                        value={formData.description}
+                        onChange={e => setFormData({ ...formData, description: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500 resize-none"
+                        placeholder="Add details about quality, harvest date etc."
+                    ></textarea>
+                </div>
+
+                {/* Additional Details Grid */}
+                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-gray-100 pt-4">
+                    <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-1">Variety</label>
+                        <input
+                            type="text"
+                            value={formData.variety}
+                            onChange={e => setFormData({ ...formData, variety: e.target.value })}
+                            placeholder="e.g. Sharbati, Basmati"
+                            className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-1">Quality Grade</label>
+                        <select
+                            value={formData.qualityGrade}
+                            onChange={e => setFormData({ ...formData, qualityGrade: e.target.value })}
+                            className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500 bg-white"
+                        >
+                            <option value="A">Grade A (Premium)</option>
+                            <option value="B">Grade B (Standard)</option>
+                            <option value="C">Grade C (Fair)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-1">Delivery Radius (km)</label>
+                        <input
+                            type="number"
+                            value={formData.deliveryRadius}
+                            onChange={e => setFormData({ ...formData, deliveryRadius: e.target.value })}
+                            placeholder="0 for Pickup Only"
+                            className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-1">Harvest Date</label>
+                        <input
+                            type="date"
+                            value={formData.harvestDate}
+                            onChange={e => setFormData({ ...formData, harvestDate: e.target.value })}
+                            className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-bold text-gray-700 mb-1">Shelf Life (Days)</label>
+                        <input
+                            type="number"
+                            value={formData.shelfLife}
+                            onChange={e => setFormData({ ...formData, shelfLife: e.target.value })}
+                            placeholder="e.g. 15"
+                            className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-500"
+                        />
+                    </div>
+                </div>
             </div>
-        </div>
+
+            <div className="pt-2 flex gap-3">
+                {onCancel && (
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className="flex-1 py-4 bg-gray-100 text-gray-700 font-bold text-lg rounded-xl hover:bg-gray-200 transition-colors"
+                    >
+                        Cancel
+                    </button>
+                )}
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex-1 py-4 bg-[#00b207] text-white font-bold text-lg rounded-xl shadow-lg shadow-green-500/30 hover:bg-[#009906] active:scale-[0.98] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
+                >
+                    {loading ? (
+                        <>
+                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                            {listingToEdit ? 'Save Changes' : 'Creating...'}
+                        </>
+                    ) : (
+                        listingToEdit ? 'Save Changes' : 'Create Listing'
+                    )}
+                </button>
+            </div>
+        </form>
     );
 }

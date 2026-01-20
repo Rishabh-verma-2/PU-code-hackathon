@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, MapPin, Star, ShieldCheck, Truck, Scale, Calendar, Award, ShoppingCart, TrendingUp, Zap, Clock } from "lucide-react";
+import { ArrowLeft, MapPin, Star, ShieldCheck, Truck, Scale, Calendar, Award, ShoppingCart, TrendingUp, Zap, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { listingService } from "@/services/listingService";
 import { formatDistanceToNow } from "date-fns";
 import PriceTrendModal from "@/components/dashboard/buyer/PriceTrendModal";
@@ -19,6 +19,8 @@ export default function ListingDetailsPage() {
     const [listing, setListing] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
 
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
     useEffect(() => {
         const fetchListing = async () => {
             try {
@@ -27,6 +29,7 @@ export default function ListingDetailsPage() {
                 const listingData = response.data || response.listing || response;
 
                 if (listingData) {
+                    const images = listingData.images && listingData.images.length > 0 ? listingData.images : ["/placeholder-crop.jpg"];
                     setListing({
                         id: listingData._id,
                         name: listingData.commodity,
@@ -38,7 +41,7 @@ export default function ListingDetailsPage() {
                         location: listingData.location || "Location not specified",
                         state: listingData.farmer?.location?.state || "India", // Fallback state
                         category: listingData.category || "Vegetables",
-                        image: listingData.images?.[0] || "/placeholder-crop.jpg",
+                        images: images,
                         description: listingData.description || "No description available.",
                         harvestDate: listingData.harvestDate ? new Date(listingData.harvestDate).toLocaleDateString() : "Not specified",
                         shelfLife: listingData.shelfLife ? `${listingData.shelfLife} Days` : "Not specified",
@@ -48,6 +51,7 @@ export default function ListingDetailsPage() {
                         distance: "12", // Mock distance
                         verified: listingData.farmer?.isVerified || false
                     });
+                    setSelectedImage(images[0]);
                 }
             } catch (error) {
                 console.error("Failed to load listing details", error);
@@ -60,6 +64,20 @@ export default function ListingDetailsPage() {
             fetchListing();
         }
     }, [id]);
+
+    const handlePrevImage = () => {
+        if (!listing || !listing.images) return;
+        const currentIndex = listing.images.indexOf(selectedImage || listing.images[0]);
+        const prevIndex = currentIndex === 0 ? listing.images.length - 1 : currentIndex - 1;
+        setSelectedImage(listing.images[prevIndex]);
+    };
+
+    const handleNextImage = () => {
+        if (!listing || !listing.images) return;
+        const currentIndex = listing.images.indexOf(selectedImage || listing.images[0]);
+        const nextIndex = currentIndex === listing.images.length - 1 ? 0 : currentIndex + 1;
+        setSelectedImage(listing.images[nextIndex]);
+    };
 
     if (isLoading) {
         return (
@@ -103,9 +121,9 @@ export default function ListingDetailsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Left Column: Images */}
                 <div className="space-y-4">
-                    <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-gray-50">
+                    <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-gray-50 group">
                         <Image
-                            src={listing.image}
+                            src={selectedImage || listing.images[0]}
                             alt={listing.name}
                             fill
                             className="object-cover"
@@ -113,13 +131,52 @@ export default function ListingDetailsPage() {
                             unoptimized
                         />
                         {/* Status Badge */}
-                        <div className={`absolute top-4 left-4 px-3 py-1 text-white text-xs font-bold rounded-full shadow-md ${listing.status === 'Featured' ? 'bg-[#00b207]' :
+                        <div className={`absolute top-4 left-4 px-3 py-1 text-white text-xs font-bold rounded-full shadow-md z-10 ${listing.status === 'Featured' ? 'bg-[#00b207]' :
                             listing.status === 'Low Stock' ? 'bg-orange-500' :
                                 'bg-blue-500'
                             }`}>
                             {listing.status || 'Active'}
                         </div>
+
+                        {/* Navigation Arrows */}
+                        {listing.images.length > 1 && (
+                            <>
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); handlePrevImage(); }}
+                                    className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 rounded-full shadow-lg backdrop-blur-sm opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all z-10"
+                                >
+                                    <ChevronLeft className="w-6 h-6" />
+                                </button>
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); handleNextImage(); }}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 rounded-full shadow-lg backdrop-blur-sm opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all z-10"
+                                >
+                                    <ChevronRight className="w-6 h-6" />
+                                </button>
+                            </>
+                        )}
                     </div>
+                    {/* Thumbnails */}
+                    {listing.images.length > 1 && (
+                        <div className="flex gap-2 overflow-x-auto pb-2">
+                            {listing.images.map((img: string, index: number) => (
+                                <button
+                                    key={index}
+                                    onClick={() => setSelectedImage(img)}
+                                    className={`relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${selectedImage === img ? 'border-blue-600 ring-2 ring-blue-100' : 'border-transparent hover:border-gray-300'
+                                        }`}
+                                >
+                                    <Image
+                                        src={img}
+                                        alt={`${listing.name} ${index + 1}`}
+                                        fill
+                                        className="object-cover"
+                                        unoptimized
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Right Column: Details */}
@@ -262,16 +319,16 @@ export default function ListingDetailsPage() {
                             <button
                                 onClick={() => {
                                     addToCart({
-                                        id: listing.id,
-                                        name: `${listing.variety} ${listing.name}`,
-                                        price: listing.price,
+                                        id: listing._id || listing.id,
+                                        name: `${listing.variety || ''} ${listing.commodity}`,
+                                        price: listing.pricePerUnit,
                                         quantity: 1,
-                                        image: listing.image,
-                                        seller: listing.seller,
+                                        image: listing.images?.[0] || '',
+                                        seller: listing.farmer?.name || 'Seller',
                                         location: listing.location
                                     });
                                 }}
-                                className="flex-1 bg-white border-2 border-blue-600 text-blue-700 font-bold py-3.5 rounded-xl hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+                                className="flex-1 bg-white border-2 border-green-600 text-green-700 font-bold py-3.5 rounded-xl hover:bg-green-50 transition-colors flex items-center justify-center gap-2"
                             >
                                 <ShoppingCart className="w-5 h-5" />
                                 Add to Cart
@@ -279,18 +336,19 @@ export default function ListingDetailsPage() {
                             <button
                                 onClick={() => {
                                     const itemData = {
-                                        id: listing.id,
-                                        name: `${listing.variety} ${listing.name}`,
-                                        price: listing.price,
+                                        id: listing._id,
+                                        name: `${listing.variety || ''} ${listing.commodity}`,
+                                        price: listing.pricePerUnit,
                                         quantity: 1,
-                                        image: listing.image,
-                                        seller: listing.seller,
+                                        image: listing.images?.[0] || '',
+                                        seller: listing.farmer?.name || 'Seller',
                                         location: listing.location
                                     };
                                     router.push(`/dashboard/buyer/checkout?item=${encodeURIComponent(JSON.stringify(itemData))}`);
                                 }}
-                                className="flex-1 bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
+                                className="flex-1 bg-[#00b207] text-white font-bold py-3.5 rounded-xl hover:bg-[#009906] transition-colors shadow-lg shadow-green-200 flex items-center justify-center gap-2"
                             >
+                                <Zap className="w-5 h-5" />
                                 Buy Now
                             </button>
                         </div>

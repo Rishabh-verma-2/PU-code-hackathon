@@ -10,7 +10,9 @@ export default function CartPage() {
 
     const calculateTotal = () => {
         return items.reduce((total, item) => {
-            const price = parseInt(item.price.replace(/,/g, ''));
+            const price = typeof item.price === 'string'
+                ? parseInt(item.price.replace(/,/g, ''))
+                : Number(item.price);
             return total + (price * item.quantity);
         }, 0);
     };

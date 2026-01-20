@@ -26,13 +26,9 @@ import {
 } from "lucide-react";
 
 import toast from "react-hot-toast";
-<<<<<<< HEAD
 import { useLanguage } from "@/context/LanguageContext";
-=======
 import Cropper from "react-easy-crop";
 import getCroppedImg from "@/utils/cropImage";
-
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
 
 export default function SettingsPage() {
     const router = useRouter();
@@ -288,16 +284,10 @@ export default function SettingsPage() {
                                         <div className="absolute -bottom-2 -right-4 flex flex-col gap-2 z-10">
 
                                             <button
-<<<<<<< HEAD
-                                                onClick={() => document.getElementById('profile-upload')?.click()}
-                                                className="p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg"
-                                                title={t("settings.profile.changePhoto")}
-=======
                                                 type="button"
                                                 onClick={handleCameraClick}
                                                 className="p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg pointer-events-auto"
-                                                title="Change Photo"
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
+                                                title={t("settings.profile.changePhoto")}
                                             >
                                                 <Camera className="w-4 h-4" />
                                             </button>
@@ -347,13 +337,9 @@ export default function SettingsPage() {
                                         disabled
                                         className="w-full p-4 rounded-xl border-2 border-transparent bg-gray-50 font-bold text-gray-500 cursor-not-allowed"
                                     />
-<<<<<<< HEAD
-                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-md">{t("settings.profile.verified")}</span>
-=======
                                     {formData.mobileNumber && (
-                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-md">Verified</span>
+                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-md">{t("settings.profile.verified")}</span>
                                     )}
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                                 </div>
                             </div>
                             <div className="space-y-2">
@@ -522,23 +508,10 @@ export default function SettingsPage() {
                     ) : (
                         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
                             <div className="space-y-2">
-<<<<<<< HEAD
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.bank.holderName")}</label>
-                                <input type="text" placeholder={t("settings.bank.holderPlaceholder")} className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none" />
-                            </div>
-                            <div className="grid md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.bank.accountNumber")}</label>
-                                    <input type="text" placeholder="XXXX XXXX XXXX" className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none" />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.bank.ifsc")}</label>
-                                    <input type="text" placeholder="SBIN000XXXX" className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none uppercase" />
-=======
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Account Holder Name</label>
                                 <input
                                     type="text"
-                                    placeholder="As per passbook"
+                                    placeholder={t("settings.bank.holderPlaceholder")}
                                     value={formData.bankDetails?.accountHolderName || ''}
                                     onChange={(e) => handleNestedChange('bankDetails', 'accountHolderName', e.target.value)}
                                     className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none"
@@ -546,7 +519,7 @@ export default function SettingsPage() {
                             </div>
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Account Number</label>
+                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.bank.accountNumber")}</label>
                                     <input
                                         type="text"
                                         placeholder="XXXX XXXX XXXX"
@@ -556,7 +529,7 @@ export default function SettingsPage() {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">IFSC Code</label>
+                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.bank.ifsc")}</label>
                                     <input
                                         type="text"
                                         placeholder="SBIN000XXXX"
@@ -564,7 +537,6 @@ export default function SettingsPage() {
                                         onChange={(e) => handleNestedChange('bankDetails', 'ifscCode', e.target.value)}
                                         className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none uppercase"
                                     />
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                                 </div>
                             </div>
                             <div className="flex gap-3 pt-4">
@@ -610,15 +582,10 @@ export default function SettingsPage() {
                                         <FileCheck className="w-6 h-6 text-gray-400" />
                                     </div>
                                     <div>
-<<<<<<< HEAD
                                         <h4 className="font-bold text-gray-700">{t("settings.kyc.aadhaarPan")}</h4>
-                                        <p className="text-xs text-gray-400 font-medium">{t("settings.kyc.identityProof")}</p>
-=======
-                                        <h4 className="font-bold text-gray-700">Aadhaar / PAN</h4>
                                         <p className="text-xs text-gray-400 font-medium">
-                                            {formData.kycDetails?.aadharNumber ? "Submitted" : "Not Submitted"}
+                                            {formData.kycDetails?.aadharNumber ? "Submitted" : t("settings.kyc.identityProof")}
                                         </p>
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                                     </div>
                                 </div>
                                 <div className="p-4 rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 flex items-center gap-4">
@@ -637,38 +604,14 @@ export default function SettingsPage() {
                                 className="w-full py-4 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition-colors shadow-lg flex items-center justify-center gap-2"
                             >
                                 <Upload className="w-5 h-5" />
-<<<<<<< HEAD
                                 {t("settings.kyc.uploadUpdate")}
-=======
-                                Update Verification Details
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                             </button>
                         </div>
                     ) : (
                         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
                             <div className="space-y-4">
                                 <div>
-<<<<<<< HEAD
                                     <label className="block text-sm font-bold text-gray-700 mb-2">{t("settings.kyc.aadhaarLabel")}</label>
-                                    <div className="border-2 border-dashed border-blue-200 rounded-xl p-8 bg-blue-50/50 text-center hover:bg-blue-50 transition-colors cursor-pointer group">
-                                        <div className="p-3 bg-white rounded-full w-fit mx-auto shadow-sm mb-3 group-hover:scale-110 transition-transform">
-                                            <Upload className="w-6 h-6 text-blue-500" />
-                                        </div>
-                                        <p className="font-bold text-blue-900">{t("settings.kyc.clickToUpload")}</p>
-                                        <p className="text-xs text-blue-600 mt-1">{t("settings.kyc.fileFormat")}</p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-2">{t("settings.kyc.addressLabel")}</label>
-                                    <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 bg-gray-50 text-center hover:bg-gray-100 transition-colors cursor-pointer group">
-                                        <div className="p-3 bg-white rounded-full w-fit mx-auto shadow-sm mb-3 group-hover:scale-110 transition-transform">
-                                            <Upload className="w-6 h-6 text-gray-400" />
-                                        </div>
-                                        <p className="font-bold text-gray-600">{t("settings.kyc.clickToUpload")}</p>
-                                        <p className="text-xs text-gray-400 mt-1">{t("settings.kyc.addressHint")}</p>
-                                    </div>
-=======
-                                    <label className="block text-sm font-bold text-gray-700 mb-2">Aadhaar Number</label>
                                     <input
                                         type="text"
                                         placeholder="XXXX XXXX XXXX"
@@ -686,7 +629,6 @@ export default function SettingsPage() {
                                         onChange={(e) => handleNestedChange('kycDetails', 'panNumber', e.target.value)}
                                         className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none uppercase"
                                     />
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                                 </div>
                             </div>
 

@@ -88,17 +88,11 @@ export default function ProfilePage() {
                                 user.name?.charAt(0).toUpperCase() || "F"
                             )}
                         </div>
-<<<<<<< HEAD
-                        <div className="absolute -bottom-2 -right-2 bg-white p-1.5 rounded-full shadow-lg">
-                            <div className="bg-linear-to-br from-green-500 to-emerald-600 text-white p-1.5 rounded-full">
-                                <Check className="w-4 h-4 stroke-4" />
-=======
                         {user.isVerified && user.kycDetails?.aadharNumber && user.bankDetails?.accountNumber && (
                             <div className="absolute -bottom-2 -right-2 bg-white p-1.5 rounded-full shadow-lg">
                                 <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-1.5 rounded-full">
                                     <Check className="w-4 h-4 stroke-[4]" />
                                 </div>
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                             </div>
                         )}
                     </div>
@@ -176,13 +170,8 @@ export default function ProfilePage() {
                     >
                         <div className="relative z-10 flex items-center justify-between">
                             <div>
-<<<<<<< HEAD
                                 <h3 className="text-2xl font-black mb-1">{t("profile.activeListings")}</h3>
-                                <p className="text-green-100 font-medium">{t("profile.activeListingsDesc", { count: 3 })}</p>
-=======
-                                <h3 className="text-2xl font-black mb-1">My Active Listings</h3>
-                                <p className="text-green-100 font-medium">Currently selling {activeListings.length} crops on the marketplace</p>
->>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
+                                <p className="text-green-100 font-medium">{t("profile.activeListingsDesc", { count: activeListings.length })}</p>
                             </div>
                             <div className="p-4 bg-white/20 backdrop-blur-sm rounded-full group-hover:bg-white group-hover:text-green-600 transition-colors">
                                 <ArrowRight className="w-6 h-6" />
