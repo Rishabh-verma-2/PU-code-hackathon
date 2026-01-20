@@ -6,8 +6,10 @@ import Footer from "@/components/Footer";
 import { mandiService, MandiRecord } from "@/services/mandiService";
 import { Filter, X, ChevronDown, Clock, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
+import { useLanguage } from "@/context/LanguageContext";
 
 function MandiContent() {
+    const { t } = useLanguage();
     const searchParams = useSearchParams();
     const [search, setSearch] = useState("");
     const [selectedProduct, setSelectedProduct] = useState<any>(null);
@@ -176,7 +178,7 @@ function MandiContent() {
 
             {/* ERROR ALERT */}
             {error && (
-                <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded" role="alert">
                     <strong className="font-bold">Error: </strong>
                     <span className="block sm:inline">{error}</span>
                 </div>
@@ -184,12 +186,12 @@ function MandiContent() {
 
             {/* OVERLAY CARD */}
             {selectedProduct && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
                     <div
                         className="absolute inset-x-0 inset-y-0 bg-black/20 backdrop-blur-sm animate-fade-in"
                         onClick={() => setSelectedProduct(null)}
                     ></div>
-                    <div className="bg-white rounded-[2rem] w-full max-w-lg overflow-hidden shadow-2xl relative z-10 animate-pop-in border border-white/50">
+                    <div className="bg-white rounded-4xl w-full max-w-lg overflow-hidden shadow-2xl relative z-10 animate-pop-in border border-white/50">
                         <div className="bg-green-600 p-6 md:p-8 text-white relative overflow-hidden">
                             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
                             <button
@@ -200,23 +202,23 @@ function MandiContent() {
                             </button>
                             <div className="relative">
                                 <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest mb-4 border border-white/10">
-                                    Live Update • {updatedTime}
+                                    {t("market.liveUpdate")} • {updatedTime}
                                 </span>
                                 <h2 className="text-3xl md:text-4xl font-black mb-2 tracking-tight">{selectedProduct.commodity}</h2>
                                 <p className="opacity-90 font-medium flex items-center gap-2 text-sm md:text-base">
                                     <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse shadow-[0_0_10px_rgba(134,239,172,0.8)]"></span>
-                                    {selectedProduct.mandi} Mandi, {selectedProduct.stateCode}
+                                    {selectedProduct.mandi} {t("reg.mandi")}, {selectedProduct.stateCode}
                                 </p>
                             </div>
                         </div>
                         <div className="p-6 md:p-8">
                             <div className="grid grid-cols-2 gap-4 mb-8">
                                 <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Price / Quintal</p>
+                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{t("market.priceQuintal")}</p>
                                     <p className="text-2xl font-black text-gray-900">₹{selectedProduct.price}</p>
                                 </div>
                                 <div className={`p-4 rounded-2xl border ${selectedProduct.status === 'up' ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}`}>
-                                    <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mb-1">Today's Trend</p>
+                                    <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mb-1">{t("market.todaysTrend")}</p>
                                     <p className={`text-2xl font-black ${selectedProduct.status === 'up' ? 'text-green-700' : 'text-red-700'}`}>
                                         {selectedProduct.status === 'up' ? '▲' : '▼'} {selectedProduct.change}
                                     </p>
@@ -224,11 +226,11 @@ function MandiContent() {
                             </div>
                             <div className="space-y-4 mb-8">
                                 <div className="flex justify-between items-center text-sm py-2 border-b border-dashed border-gray-200">
-                                    <span className="text-gray-500 font-medium">Variety</span>
+                                    <span className="text-gray-500 font-medium">{t("market.variety")}</span>
                                     <span className="text-gray-900 font-bold">{selectedProduct.variety}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-sm py-2 border-b border-dashed border-gray-200">
-                                    <span className="text-gray-500 font-medium">Arrival Volume</span>
+                                    <span className="text-gray-500 font-medium">{t("market.arrivalVolume")}</span>
                                     <span className="text-gray-900 font-bold">{selectedProduct.arrival}</span>
                                 </div>
                                 <p className="text-gray-600 text-sm leading-relaxed mt-4 bg-gray-50 p-4 rounded-xl border border-gray-100 italic">
@@ -237,10 +239,10 @@ function MandiContent() {
                             </div>
                             <div className="flex gap-3">
                                 <button className="flex-1 py-3.5 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 active:scale-95">
-                                    Contact Mandi
+                                    {t("market.contactMandi")}
                                 </button>
                                 <button className="px-5 py-3.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all active:scale-95">
-                                    Share
+                                    {t("market.share")}
                                 </button>
                             </div>
                         </div>
@@ -254,21 +256,21 @@ function MandiContent() {
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 lg:mb-12">
                     <div>
                         <h1 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tight leading-tight">
-                            Live Mandi <span className="text-green-600">Prices</span>
+                            {t("market.title")} <span className="text-green-600">{t("market.prices")}</span>
                         </h1>
                         <p className="text-gray-500 mt-2 text-sm md:text-base flex items-center gap-2">
-                            <Clock className="w-4 h-4" /> Updated: {updatedTime} today
+                            <Clock className="w-4 h-4" /> {t("market.updated")} {updatedTime} {t("market.today")}
                         </p>
                     </div>
                 </div>
 
                 {/* CONTROLS BAR */}
-                <div className="sticky top-20 z-30 bg-white/80 backdrop-blur-xl p-3 rounded-[1.5rem] shadow-lg shadow-gray-200/50 border border-white/50 mb-8 space-y-3">
+                <div className="sticky top-20 z-30 bg-white/80 backdrop-blur-xl p-3 rounded-3xl shadow-lg shadow-gray-200/50 border border-white/50 mb-8 space-y-3">
                     <div className="flex gap-2">
                         <div className="relative flex-1">
                             <input
                                 type="text"
-                                placeholder="Search commodity or mandi..."
+                                placeholder={t("market.searchPlaceholder")}
                                 className="w-full pl-4 pr-10 py-3 bg-gray-50 hover:bg-white focus:bg-white border border-transparent focus:border-green-200 rounded-2xl focus:outline-none transition-all font-medium text-gray-700"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -286,28 +288,28 @@ function MandiContent() {
                     {showFilters && (
                         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 animate-slide-down">
                             <CustomSelect
-                                label="Commodity"
+                                label={t("market.commodity")}
                                 options={filterOptions.commodities}
                                 value={selectedCommodity}
                                 onChange={setSelectedCommodity}
                                 searchable
                             />
                             <CustomSelect
-                                label="State"
+                                label={t("reg.state")}
                                 options={filterOptions.states}
                                 value={selectedState}
                                 onChange={setSelectedState}
                                 searchable
                             />
                             <CustomSelect
-                                label="District"
+                                label={t("reg.district")}
                                 options={filterOptions.districts}
                                 value={selectedDistrict}
                                 onChange={setSelectedDistrict}
                                 searchable
                             />
                             <CustomSelect
-                                label="Mandi"
+                                label={t("reg.mandi")}
                                 options={filterOptions.mandis}
                                 value={selectedMandi}
                                 onChange={setSelectedMandi}
@@ -338,7 +340,7 @@ function MandiContent() {
                                     </div>
                                     <div className="text-right">
                                         <p className="text-lg font-black text-green-700">₹{item.price}</p>
-                                        <p className="text-[10px] text-gray-400 font-medium">/quintal</p>
+                                        <p className="text-[10px] text-gray-400 font-medium">/Quintal</p>
 
                                         {/* Trend Indicator */}
                                         <div className={`flex items-center justify-end gap-1 mt-1 text-xs font-bold ${item.status === 'up' ? 'text-orange-500' : item.status === 'down' ? 'text-blue-500' : 'text-gray-400'}`}>
@@ -348,13 +350,13 @@ function MandiContent() {
                                     </div>
                                 </div>
                                 <div className="mt-3 pt-3 border-t border-dashed border-gray-100 flex justify-between items-center text-xs text-gray-500">
-                                    <span>Range: ₹{item.min_price} - ₹{item.max_price}</span>
+                                    <span>{t("market.minMax")}: ₹{item.min_price} - ₹{item.max_price}</span>
                                     <span>{item.arrival_date}</span>
                                 </div>
                             </div>
                         ))
                     )}
-                    {!loading && filteredData.length === 0 && <p className="text-center text-gray-400 py-8">No results found.</p>}
+                    {!loading && filteredData.length === 0 && <p className="text-center text-gray-400 py-8">{t("market.noResults")}</p>}
                 </div>
 
                 {/* DESKTOP TABLE */}
@@ -367,11 +369,11 @@ function MandiContent() {
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-gray-50/50 border-b border-gray-100">
                                 <tr>
-                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400">Commodity</th>
-                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400">Mandi</th>
-                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-right">Min/Max</th>
-                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-right">Modal Price</th>
-                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-center">Trend</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400">{t("market.commodity")}</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400">{t("reg.mandi")}</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-right">{t("market.minMax")}</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-right">{t("market.modalPrice")}</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-center">{t("market.trend")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -407,7 +409,7 @@ function MandiContent() {
                     )}
                     {!loading && filteredData.length === 0 && (
                         <div className="p-12 text-center text-gray-400">
-                            <p>No commodities found matching your search.</p>
+                            <p>{t("market.noResults")}</p>
                         </div>
                     )}
                 </div>
@@ -419,7 +421,7 @@ function MandiContent() {
                             onClick={handleLoadMore}
                             className="px-6 py-3 bg-white border border-gray-200 text-gray-600 hover:text-green-600 hover:border-green-600 font-bold rounded-xl shadow-sm transition-all active:scale-95"
                         >
-                            Load More Results
+                            {t("market.loadMore")}
                         </button>
                     </div>
                 )}

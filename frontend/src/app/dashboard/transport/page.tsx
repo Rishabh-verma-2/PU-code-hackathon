@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface TransportOrder {
     id: string;
@@ -80,13 +81,16 @@ const calculateTransportCost = (location: string, weight: number) => {
 };
 
 export default function TransportPage() {
+    const { t } = useLanguage();
     const [activeTab, setActiveTab] = useState<'Pending' | 'Active'>('Pending');
 
     const processedOrders = MOCK_TRANSPORT_ORDERS.map(order => {
         const driver = getDriverForOrder(order.id);
+        const vehicleKey = order.weight > 50 ? 'heavy' : order.weight > 20 ? 'pickup' : 'small';
+
         return {
             ...order,
-            vehicle: getVehicleForOrder(order.id, order.weight),
+            vehicle: t(`transport.vehicle.${vehicleKey}`),
             driver: driver.name,
             driverContact: driver.contact,
             pickupTime: "Tomorrow, 10:00 AM",
@@ -98,6 +102,15 @@ export default function TransportPage() {
         ? processedOrders.filter(o => o.status === 'Pending')
         : processedOrders.filter(o => o.status === 'In Transit' || o.status === 'Delivered');
 
+    const getStatusLabel = (status: string) => {
+        switch (status) {
+            case 'Pending': return t("transport.status.pending");
+            case 'In Transit': return t("transport.status.inTransit");
+            case 'Delivered': return t("transport.status.delivered");
+            default: return status;
+        }
+    };
+
     return (
         <div className="p-4 md:p-6 pb-24 space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -106,8 +119,8 @@ export default function TransportPage() {
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
                     </Link>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Transport & Logistics</h1>
-                        <p className="text-sm text-gray-500">Manage vehicle assignments and track shipments</p>
+                        <h1 className="text-2xl font-bold text-gray-900">{t("transport.title")}</h1>
+                        <p className="text-sm text-gray-500">{t("transport.subtitle")}</p>
                     </div>
                 </div>
             </div>
@@ -119,14 +132,14 @@ export default function TransportPage() {
                     className={`pb-3 px-1 text-sm font-bold border-b-2 transition-colors ${activeTab === 'Pending' ? 'border-green-600 text-green-600' : 'border-transparent text-gray-400 hover:text-gray-600'
                         }`}
                 >
-                    Pending Requests
+                    {t("transport.tab.pending")}
                 </button>
                 <button
                     onClick={() => setActiveTab('Active')}
                     className={`pb-3 px-1 text-sm font-bold border-b-2 transition-colors ${activeTab === 'Active' ? 'border-green-600 text-green-600' : 'border-transparent text-gray-400 hover:text-gray-600'
                         }`}
                 >
-                    Assigned & Active
+                    {t("transport.tab.active")}
                 </button>
             </div>
 
@@ -139,10 +152,10 @@ export default function TransportPage() {
                                     <div className="flex items-center gap-2 mb-1">
                                         <h3 className="font-bold text-gray-900 text-lg">{order.buyerName}</h3>
                                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border ${order.status === 'Pending' ? 'bg-yellow-50 text-yellow-600 border-yellow-100' :
-                                                order.status === 'In Transit' ? 'bg-blue-50 text-blue-600 border-blue-100' :
-                                                    'bg-green-50 text-green-600 border-green-100'
+                                            order.status === 'In Transit' ? 'bg-blue-50 text-blue-600 border-blue-100' :
+                                                'bg-green-50 text-green-600 border-green-100'
                                             }`}>
-                                            {order.status}
+                                            {getStatusLabel(order.status)}
                                         </span>
                                     </div>
                                     <p className="text-sm text-gray-500 flex items-center gap-1">
@@ -152,7 +165,7 @@ export default function TransportPage() {
                                 </div>
                                 <div className="text-right">
                                     <p className="text-sm font-bold text-gray-900">{order.id}</p>
-                                    <p className="text-xs text-gray-400">Order ID</p>
+                                    <p className="text-xs text-gray-400">{t("transport.card.orderId")}</p>
                                 </div>
                             </div>
 
@@ -160,27 +173,27 @@ export default function TransportPage() {
                                 {/* Order Details */}
                                 <div className="space-y-3">
                                     <div>
-                                        <p className="text-xs text-gray-400 font-bold uppercase">Shipment Content</p>
+                                        <p className="text-xs text-gray-400 font-bold uppercase">{t("transport.card.shipmentContent")}</p>
                                         <p className="text-sm font-medium text-gray-800">{order.cropName} • {order.quantity}</p>
                                     </div>
                                     <div>
-                                        <p className="text-xs text-gray-400 font-bold uppercase">Estimated Transport Cost</p>
+                                        <p className="text-xs text-gray-400 font-bold uppercase">{t("transport.card.estimatedCost")}</p>
                                         <p className="text-lg font-bold text-gray-900">{order.estimatedCost}</p>
-                                        <p className="text-[10px] text-gray-500">Auto-calculated based on distance & weight</p>
+                                        <p className="text-[10px] text-gray-500">{t("transport.card.costDesc")}</p>
                                     </div>
                                 </div>
 
                                 {/* Logistics Details */}
                                 <div className="space-y-3 border-l md:border-l border-gray-200 md:pl-6 pl-0">
                                     <div>
-                                        <p className="text-xs text-gray-400 font-bold uppercase">Assigned Vehicle</p>
+                                        <p className="text-xs text-gray-400 font-bold uppercase">{t("transport.card.assignedVehicle")}</p>
                                         <div className="flex items-center gap-2 mt-1">
                                             <span className="text-lg">🚚</span>
                                             <p className="text-sm font-bold text-gray-800">{order.vehicle}</p>
                                         </div>
                                     </div>
                                     <div>
-                                        <p className="text-xs text-gray-400 font-bold uppercase">Driver</p>
+                                        <p className="text-xs text-gray-400 font-bold uppercase">{t("transport.card.driver")}</p>
                                         <div className="flex items-center gap-2 mt-1">
                                             <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600">
                                                 {order.driver?.charAt(0)}
@@ -197,7 +210,7 @@ export default function TransportPage() {
                             {order.status === 'Pending' && (
                                 <div className="mt-4 flex justify-end">
                                     <button className="bg-green-600 text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-green-700 transition-colors shadow-lg shadow-green-500/20">
-                                        Confirm & Dispatch
+                                        {t("transport.action.confirmDispatch")}
                                     </button>
                                 </div>
                             )}

@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { Tractor, ShoppingCart } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function LoginPage() {
     const router = useRouter();
+    const { t } = useLanguage();
     const [selectedRole, setSelectedRole] = useState<"farmer" | "buyer" | null>(null);
     const [phone, setPhone] = useState("");
     const [otp, setOtp] = useState("");
@@ -121,12 +123,12 @@ export default function LoginPage() {
                             {/* Small Logo if needed */}
                         </Link>
                         <h1 className="text-2xl font-extrabold text-gray-900 mb-2 mt-2">
-                            {selectedRole ? (selectedRole === 'farmer' ? 'Farmer Login' : 'Buyer Login') : 'Welcome Back'}
+                            {selectedRole ? (selectedRole === 'farmer' ? t("auth.farmerLogin") : t("auth.buyerLogin")) : t("auth.welcomeBack")}
                         </h1>
                         <p className="text-gray-600 text-sm">
                             {selectedRole
-                                ? "Enter your mobile number to continue"
-                                : "Choose your role to proceed"}
+                                ? t("auth.enterMobile")
+                                : t("auth.roleSelect")}
                         </p>
                     </div>
 
@@ -141,8 +143,8 @@ export default function LoginPage() {
                                         <Tractor className="w-6 h-6" />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-gray-900 text-lg">Continue as Farmer</h3>
-                                        <p className="text-gray-500 text-sm">Sell crops & check prices</p>
+                                        <h3 className="font-bold text-gray-900 text-lg">{t("auth.contFarmer")}</h3>
+                                        <p className="text-gray-500 text-sm">{t("auth.sellCrops")}</p>
                                     </div>
                                 </button>
 
@@ -154,8 +156,8 @@ export default function LoginPage() {
                                         <ShoppingCart className="w-6 h-6" />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-gray-900 text-lg">Continue as Buyer</h3>
-                                        <p className="text-gray-500 text-sm">Buy fresh produce directly</p>
+                                        <h3 className="font-bold text-gray-900 text-lg">{t("auth.contBuyer")}</h3>
+                                        <p className="text-gray-500 text-sm">{t("auth.buyProduce")}</p>
                                     </div>
                                 </button>
                             </div>
@@ -163,7 +165,7 @@ export default function LoginPage() {
                             <form onSubmit={step === 'phone' ? handleSendOtp : handleVerifyOtp} className="space-y-6 animate-fade-in">
                                 {step === 'phone' ? (
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t("auth.mobileLabel")}</label>
                                         <div className="relative">
                                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-bold">+91</span>
                                             <input
@@ -181,7 +183,7 @@ export default function LoginPage() {
                                     </div>
                                 ) : (
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Enter OTP</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t("auth.enterOtp")}</label>
                                         <input
                                             type="text"
                                             value={otp}
@@ -205,7 +207,7 @@ export default function LoginPage() {
                                         : "bg-blue-600 hover:bg-blue-700 shadow-blue-200"
                                         } disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed`}
                                 >
-                                    {isLoading ? "Processing..." : (step === 'phone' ? 'Get OTP' : 'Verify & Login')}
+                                    {isLoading ? t("auth.processing") : (step === 'phone' ? t("auth.getOtp") : t("auth.verifyLogin"))}
                                 </button>
 
                                 <button
@@ -213,16 +215,16 @@ export default function LoginPage() {
                                     onClick={handleBack}
                                     className="w-full py-2 text-gray-500 font-medium hover:text-gray-800 transition-colors"
                                 >
-                                    Back
+                                    {t("auth.back")}
                                 </button>
                             </form>
                         )}
 
                         <div className="mt-8 text-center">
                             <p className="text-sm text-gray-500">
-                                Don't have an account?{" "}
+                                {t("auth.noAccount")}{" "}
                                 <Link href="/signup" className="text-green-600 font-bold hover:underline">
-                                    Sign up
+                                    {t("auth.signUp")}
                                 </Link>
                             </p>
                         </div>

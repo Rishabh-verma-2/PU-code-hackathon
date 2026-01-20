@@ -12,6 +12,7 @@
     "@react-pdf/renderer": "^4.3.2",
     "axios": "^1.13.2",
     "lucide-react": "^0.562.0",
+    "markdown-to-jsx": "^9.5.7",
     "next": "16.1.1",
     "openmeteo": "^1.2.3",
     "react": "19.2.3",

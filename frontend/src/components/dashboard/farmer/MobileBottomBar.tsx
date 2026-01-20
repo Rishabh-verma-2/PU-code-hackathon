@@ -6,7 +6,10 @@ import { usePathname } from "next/navigation";
 import { House, Sprout, PlusCircle, Package, Wallet } from "lucide-react";
 import AddListingModal from "@/components/dashboard/farmer/AddListingModal";
 
+import { useLanguage } from "@/context/LanguageContext";
+
 export default function MobileBottomBar() {
+    const { t } = useLanguage();
     const pathname = usePathname();
     const [showAddModal, setShowAddModal] = useState(false);
 
@@ -18,29 +21,29 @@ export default function MobileBottomBar() {
 
     const navItems = [
         {
-            label: "Home",
+            label: t("dash.nav.home"),
             icon: House,
             path: "/dashboard"
         },
         {
-            label: "Listings",
+            label: t("dash.nav.listings"),
             icon: Sprout,
             path: "/dashboard/listings"
         },
         {
-            label: "Add",
+            label: t("dash.nav.add"),
             icon: PlusCircle,
             path: null,
             isSpecial: true,
             action: () => setShowAddModal(true)
         },
         {
-            label: "Orders",
+            label: t("dash.nav.orders"),
             icon: Package,
             path: "/dashboard/orders"
         },
         {
-            label: "Earnings",
+            label: t("dash.nav.earnings"),
             icon: Wallet,
             path: "/dashboard/payments"
         }

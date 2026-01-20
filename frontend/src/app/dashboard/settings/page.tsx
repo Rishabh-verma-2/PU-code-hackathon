@@ -25,9 +25,11 @@ import {
     Trash2
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function SettingsPage() {
     const router = useRouter();
+    const { t } = useLanguage();
     // State for different edit modes
     const [isProfileEditing, setIsProfileEditing] = useState(false);
     const [isFarmEditing, setIsFarmEditing] = useState(false);
@@ -139,8 +141,8 @@ export default function SettingsPage() {
                     <ArrowLeft className="w-6 h-6" />
                 </button>
             </div> */}
-            <h1 className="text-3xl font-black text-gray-900 mb-2 px-4">Account Settings</h1>
-            <p className="text-gray-500 px-4 mb-8">Manage your profile, farm details, and preferences.</p>
+            <h1 className="text-3xl font-black text-gray-900 mb-2 px-4">{t("settings.title")}</h1>
+            <p className="text-gray-500 px-4 mb-8">{t("settings.subtitle")}</p>
 
             <div className="space-y-8 px-4 pb-20">
 
@@ -152,12 +154,12 @@ export default function SettingsPage() {
                                 <User className="w-6 h-6" />
                             </div>
                             <div className="flex items-center gap-3">
-                                <h2 className="text-xl font-bold text-gray-900">Personal Profile</h2>
+                                <h2 className="text-xl font-bold text-gray-900">{t("settings.profile.title")}</h2>
                                 {!isProfileEditing && (
                                     <button
                                         onClick={() => setIsProfileEditing(true)}
                                         className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 hover:text-gray-900 transition-colors"
-                                        title="Edit Profile"
+                                        title={t("settings.profile.edit")}
                                     >
                                         <PenSquare className="w-4 h-4" />
                                     </button>
@@ -170,13 +172,13 @@ export default function SettingsPage() {
                                     onClick={() => { setIsProfileEditing(false); setFormData(user); }}
                                     className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
                                 >
-                                    Cancel
+                                    {t("settings.profile.cancel")}
                                 </button>
                                 <button
                                     onClick={() => handleSave('profile')}
                                     className="px-4 py-2 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 text-sm flex items-center gap-2"
                                 >
-                                    <Save className="w-4 h-4" /> Save
+                                    <Save className="w-4 h-4" /> {t("settings.profile.save")}
                                 </button>
                             </div>
                         )}
@@ -185,7 +187,7 @@ export default function SettingsPage() {
                     <div className="flex flex-col md:flex-row gap-8 items-start">
                         {/* Avatar */}
                         <div className="relative group mx-auto md:mx-0 shrink-0">
-                            <div className="w-28 h-28 bg-gradient-to-br from-green-100 to-emerald-200 rounded-full flex items-center justify-center text-green-800 font-black text-4xl border-[6px] border-white shadow-2xl overflow-hidden">
+                            <div className="w-28 h-28 bg-linear-to-br from-green-100 to-emerald-200 rounded-full flex items-center justify-center text-green-800 font-black text-4xl border-[6px] border-white shadow-2xl overflow-hidden">
                                 {formData.profilePicture ? (
                                     <img src={formData.profilePicture} alt="Profile" className="w-full h-full object-cover" />
                                 ) : (
@@ -206,14 +208,14 @@ export default function SettingsPage() {
                                             <button
                                                 onClick={() => document.getElementById('profile-upload')?.click()}
                                                 className="p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg"
-                                                title="Change Photo"
+                                                title={t("settings.profile.changePhoto")}
                                             >
                                                 <Camera className="w-4 h-4" />
                                             </button>
                                             <button
                                                 onClick={handleImageRemove}
                                                 className="p-2 bg-red-100 text-red-600 rounded-full border-2 border-white hover:bg-red-200 transition-colors shadow-lg"
-                                                title="Remove Photo"
+                                                title={t("settings.profile.removePhoto")}
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -222,7 +224,7 @@ export default function SettingsPage() {
                                         <button
                                             onClick={() => document.getElementById('profile-upload')?.click()}
                                             className="absolute bottom-1 right-1 p-2 bg-blue-600 text-white rounded-full border-2 border-white hover:bg-blue-700 transition-colors shadow-lg z-10"
-                                            title="Upload Photo"
+                                            title={t("settings.profile.uploadPhoto")}
                                         >
                                             <Camera className="w-4 h-4" />
                                         </button>
@@ -234,7 +236,7 @@ export default function SettingsPage() {
                         {/* Fields */}
                         <div className="flex-1 w-full grid md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Full Name</label>
+                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.profile.fullName")}</label>
                                 <input
                                     type="text"
                                     name="name"
@@ -248,7 +250,7 @@ export default function SettingsPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Mobile Number</label>
+                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.profile.mobileNumber")}</label>
                                 <div className="relative">
                                     <input
                                         type="tel"
@@ -256,15 +258,15 @@ export default function SettingsPage() {
                                         disabled
                                         className="w-full p-4 rounded-xl border-2 border-transparent bg-gray-50 font-bold text-gray-500 cursor-not-allowed"
                                     />
-                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-md">Verified</span>
+                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-md">{t("settings.profile.verified")}</span>
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Email (Optional)</label>
+                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.profile.email")}</label>
                                 <input
                                     type="email"
                                     name="email"
-                                    placeholder="Add email address"
+                                    placeholder={t("settings.profile.emailPlaceholder")}
                                     value={formData.email || ''}
                                     onChange={handleChange}
                                     disabled={!isProfileEditing}
@@ -275,7 +277,7 @@ export default function SettingsPage() {
                                 />
                             </div>
                             <div className="space-y-2 md:col-span-2">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Village / City</label>
+                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.profile.location")}</label>
                                 <input
                                     type="text"
                                     name="farmLocation"
@@ -300,12 +302,12 @@ export default function SettingsPage() {
                                 <Sprout className="w-6 h-6" />
                             </div>
                             <div className="flex items-center gap-3">
-                                <h2 className="text-xl font-bold text-gray-900">Farm Details</h2>
+                                <h2 className="text-xl font-bold text-gray-900">{t("settings.farm.title")}</h2>
                                 {!isFarmEditing && (
                                     <button
                                         onClick={() => setIsFarmEditing(true)}
                                         className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 hover:text-gray-900 transition-colors"
-                                        title="Edit Farm Details"
+                                        title={t("settings.farm.edit")}
                                     >
                                         <PenSquare className="w-4 h-4" />
                                     </button>
@@ -318,13 +320,13 @@ export default function SettingsPage() {
                                     onClick={() => { setIsFarmEditing(false); setFormData(user); }}
                                     className="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
                                 >
-                                    Cancel
+                                    {t("settings.profile.cancel")}
                                 </button>
                                 <button
                                     onClick={() => handleSave('farm')}
                                     className="px-4 py-2 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 text-sm flex items-center gap-2"
                                 >
-                                    <Save className="w-4 h-4" /> Save
+                                    <Save className="w-4 h-4" /> {t("settings.profile.save")}
                                 </button>
                             </div>
                         )}
@@ -332,7 +334,7 @@ export default function SettingsPage() {
 
                     <div className="grid md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Farm Type</label>
+                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.farm.type")}</label>
                             <select
                                 name="farmType"
                                 value={formData.farmType || 'Individual Farmer'} // Assuming a default or initial value
@@ -343,12 +345,12 @@ export default function SettingsPage() {
                                     : "bg-gray-50 border-transparent appearance-none"
                                     }`}
                             >
-                                <option>Individual Farmer</option>
-                                <option>FPO / Group</option>
+                                <option>{t("settings.farm.individual")}</option>
+                                <option>{t("settings.farm.fpo")}</option>
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Farm Size (Acres)</label>
+                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.farm.size")}</label>
                             <input
                                 type="number"
                                 name="farmSize"
@@ -362,7 +364,7 @@ export default function SettingsPage() {
                             />
                         </div>
                         <div className="space-y-2 md:col-span-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Main Crops</label>
+                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.farm.crops")}</label>
                             <div className={`p-4 rounded-xl border-2 min-h-[60px] transition-all flex flex-wrap gap-2 ${isFarmEditing ? "bg-white border-blue-200" : "bg-gray-50 border-transparent"
                                 }`}>
                                 {(formData.crops || ['Wheat', 'Rice']).map((crop: string) => (
@@ -373,7 +375,7 @@ export default function SettingsPage() {
                                 ))}
                                 {isFarmEditing && (
                                     <button className="px-4 py-1.5 bg-white text-gray-400 text-sm font-bold rounded-full border-2 border-dashed border-gray-300 hover:border-blue-400 hover:text-blue-500 transition-colors">
-                                        + Add Crop
+                                        {t("settings.farm.addCrop")}
                                     </button>
                                 )}
                             </div>
@@ -389,12 +391,12 @@ export default function SettingsPage() {
                                 <Landmark className="w-6 h-6" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-gray-900">Bank & Payments</h2>
-                                <p className="text-sm text-gray-500">Manage your financial details</p>
+                                <h2 className="text-xl font-bold text-gray-900">{t("settings.bank.title")}</h2>
+                                <p className="text-sm text-gray-500">{t("settings.bank.subtitle")}</p>
                             </div>
                         </div>
                         <span className="px-4 py-1.5 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-full flex items-center justify-center gap-1.5 border border-yellow-200 w-fit">
-                            <Clock className="w-3.5 h-3.5" /> Verification Pending
+                            <Clock className="w-3.5 h-3.5" /> {t("settings.bank.pending")}
                         </span>
                     </div>
 
@@ -403,34 +405,34 @@ export default function SettingsPage() {
                             <AlertCircle className="w-5 h-5" />
                         </div>
                         <div>
-                            <h4 className="font-bold text-yellow-900">Action Required</h4>
-                            <p className="text-sm text-yellow-800/80 mt-1 leading-relaxed">Please add your bank details to receive payments directly to your account. Your account must be verified before payouts.</p>
+                            <h4 className="font-bold text-yellow-900">{t("settings.bank.actionRequired")}</h4>
+                            <p className="text-sm text-yellow-800/80 mt-1 leading-relaxed">{t("settings.bank.actionMsg")}</p>
                         </div>
                     </div>
 
                     {!isBankEditing ? (
                         <div className="text-center py-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
-                            <p className="text-gray-500 font-medium mb-4">No bank account linked yet.</p>
+                            <p className="text-gray-500 font-medium mb-4">{t("settings.bank.noAccount")}</p>
                             <button
                                 onClick={() => setIsBankEditing(true)}
                                 className="px-6 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition-colors shadow-lg"
                             >
-                                Add Bank Details
+                                {t("settings.bank.addDetails")}
                             </button>
                         </div>
                     ) : (
                         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Account Holder Name</label>
-                                <input type="text" placeholder="As per passbook" className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none" />
+                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.bank.holderName")}</label>
+                                <input type="text" placeholder={t("settings.bank.holderPlaceholder")} className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none" />
                             </div>
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Account Number</label>
+                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.bank.accountNumber")}</label>
                                     <input type="text" placeholder="XXXX XXXX XXXX" className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none" />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">IFSC Code</label>
+                                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.bank.ifsc")}</label>
                                     <input type="text" placeholder="SBIN000XXXX" className="w-full p-4 rounded-xl border-2 border-blue-200 bg-white font-bold text-gray-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none uppercase" />
                                 </div>
                             </div>
@@ -439,13 +441,13 @@ export default function SettingsPage() {
                                     onClick={() => setIsBankEditing(false)}
                                     className="px-6 py-3 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors"
                                 >
-                                    Cancel
+                                    {t("settings.profile.cancel")}
                                 </button>
                                 <button
                                     onClick={() => setIsBankEditing(false)}
                                     className="flex-1 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors shadow-lg"
                                 >
-                                    Save & Request Verification
+                                    {t("settings.bank.saveVerify")}
                                 </button>
                             </div>
                         </div>
@@ -460,12 +462,12 @@ export default function SettingsPage() {
                                 <FileCheck className="w-6 h-6" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-gray-900">KYC & Verification</h2>
-                                <p className="text-sm text-gray-500">Platform trust & compliance</p>
+                                <h2 className="text-xl font-bold text-gray-900">{t("settings.kyc.title")}</h2>
+                                <p className="text-sm text-gray-500">{t("settings.kyc.subtitle")}</p>
                             </div>
                         </div>
                         <span className="px-4 py-1.5 bg-red-100 text-red-700 text-xs font-bold rounded-full flex items-center justify-center gap-1.5 border border-red-200 w-fit">
-                            <AlertCircle className="w-3.5 h-3.5" /> Not submitted
+                            <AlertCircle className="w-3.5 h-3.5" /> {t("settings.kyc.notSubmitted")}
                         </span>
                     </div>
 
@@ -477,8 +479,8 @@ export default function SettingsPage() {
                                         <FileCheck className="w-6 h-6 text-gray-400" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-gray-700">Aadhaar / PAN</h4>
-                                        <p className="text-xs text-gray-400 font-medium">Identity Proof</p>
+                                        <h4 className="font-bold text-gray-700">{t("settings.kyc.aadhaarPan")}</h4>
+                                        <p className="text-xs text-gray-400 font-medium">{t("settings.kyc.identityProof")}</p>
                                     </div>
                                 </div>
                                 <div className="p-4 rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 flex items-center gap-4">
@@ -486,8 +488,8 @@ export default function SettingsPage() {
                                         <Landmark className="w-6 h-6 text-gray-400" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-gray-700">Address Proof</h4>
-                                        <p className="text-xs text-gray-400 font-medium">Optional</p>
+                                        <h4 className="font-bold text-gray-700">{t("settings.kyc.addressProof")}</h4>
+                                        <p className="text-xs text-gray-400 font-medium">{t("settings.kyc.optional")}</p>
                                     </div>
                                 </div>
                             </div>
@@ -497,30 +499,30 @@ export default function SettingsPage() {
                                 className="w-full py-4 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition-colors shadow-lg flex items-center justify-center gap-2"
                             >
                                 <Upload className="w-5 h-5" />
-                                Upload / Update Documents
+                                {t("settings.kyc.uploadUpdate")}
                             </button>
                         </div>
                     ) : (
                         <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-2">Aadhaar Card / PAN Card</label>
+                                    <label className="block text-sm font-bold text-gray-700 mb-2">{t("settings.kyc.aadhaarLabel")}</label>
                                     <div className="border-2 border-dashed border-blue-200 rounded-xl p-8 bg-blue-50/50 text-center hover:bg-blue-50 transition-colors cursor-pointer group">
                                         <div className="p-3 bg-white rounded-full w-fit mx-auto shadow-sm mb-3 group-hover:scale-110 transition-transform">
                                             <Upload className="w-6 h-6 text-blue-500" />
                                         </div>
-                                        <p className="font-bold text-blue-900">Click to upload or drag and drop</p>
-                                        <p className="text-xs text-blue-600 mt-1">PDF, JPG or PNG (Max 5MB)</p>
+                                        <p className="font-bold text-blue-900">{t("settings.kyc.clickToUpload")}</p>
+                                        <p className="text-xs text-blue-600 mt-1">{t("settings.kyc.fileFormat")}</p>
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-2">Address Proof (Optional)</label>
+                                    <label className="block text-sm font-bold text-gray-700 mb-2">{t("settings.kyc.addressLabel")}</label>
                                     <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 bg-gray-50 text-center hover:bg-gray-100 transition-colors cursor-pointer group">
                                         <div className="p-3 bg-white rounded-full w-fit mx-auto shadow-sm mb-3 group-hover:scale-110 transition-transform">
                                             <Upload className="w-6 h-6 text-gray-400" />
                                         </div>
-                                        <p className="font-bold text-gray-600">Click to upload or drag and drop</p>
-                                        <p className="text-xs text-gray-400 mt-1">Utility Bill, Rent Agreement etc.</p>
+                                        <p className="font-bold text-gray-600">{t("settings.kyc.clickToUpload")}</p>
+                                        <p className="text-xs text-gray-400 mt-1">{t("settings.kyc.addressHint")}</p>
                                     </div>
                                 </div>
                             </div>
@@ -530,13 +532,13 @@ export default function SettingsPage() {
                                     onClick={() => setIsKycEditing(false)}
                                     className="px-6 py-3 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors"
                                 >
-                                    Cancel
+                                    {t("settings.profile.cancel")}
                                 </button>
                                 <button
                                     onClick={() => setIsKycEditing(false)}
                                     className="flex-1 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors shadow-lg"
                                 >
-                                    Submit for Verification
+                                    {t("settings.kyc.submitVerify")}
                                 </button>
                             </div>
                         </div>
@@ -550,8 +552,8 @@ export default function SettingsPage() {
                             <Bell className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900">Notifications</h2>
-                            <p className="text-sm text-gray-500">Customize how we contact you</p>
+                            <h2 className="text-xl font-bold text-gray-900">{t("settings.notification.title")}</h2>
+                            <p className="text-sm text-gray-500">{t("settings.notification.subtitle")}</p>
                         </div>
                     </div>
 
@@ -572,14 +574,14 @@ export default function SettingsPage() {
                             <Smartphone className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900">App Preferences</h2>
-                            <p className="text-sm text-gray-500">Personalize your experience</p>
+                            <h2 className="text-xl font-bold text-gray-900">{t("settings.app.title")}</h2>
+                            <p className="text-sm text-gray-500">{t("settings.app.subtitle")}</p>
                         </div>
                     </div>
 
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Preferred Mandi</label>
+                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">{t("settings.app.mandi")}</label>
                             <select className="w-full p-4 rounded-xl border-2 border-transparent bg-gray-50 font-bold text-gray-900 outline-none focus:bg-white focus:border-pink-200 transition-all">
                                 <option>Honeypur Mandi</option>
                                 <option>Pune APMC</option>
@@ -589,7 +591,7 @@ export default function SettingsPage() {
 
                         <div className="flex items-center justify-between py-2 border-t border-gray-100 pt-6">
                             <div>
-                                <span className="block font-bold text-gray-700">App Language</span>
+                                <span className="block font-bold text-gray-700">{t("settings.app.language")}</span>
                                 <span className="text-xs text-gray-500">English / Hindi (हिंदी)</span>
                             </div>
                             <div className="flex bg-gray-100 p-1 rounded-xl">
@@ -599,7 +601,7 @@ export default function SettingsPage() {
                         </div>
 
                         <div className="flex items-center justify-between py-2 border-t border-gray-100 pt-6">
-                            <span className="font-bold text-gray-700">Dark Mode</span>
+                            <span className="font-bold text-gray-700">{t("settings.app.darkMode")}</span>
                             <ToggleSwitch />
                         </div>
                     </div>
@@ -612,17 +614,17 @@ export default function SettingsPage() {
                             <Shield className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900">Security</h2>
-                            <p className="text-sm text-gray-500">Password & account safety</p>
+                            <h2 className="text-xl font-bold text-gray-900">{t("settings.security.title")}</h2>
+                            <p className="text-sm text-gray-500">{t("settings.security.subtitle")}</p>
                         </div>
                     </div>
 
                     <button className="w-full flex items-center justify-between p-5 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors text-left group mb-6">
-                        <span className="font-bold text-gray-700">Change Password</span>
+                        <span className="font-bold text-gray-700">{t("settings.security.changePassword")}</span>
                         <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-transform group-hover:translate-x-1" />
                     </button>
                     <div className="mt-4">
-                        <button className="text-sm font-bold text-red-600 hover:underline">Delete Account</button>
+                        <button className="text-sm font-bold text-red-600 hover:underline">{t("settings.security.deleteAccount")}</button>
                     </div>
                 </section>
 
@@ -633,8 +635,8 @@ export default function SettingsPage() {
                             <HelpCircle className="w-6 h-6" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900">Help & Support</h2>
-                            <p className="text-sm text-gray-500">We are here to help you</p>
+                            <h2 className="text-xl font-bold text-gray-900">{t("settings.help.title")}</h2>
+                            <p className="text-sm text-gray-500">{t("settings.help.subtitle")}</p>
                         </div>
                     </div>
 
@@ -649,20 +651,20 @@ export default function SettingsPage() {
                         </button> */}
                         <button className="col-span-2 p-4 bg-green-50 text-green-700 rounded-2xl font-bold hover:bg-green-100 transition-colors border border-green-100 flex items-center justify-center gap-2">
                             <span className="flex items-center justify-center w-6 h-6 bg-green-600 text-white rounded-full text-xs">W</span>
-                            WhatsApp Support
+                            {t("settings.help.whatsapp")}
                         </button>
                         <button
                             onClick={() => setIsReportModalOpen(true)}
                             className="col-span-2 p-4 bg-gray-50 text-gray-600 rounded-2xl font-bold hover:bg-gray-100 transition-colors flex items-center justify-center gap-2"
                         >
-                            Report a Problem
+                            {t("settings.help.report")}
                         </button>
                     </div>
                 </section>
 
                 <button className="w-full py-4 bg-red-50 text-red-600 font-bold text-lg rounded-2xl border-2 border-red-100 hover:bg-red-100 transition-colors flex items-center justify-center gap-2 group">
                     <LogOut className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                    Log Out
+                    {t("settings.security.logout")}
                 </button>
             </div>
 
@@ -675,21 +677,21 @@ export default function SettingsPage() {
                         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600">
                             <Trash2 className="w-8 h-8" />
                         </div>
-                        <h3 className="text-xl font-black text-gray-900 mb-2">Remove Profile Picture?</h3>
-                        <p className="text-gray-500 mb-6 text-sm">Are you sure you want to remove your profile picture? This action cannot be undone.</p>
+                        <h3 className="text-xl font-black text-gray-900 mb-2">{t("settings.profile.removePhotoTitle")}</h3>
+                        <p className="text-gray-500 mb-6 text-sm">{t("settings.profile.removePhotoMsg")}</p>
 
                         <div className="flex gap-3">
                             <button
                                 onClick={() => setIsDeleteModalOpen(false)}
                                 className="flex-1 py-3 text-gray-700 font-bold hover:bg-gray-100 rounded-xl transition-colors bg-gray-50"
                             >
-                                Cancel
+                                {t("settings.profile.cancel")}
                             </button>
                             <button
                                 onClick={confirmDeleteImage}
                                 className="flex-1 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-all shadow-lg shadow-red-600/20 active:scale-95"
                             >
-                                Yes, Remove
+                                {t("settings.profile.yesRemove")}
                             </button>
                         </div>
                     </div>
@@ -701,7 +703,7 @@ export default function SettingsPage() {
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
                     <div className="bg-white w-full max-w-lg rounded-3xl p-8 shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
                         <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-2xl font-black text-gray-900">Report a Problem</h3>
+                            <h3 className="text-2xl font-black text-gray-900">{t("settings.help.reportTitle")}</h3>
                             <button
                                 onClick={() => setIsReportModalOpen(false)}
                                 className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
@@ -712,20 +714,20 @@ export default function SettingsPage() {
 
                         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setIsReportModalOpen(false); }}>
                             <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Subject</label>
+                                <label className="block text-sm font-bold text-gray-700 mb-2">{t("settings.help.subject")}</label>
                                 <select className="w-full p-4 bg-gray-50 rounded-xl border-2 border-transparent focus:bg-white focus:border-blue-200 outline-none font-bold text-gray-900 transition-all">
-                                    <option>Technical Issue</option>
-                                    <option>Payment Issue</option>
-                                    <option>Account Related</option>
-                                    <option>Other</option>
+                                    <option>{t("settings.help.techIssue")}</option>
+                                    <option>{t("settings.help.paymentIssue")}</option>
+                                    <option>{t("settings.help.accountRelated")}</option>
+                                    <option>{t("settings.help.other")}</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Description</label>
+                                <label className="block text-sm font-bold text-gray-700 mb-2">{t("settings.help.description")}</label>
                                 <textarea
                                     rows={4}
-                                    placeholder="Please describe the issue in detail..."
+                                    placeholder={t("settings.help.descPlaceholder")}
                                     className="w-full p-4 bg-gray-50 rounded-xl border-2 border-transparent focus:bg-white focus:border-blue-200 outline-none font-medium text-gray-900 transition-all resize-none"
                                 ></textarea>
                             </div>
@@ -736,13 +738,13 @@ export default function SettingsPage() {
                                     onClick={() => setIsReportModalOpen(false)}
                                     className="flex-1 py-4 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors"
                                 >
-                                    Cancel
+                                    {t("settings.profile.cancel")}
                                 </button>
                                 <button
                                     type="submit"
                                     className="flex-1 py-4 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition-all shadow-lg shadow-gray-900/20 active:scale-95"
                                 >
-                                    Submit Report
+                                    {t("settings.help.submit")}
                                 </button>
                             </div>
                         </form>

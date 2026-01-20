@@ -4,9 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Tractor, ShoppingCart } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function SignupPage() {
     const router = useRouter();
+    const { t } = useLanguage();
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-20 font-sans text-gray-900">
@@ -40,10 +42,10 @@ export default function SignupPage() {
                         </div>
                     </Link>
                     <h1 className="text-2xl font-bold text-gray-900 mb-1">
-                        Create Account
+                        {t("auth.createAccount")}
                     </h1>
                     <p className="text-gray-500 text-sm">
-                        Join SmartFasal for better crop prices
+                        {t("auth.joinSmartFasal")}
                     </p>
                 </div>
 
@@ -58,8 +60,8 @@ export default function SignupPage() {
                                     <Tractor className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-gray-900 text-lg">Join as Farmer</h3>
-                                    <p className="text-gray-500 text-sm">Sell crops & check prices</p>
+                                    <h3 className="font-bold text-gray-900 text-lg">{t("auth.joinFarmer")}</h3>
+                                    <p className="text-gray-500 text-sm">{t("auth.sellCrops")}</p>
                                 </div>
                             </button>
                         </Link>
@@ -72,8 +74,8 @@ export default function SignupPage() {
                                     <ShoppingCart className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-gray-900 text-lg">Join as Buyer</h3>
-                                    <p className="text-gray-500 text-sm">Buy fresh produce directly</p>
+                                    <h3 className="font-bold text-gray-900 text-lg">{t("auth.joinBuyer")}</h3>
+                                    <p className="text-gray-500 text-sm">{t("auth.buyProduce")}</p>
                                 </div>
                             </button>
                         </Link>
@@ -81,9 +83,9 @@ export default function SignupPage() {
 
                     <div className="mt-6 text-center">
                         <p className="text-gray-500 font-medium text-sm">
-                            Already have an account?{" "}
+                            {t("auth.alreadyAccount")}{" "}
                             <Link href="/login" className="text-green-700 font-bold hover:underline transition-all">
-                                Log In
+                                {t("auth.logIn")}
                             </Link>
                         </p>
                     </div>
@@ -92,7 +94,7 @@ export default function SignupPage() {
             </div>
 
             <div className="absolute bottom-6 text-center">
-                <p className="text-gray-400 text-xs font-medium">Safe & Secure • SmartFasal</p>
+                <p className="text-gray-400 text-xs font-medium">{t("auth.safeSecure")} • SmartFasal</p>
             </div>
         </div>
     );

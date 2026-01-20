@@ -59,7 +59,7 @@ export default function WeatherModal({ isOpen, onClose }: WeatherModalProps) {
             {/* Reduced max-width and internal padding for mobile */}
             <div className="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl scale-100 animate-in zoom-in-95 duration-200 max-h-[65vh] md:max-h-[85vh] flex flex-col">
                 {/* Header */}
-                <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-4 md:p-6 text-white relative flex-shrink-0">
+                <div className="bg-linear-to-br from-blue-500 to-blue-600 p-4 md:p-6 text-white relative shrink-0">
                     <button
                         onClick={onClose}
                         className="absolute top-3 right-3 p-1.5 bg-white/20 hover:bg-white/30 rounded-full transition-colors z-10"
@@ -84,11 +84,11 @@ export default function WeatherModal({ isOpen, onClose }: WeatherModalProps) {
                         <>
                             <div className="flex flex-col items-center mt-1">
                                 <span className="text-blue-100 font-bold mb-2 flex items-center gap-1.5 text-xs bg-white/10 px-3 py-1 rounded-full text-center truncate max-w-[80%]">
-                                    <MapPin className="w-3 h-3 flex-shrink-0" /> <span className="truncate">{locationName}</span>
+                                    <MapPin className="w-3 h-3 shrink-0" /> <span className="truncate">{locationName}</span>
                                 </span>
                                 <div className="flex items-center justify-center gap-4 my-2">
                                     {/* Main Icon */}
-                                    <div className="p-3 bg-white/10 rounded-full backdrop-blur-sm shadow-inner flex-shrink-0">
+                                    <div className="p-3 bg-white/10 rounded-full backdrop-blur-sm shadow-inner shrink-0">
                                         {renderWeatherIcon(weatherData.current.icon, "w-12 h-12 md:w-16 md:h-16")}
                                     </div>
                                     <div className="text-center">

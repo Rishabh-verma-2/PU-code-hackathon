@@ -9,9 +9,11 @@ import toast, { Toaster } from "react-hot-toast";
 import { Loader2 } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
 import { mandiService } from "@/services/mandiService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function BuyerSignupPage() {
     const router = useRouter();
+    const { t } = useLanguage();
     const [isLoading, setIsLoading] = useState(false);
 
     // Form inputs
@@ -186,8 +188,8 @@ export default function BuyerSignupPage() {
                             />
                         </div>
                     </Link>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Buyer Registration</h1>
-                    <p className="text-gray-500 text-sm">Buy fresh produce separately</p>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-1">{t("reg.buyerTitle")}</h1>
+                    <p className="text-gray-500 text-sm">{t("reg.joinBuy")}</p>
                 </div>
 
                 <div className="px-8 pb-8">
@@ -195,7 +197,7 @@ export default function BuyerSignupPage() {
 
                         {/* 1. Personal Details */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Full Name</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.fullName")}</label>
                             <input
                                 type="text"
                                 value={name}
@@ -208,10 +210,10 @@ export default function BuyerSignupPage() {
 
                         {/* Mobile & OTP Section */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Mobile Number</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("auth.mobileLabel")}</label>
                             <div className="relative flex items-center mb-2">
                                 <span className="absolute left-4 text-gray-700 font-bold text-base">+91</span>
-                                <div className="absolute left-[3rem] h-5 w-px bg-gray-300"></div>
+                                <div className="absolute left-12 h-5 w-px bg-gray-300"></div>
                                 <input
                                     type="tel"
                                     value={mobileNumber}
@@ -233,7 +235,7 @@ export default function BuyerSignupPage() {
                                     disabled={isLoading || mobileNumber.length !== 10}
                                     className="w-full py-2 bg-blue-50 text-blue-700 font-bold rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                                 >
-                                    {isLoading ? "Sending..." : "Get OTP"}
+                                    {isLoading ? t("auth.processing") : t("auth.getOtp")}
                                 </button>
                             )}
                         </div>
@@ -241,7 +243,7 @@ export default function BuyerSignupPage() {
                         {/* OTP Input */}
                         {isOtpSent && !isOtpVerified && (
                             <div className="animate-fade-in">
-                                <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Enter OTP</label>
+                                <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("auth.enterOtp")}</label>
                                 <div className="flex gap-2">
                                     <input
                                         type="text"
@@ -256,7 +258,7 @@ export default function BuyerSignupPage() {
                                         disabled={isLoading}
                                         className="px-6 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-70 whitespace-nowrap"
                                     >
-                                        {isLoading ? "..." : "Verify"}
+                                        {isLoading ? "..." : t("reg.verify")}
                                     </button>
                                 </div>
                             </div>
@@ -265,13 +267,13 @@ export default function BuyerSignupPage() {
                         {isOtpVerified && (
                             <div className="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 animate-fade-in">
                                 <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-                                Mobile Verified Successfully
+                                {t("reg.mobileVerified")}
                             </div>
                         )}
 
                         {/* Email (Optional) */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Email (Optional)</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("contact.email")} (Optional)</label>
                             <input
                                 type="email"
                                 value={email}
@@ -284,7 +286,7 @@ export default function BuyerSignupPage() {
 
                         {/* 3. Password Field */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Create Password</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.createPass")}</label>
                             <input
                                 type="password"
                                 value={password}
@@ -297,7 +299,7 @@ export default function BuyerSignupPage() {
 
                         {/* Buyer Details */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Buyer Type</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.buyerType")}</label>
                             <select
                                 value={buyerType}
                                 onChange={(e) => setBuyerType(e.target.value)}
@@ -314,11 +316,11 @@ export default function BuyerSignupPage() {
 
                         {/* Location */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Location</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.location")}</label>
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="col-span-2">
                                     <CustomSelect
-                                        label="State"
+                                        label={t("reg.state")}
                                         placeholder="Select State"
                                         options={filterOptions.states}
                                         value={selectedState}
@@ -334,7 +336,7 @@ export default function BuyerSignupPage() {
 
                                 <div className="col-span-2">
                                     <CustomSelect
-                                        label="City / District"
+                                        label={t("reg.district") + " / City"}
                                         placeholder="City / District"
                                         options={filterOptions.districts}
                                         value={selectedDistrict}
@@ -351,17 +353,17 @@ export default function BuyerSignupPage() {
                         <button
                             type="submit"
                             disabled={isLoading || !isOtpVerified}
-                            className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold text-lg rounded-xl shadow-lg shadow-blue-200 transform transition-all active:scale-[0.98] mt-4 flex items-center justify-center disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed"
+                            className="w-full py-3.5 bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold text-lg rounded-xl shadow-lg shadow-blue-200 transform transition-all active:scale-[0.98] mt-4 flex items-center justify-center disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed"
                         >
-                            {isLoading ? "Creating Account..." : "Sign Up as Buyer"}
+                            {isLoading ? t("auth.processing") : t("reg.signUpBuyer")}
                         </button>
                     </form>
 
                     <div className="mt-6 text-center">
                         <p className="text-gray-500 font-medium text-sm">
-                            Already have an account?{" "}
+                            {t("auth.alreadyAccount")}{" "}
                             <Link href="/login" className="text-blue-700 font-bold hover:underline transition-all">
-                                Log In
+                                {t("auth.logIn")}
                             </Link>
                         </p>
                     </div>

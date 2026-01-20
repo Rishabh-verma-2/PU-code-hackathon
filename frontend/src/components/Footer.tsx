@@ -3,9 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer() {
     const pathname = usePathname();
+    const { t } = useLanguage();
 
     const handleScroll = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, href: string) => {
         if (pathname === '/') {
@@ -40,35 +42,35 @@ export default function Footer() {
                             <span className="text-xl font-bold">SmartFasal</span>
                         </Link>
                         <p className="text-green-200 text-sm leading-relaxed">
-                            Empowering Indian farmers with real-time data, fair prices, and direct market access.
+                            {t("footer.desc")}
                         </p>
                     </div>
 
                     {/* Quick Links */}
                     <div className="col-span-1">
-                        <h4 className="text-lg font-bold mb-4">Quick Links</h4>
+                        <h4 className="text-lg font-bold mb-4">{t("footer.quickLinks")}</h4>
                         <ul className="space-y-2 text-green-200 text-sm">
-                            <li><Link href="/" onClick={(e) => handleScroll(e, '/')} className="hover:text-white transition-colors">Home</Link></li>
-                            <li><Link href="/#trust-section" onClick={(e) => handleScroll(e, '/#trust-section')} className="hover:text-white transition-colors">Features</Link></li>
-                            <li><Link href="/how-it-works" className="hover:text-white transition-colors">How It Works</Link></li>
-                            <li><Link href="/#trust-section" onClick={(e) => handleScroll(e, '/#trust-section')} className="hover:text-white transition-colors">Testimonials</Link></li>
+                            <li><Link href="/" onClick={(e) => handleScroll(e, '/')} className="hover:text-white transition-colors">{t("navbar.home")}</Link></li>
+                            <li><Link href="/#trust-section" onClick={(e) => handleScroll(e, '/#trust-section')} className="hover:text-white transition-colors">{t("footer.features")}</Link></li>
+                            <li><Link href="/how-it-works" className="hover:text-white transition-colors">{t("footer.howItWorks")}</Link></li>
+                            <li><Link href="/#trust-section" onClick={(e) => handleScroll(e, '/#trust-section')} className="hover:text-white transition-colors">{t("footer.testimonials")}</Link></li>
                         </ul>
                     </div>
 
                     {/* Support */}
                     <div className="col-span-1">
-                        <h4 className="text-lg font-bold mb-4">Support</h4>
+                        <h4 className="text-lg font-bold mb-4">{t("footer.support")}</h4>
                         <ul className="space-y-2 text-green-200 text-sm">
-                            <li><Link href="/help-center" className="hover:text-white transition-colors">Help Center</Link></li>
-                            <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-                            <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
-                            <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+                            <li><Link href="/help-center" className="hover:text-white transition-colors">{t("footer.helpCenter")}</Link></li>
+                            <li><Link href="/privacy-policy" className="hover:text-white transition-colors">{t("footer.privacyPolicy")}</Link></li>
+                            <li><Link href="/terms" className="hover:text-white transition-colors">{t("footer.terms")}</Link></li>
+                            <li><Link href="/contact" className="hover:text-white transition-colors">{t("footer.contactUs")}</Link></li>
                         </ul>
                     </div>
 
                     {/* Socials / Contact */}
                     <div className="col-span-2 md:col-span-1">
-                        <h4 className="text-lg font-bold mb-4">Contact</h4>
+                        <h4 className="text-lg font-bold mb-4">{t("footer.contact")}</h4>
                         <p className="text-green-200 text-sm mb-2">support@smartfasal.com</p>
                         <p className="text-green-200 text-sm mb-4">+91 93137 305XX</p>
                         <div className="flex gap-4">
@@ -86,10 +88,10 @@ export default function Footer() {
 
                 <div className="border-t border-green-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
                     <p className="text-green-300 text-sm">
-                        © 2026 SmartFasal. All rights reserved.
+                        © 2026 SmartFasal. {t("footer.rights")}
                     </p>
                     <p className="text-green-300 text-sm flex items-center gap-2">
-                        Made with <span className="text-red-400">♥</span> for Indian Farmers.
+                        {t("footer.madeWith")} <span className="text-red-400">♥</span> {t("footer.forFarmers")}
                     </p>
                 </div>
             </div>

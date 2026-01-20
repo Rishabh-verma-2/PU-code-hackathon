@@ -9,16 +9,20 @@ import PriceTrendModal from "@/components/dashboard/farmer/PriceTrendModal";
 import RecentListings from "@/components/dashboard/farmer/RecentListings";
 import OrdersSnapshot from "@/components/dashboard/farmer/OrdersSnapshot";
 import WeatherModal from "@/components/dashboard/farmer/WeatherModal";
+import AIRecommendationModal from "@/components/dashboard/farmer/AIRecommendationModal";
 
 import RecentTransactions from "@/components/dashboard/farmer/RecentTransactions";
-import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb, Moon } from "lucide-react";
+import { Sprout, Package, IndianRupee, Truck, TrendingUp, CloudSun, Lightbulb, Moon, Sparkles } from "lucide-react";
 import { mandiService, MandiRecord } from "@/services/mandiService";
 
 import { weatherService, WeatherIconType } from "@/services/weatherService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function DashboardPage() {
+    const { t } = useLanguage();
     const [selectedCrop, setSelectedCrop] = useState<any>(null);
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
+    const [isAIModalOpen, setIsAIModalOpen] = useState(false);
     const [marketPrices, setMarketPrices] = useState<MandiRecord[]>([]);
     const [currentWeather, setCurrentWeather] = useState<{ temp: number, status: string, icon: WeatherIconType } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -101,12 +105,17 @@ export default function DashboardPage() {
                 onClose={() => setIsWeatherModalOpen(false)}
             />
 
+            <AIRecommendationModal
+                isOpen={isAIModalOpen}
+                onClose={() => setIsAIModalOpen(false)}
+            />
+
             {/* Welcome Section */}
             <div className="bg-gradient-to-r from-green-600 to-green-500 rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
                 <div className="relative z-10 flex items-center justify-between">
                     <div>
                         <p className="text-green-100 font-medium text-xs mb-0.5">{new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short' })}</p>
-                        <h1 className="text-lg md:text-2xl font-bold leading-tight">Good Morning, {userName}!</h1>
+                        <h1 className="text-lg md:text-2xl font-bold leading-tight">{t("dashboard.welcome", { name: userName })}</h1>
                     </div>
 
                     <button
@@ -125,7 +134,7 @@ export default function DashboardPage() {
                             <div className="flex items-center gap-2 opacity-80">
                                 <CloudSun className="w-6 h-6 animate-pulse" />
                                 <div className="text-right">
-                                    <p className="text-xs">Loading...</p>
+                                    <p className="text-xs">{t("common.loading")}</p>
                                 </div>
                             </div>
                         )}
@@ -140,7 +149,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <Link href="/dashboard/listings" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
-                        title="Active Listings"
+                        title={t("dashboard.activeListings")}
                         value="12"
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl shadow-lg shadow-green-200 text-white">
@@ -153,7 +162,7 @@ export default function DashboardPage() {
                 </Link>
                 <Link href="/dashboard/orders" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
-                        title="New Orders"
+                        title={t("dashboard.newOrders")}
                         value="5"
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg shadow-blue-200 text-white">
@@ -166,7 +175,7 @@ export default function DashboardPage() {
                 </Link>
                 <Link href="/dashboard/payments" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
-                        title="Earnings (Jan)"
+                        title={t("dashboard.earnings")}
                         value="₹ 45k"
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl shadow-lg shadow-orange-200 text-white">
@@ -179,7 +188,7 @@ export default function DashboardPage() {
                 </Link>
                 <Link href="/dashboard/transport" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
-                        title="Transport Req"
+                        title={t("dashboard.transportReq")}
                         value="2"
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-xl shadow-lg shadow-purple-200 text-white">
@@ -196,11 +205,21 @@ export default function DashboardPage() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
                     <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                        <TrendingUp className="w-5 h-5 text-green-600" /> Live Market Rates
+                        <TrendingUp className="w-5 h-5 text-green-600" /> {t("dashboard.liveMarketRates")}
                     </h2>
-                    <Link href="/dashboard/prices" className="text-sm font-bold text-green-600 hover:text-green-700 hover:underline">
-                        View All →
-                    </Link>
+
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => setIsAIModalOpen(true)}
+                            className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[10px] sm:text-xs font-bold rounded-lg hover:shadow-md hover:scale-105 transition-all text-nowrap cursor-pointer"
+                        >
+                            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                            {t("dashboard.getAIAdvice")}
+                        </button>
+                        <Link href="/dashboard/prices" className="text-sm font-bold text-green-600 hover:text-green-700 hover:underline text-nowrap">
+                            {t("hero.viewAll")} →
+                        </Link>
+                    </div>
                 </div>
 
                 <div>
@@ -228,7 +247,7 @@ export default function DashboardPage() {
                         ))
                     ) : (
                         <div className="p-8 text-center text-gray-400 text-sm font-medium">
-                            {isLoading ? "Loading live prices..." : "No market data available"}
+                            {isLoading ? t("dashboard.loadingLivePrices") : t("dashboard.noMarketData")}
                         </div>
                     )}
                 </div>
@@ -249,9 +268,9 @@ export default function DashboardPage() {
                     <Lightbulb className="w-5 h-5" />
                 </div>
                 <div>
-                    <h3 className="font-bold text-gray-900 text-sm">Market Insight</h3>
+                    <h3 className="font-bold text-gray-900 text-sm">{t("dashboard.marketInsight")}</h3>
                     <p className="text-sm text-gray-600 mt-1">
-                        Wheat prices in <span className="font-bold text-blue-800">Honeypur Mandi</span> have increased by <span className="text-green-600 font-bold">5%</span> today. Good time to sell!
+                        {t("dashboard.marketInsightDesc", { mandi: "Honeypur Mandi", percent: "5%" })}
                     </p>
                 </div>
             </div>

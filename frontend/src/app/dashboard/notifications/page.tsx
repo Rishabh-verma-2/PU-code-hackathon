@@ -2,47 +2,49 @@
 
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bell, Search, Filter } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function NotificationsPage() {
     const router = useRouter();
+    const { t } = useLanguage();
 
     const notifications = [
         {
             id: 1,
-            title: "Order #1234 Accepted",
-            message: "Buyer Ramesh Gupta accepted your order",
+            title: t("notifications.demo.orderTitle"),
+            message: t("notifications.demo.orderMsg"),
             time: "2 mins ago",
             unread: true,
             type: "order"
         },
         {
             id: 2,
-            title: "Price Alert: Tomato",
-            message: "Tomato prices are up by 15% in Pune Mandi",
+            title: t("notifications.demo.priceTitle"),
+            message: t("notifications.demo.priceMsg"),
             time: "1 hour ago",
             unread: true,
             type: "price"
         },
         {
             id: 3,
-            title: "New Message",
-            message: "You have a new message from buyer Fresh Mart",
+            title: t("notifications.demo.msgTitle"),
+            message: t("notifications.demo.msgMsg"),
             time: "3 hours ago",
             unread: false,
             type: "message"
         },
         {
             id: 4,
-            title: "Listing Expiring Soon",
-            message: "Your listing for 'Sharbati Wheat' will expire in 2 days",
+            title: t("notifications.demo.listingTitle"),
+            message: t("notifications.demo.listingMsg"),
             time: "1 day ago",
             unread: false,
             type: "alert"
         },
         {
             id: 5,
-            title: "Payment Received",
-            message: "Payment of ₹45,000 received for Order #1230",
+            title: t("notifications.demo.paymentTitle"),
+            message: t("notifications.demo.paymentMsg"),
             time: "2 days ago",
             unread: false,
             type: "payment"
@@ -67,19 +69,19 @@ export default function NotificationsPage() {
                             <span className="p-2 bg-green-100 text-green-600 rounded-xl">
                                 <Bell className="w-6 h-6" />
                             </span>
-                            Notifications
+                            {t("notifications.title")}
                         </h1>
-                        <p className="text-gray-500 mt-1">Stay updated with your orders and market alerts</p>
+                        <p className="text-gray-500 mt-1">{t("notifications.subtitle")}</p>
                     </div>
                 </div>
             </div>
 
             {/* Controls */}
             <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
-                <button className="px-4 py-2 bg-gray-900 text-white rounded-full text-sm font-bold whitespace-nowrap shadow-md">All</button>
-                <button className="px-4 py-2 bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-full text-sm font-bold whitespace-nowrap">Unread</button>
-                <button className="px-4 py-2 bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-full text-sm font-bold whitespace-nowrap">Orders</button>
-                <button className="px-4 py-2 bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-full text-sm font-bold whitespace-nowrap">Market</button>
+                <button className="px-4 py-2 bg-gray-900 text-white rounded-full text-sm font-bold whitespace-nowrap shadow-md">{t("notifications.filter.all")}</button>
+                <button className="px-4 py-2 bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-full text-sm font-bold whitespace-nowrap">{t("notifications.filter.unread")}</button>
+                <button className="px-4 py-2 bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-full text-sm font-bold whitespace-nowrap">{t("notifications.filter.orders")}</button>
+                <button className="px-4 py-2 bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-full text-sm font-bold whitespace-nowrap">{t("notifications.filter.market")}</button>
             </div>
 
             {/* Notifications List */}
@@ -93,7 +95,7 @@ export default function NotificationsPage() {
                             {notification.unread && (
                                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-green-500"></div>
                             )}
-                            <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 border ${notification.unread ? 'bg-white border-green-100 text-green-600' : 'bg-gray-50 border-gray-100 text-gray-400'
+                            <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 border ${notification.unread ? 'bg-white border-green-100 text-green-600' : 'bg-gray-50 border-gray-100 text-gray-400'
                                 }`}>
                                 <Bell className="w-5 h-5" />
                             </div>
@@ -116,7 +118,7 @@ export default function NotificationsPage() {
 
                 {/* Empty State / Pagination */}
                 <div className="p-4 border-t border-gray-100 bg-gray-50 text-center">
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">End of Notifications</p>
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t("notifications.end")}</p>
                 </div>
             </div>
         </div>

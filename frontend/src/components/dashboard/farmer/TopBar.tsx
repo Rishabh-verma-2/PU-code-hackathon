@@ -6,9 +6,10 @@ import Link from "next/link";
 import { Sprout, Menu, User, X } from "lucide-react";
 import Sidebar from "@/components/dashboard/farmer/Sidebar";
 import { authService } from "@/services/authService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function TopBar() {
-    const [language, setLanguage] = useState<'en' | 'hi'>('en');
+    const { language, setLanguage, t } = useLanguage();
     const [showNotifications, setShowNotifications] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [user, setUser] = useState<any>(null);
@@ -46,7 +47,7 @@ export default function TopBar() {
     }, []);
 
     const toggleLanguage = () => {
-        setLanguage(prev => prev === 'en' ? 'hi' : 'en');
+        setLanguage(language === 'en' ? 'hi' : 'en');
     };
 
     const notifications = [
@@ -74,7 +75,7 @@ export default function TopBar() {
     ];
 
     return (
-        <header className="bg-white border-b border-gray-100 h-16 px-4 flex items-center justify-between sticky top-0 z-40 shadow-sm relative">
+        <header className="bg-white border-b border-gray-100 h-16 px-4 flex items-center justify-between sticky top-0 z-40 shadow-sm">
             {/* Left: Hamburger & User Profile */}
             <div className="flex items-center gap-3">
                 <button
@@ -100,7 +101,7 @@ export default function TopBar() {
                             <span>
                                 {user?.farmLocation
                                     ? user.farmLocation.split(',').slice(-2).map((s: string) => s.trim()).join(', ')
-                                    : "Select Location"}
+                                    : t("dash.nav.selectLocation")}
                             </span>
                         </div>
                     </div>
@@ -131,9 +132,9 @@ export default function TopBar() {
                     {showNotifications && (
                         <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden animation-fade-in-up">
                             <div className="p-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                                <h3 className="font-bold text-gray-900 text-sm">Notifications</h3>
+                                <h3 className="font-bold text-gray-900 text-sm">{t("dash.nav.notifications")}</h3>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs text-green-600 font-bold bg-green-100 px-2 py-0.5 rounded-full">3 New</span>
+                                    <span className="text-xs text-green-600 font-bold bg-green-100 px-2 py-0.5 rounded-full">3 {t("dash.nav.new")}</span>
                                     <button onClick={() => setShowNotifications(false)} className="p-1 hover:bg-gray-200 rounded-full text-gray-400 hover:text-gray-600">
                                         <X className="w-4 h-4" />
                                     </button>
@@ -156,7 +157,7 @@ export default function TopBar() {
                                     onClick={() => setShowNotifications(false)}
                                     className="text-xs font-bold text-green-600 hover:text-green-700 block w-full py-1"
                                 >
-                                    View All Notifications
+                                    {t("dash.nav.viewAllNotifications")}
                                 </Link>
                             </div>
                         </div>

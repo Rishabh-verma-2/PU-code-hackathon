@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 
 // Mock Data
 const SELLERS_LIST = [
@@ -18,6 +19,7 @@ const SELLERS_LIST = [
 const FILTERS = ["All", "Wheat", "Rice", "Onion", "Soybean", "Potato", "Mustard"];
 
 export default function SellersPage() {
+    const { t } = useLanguage();
     const [activeFilter, setActiveFilter] = useState("All");
     const [searchQuery, setSearchQuery] = useState("");
 
@@ -29,6 +31,12 @@ export default function SellersPage() {
         return matchesFilter && matchesSearch;
     });
 
+    // Helper to get translated filter label
+    const getFilterLabel = (filter: string) => {
+        // @ts-ignore
+        return t(`listing.filter.${filter.toLowerCase()}`) || filter;
+    };
+
     return (
         <div className="min-h-screen bg-gray-50/50">
             {/* HERO SECTION */}
@@ -39,14 +47,14 @@ export default function SellersPage() {
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <span className="inline-block py-1 px-3 rounded-full bg-green-100 text-green-700 text-sm font-bold mb-6 tracking-wide uppercase">
-                        Direct from Farm
+                        {t("listing.directFarm")}
                     </span>
                     <h1 className="text-4xl md:text-5xl lg:text-7xl font-black text-green-950 mb-6 tracking-tight leading-tight">
-                        Find Verified <br className="hidden md:block" />
-                        <span className="text-transparent bg-clip-text bg-linear-to-r from-green-600 to-green-400">Crop Sellers</span>
+                        {t("listing.findVerified")} <br className="hidden md:block" />
+                        <span className="text-transparent bg-clip-text bg-linear-to-r from-green-600 to-green-400">{t("listing.cropSellers")}</span>
                     </h1>
                     <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-                        Connect directly with thousands of verified farmers. No middlemen, transparent pricing, and quality assured produce.
+                        {t("listing.sellerDesc")}
                     </p>
 
                     {/* SEARCH BAR */}
@@ -58,13 +66,13 @@ export default function SellersPage() {
                             </div>
                             <input
                                 type="text"
-                                placeholder="Search by crop, location, or farmer name..."
+                                placeholder={t("listing.searchSeller")}
                                 className="w-full p-3 md:p-4 text-gray-700 bg-transparent text-base md:text-lg focus:outline-none placeholder-gray-400 font-medium"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
                             <button className="hidden md:block bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-full font-bold transition-all transform active:scale-95">
-                                Search
+                                {t("listing.search")}
                             </button>
                         </div>
                     </div>
@@ -81,7 +89,7 @@ export default function SellersPage() {
                                         : "bg-white text-gray-600 border-gray-200 hover:border-green-400 hover:text-green-600"
                                         }`}
                                 >
-                                    {filter}
+                                    {getFilterLabel(filter)}
                                 </button>
                             ))}
                         </div>
@@ -93,9 +101,9 @@ export default function SellersPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-0">
                 <div className="flex items-center justify-between mb-8">
                     <h2 className="text-2xl font-bold text-gray-900">
-                        Showing results for <span className="text-green-600">"{activeFilter}"</span>
+                        {t("listing.showing")} <span className="text-green-600">"{getFilterLabel(activeFilter)}"</span>
                     </h2>
-                    <span className="text-gray-500 font-medium">{filteredSellers.length} sellers found</span>
+                    <span className="text-gray-500 font-medium">{filteredSellers.length} {t("listing.sellersFound")}</span>
                 </div>
 
                 {filteredSellers.length > 0 ? (
@@ -112,7 +120,7 @@ export default function SellersPage() {
                                             <div className="flex items-center gap-2">
                                                 <h3 className="text-lg font-bold text-gray-900 leading-tight line-clamp-1">{seller.name}</h3>
                                                 {seller.verified && (
-                                                    <span className="inline-flex w-fit text-green-500 bg-green-50 rounded-full p-0.5" title="Verified Seller">
+                                                    <span className="inline-flex w-fit text-green-500 bg-green-50 rounded-full p-0.5" title={t("listing.verifiedSeller")}>
                                                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" /></svg>
                                                     </span>
                                                 )}
@@ -131,26 +139,26 @@ export default function SellersPage() {
                                 {/* Crop Details */}
                                 <div className="bg-gray-50/80 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-4 border border-gray-100">
                                     <div className="col-span-2 flex justify-between items-center pb-2 border-b border-gray-200/50">
-                                        <span className="text-[10px] uppercase text-gray-400 font-bold tracking-wider">Crop Type</span>
+                                        <span className="text-[10px] uppercase text-gray-400 font-bold tracking-wider">{t("listing.cropType")}</span>
                                         <span className="text-gray-800 font-bold text-base">{seller.crop}</span>
                                     </div>
                                     <div className="col-span-2 flex justify-between items-center pb-2 border-b border-gray-200/50">
-                                        <span className="text-[10px] uppercase text-gray-400 font-bold tracking-wider">Quality</span>
+                                        <span className="text-[10px] uppercase text-gray-400 font-bold tracking-wider">{t("listing.quality")}</span>
                                         <span className="text-indigo-600 font-bold text-sm bg-indigo-50 px-2 py-0.5 rounded">{seller.grade}</span>
                                     </div>
                                     <div>
-                                        <span className="text-[10px] uppercase text-gray-400 font-bold tracking-wider block">Price</span>
+                                        <span className="text-[10px] uppercase text-gray-400 font-bold tracking-wider block">{t("listing.price")}</span>
                                         <p className="text-green-600 font-bold text-lg">{seller.price}</p>
                                     </div>
                                     <div className="text-right">
-                                        <span className="text-[10px] uppercase text-gray-400 font-bold tracking-wider block">Qty</span>
+                                        <span className="text-[10px] uppercase text-gray-400 font-bold tracking-wider block">{t("listing.qty")}</span>
                                         <p className="text-gray-900 font-bold text-base">{seller.quantity}</p>
                                     </div>
                                 </div>
 
                                 {/* Action Button */}
                                 <Link href="/login" className="w-full py-3.5 bg-green-600 text-white md:bg-white md:text-gray-700 font-bold rounded-xl border-2 border-green-600 md:border-gray-100 group-hover:border-green-600 group-hover:bg-green-600 group-hover:text-white transition-all duration-300 flex items-center justify-center gap-2 text-sm">
-                                    <span>Login to Contact</span>
+                                    <span>{t("listing.loginContact")}</span>
                                     <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                                 </Link>
                             </div>
@@ -161,13 +169,13 @@ export default function SellersPage() {
                         <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
                             <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </div>
-                        <h3 className="text-xl font-bold text-gray-900">No sellers found</h3>
-                        <p className="text-gray-500">Try adjusting your filters or search terms.</p>
+                        <h3 className="text-xl font-bold text-gray-900">{t("listing.noSellers")}</h3>
+                        <p className="text-gray-500">{t("listing.adjustFilters")}</p>
                         <button
                             onClick={() => { setActiveFilter("All"); setSearchQuery(""); }}
                             className="mt-4 text-green-600 font-bold hover:underline"
                         >
-                            Reset Filters
+                            {t("listing.resetFilters")}
                         </button>
                     </div>
                 )}
@@ -181,22 +189,22 @@ export default function SellersPage() {
                             <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-green-600">
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                             </div>
-                            <h3 className="font-bold text-xl text-gray-900 mb-2">100% Verified Farmers</h3>
-                            <p className="text-gray-500">Every seller on our platform is verified through KYC and land documents.</p>
+                            <h3 className="font-bold text-xl text-gray-900 mb-2">{t("trust.verifiedFarmers")}</h3>
+                            <p className="text-gray-500">{t("trust.verifiedFarmersDesc")}</p>
                         </div>
                         <div className="p-6">
                             <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-green-600">
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                             </div>
-                            <h3 className="font-bold text-xl text-gray-900 mb-2">Fair Price Guarantee</h3>
-                            <p className="text-gray-500">Transparent pricing based on real-time Mandi rates and quality.</p>
+                            <h3 className="font-bold text-xl text-gray-900 mb-2">{t("trust.fairPrice")}</h3>
+                            <p className="text-gray-500">{t("trust.fairPriceDesc")}</p>
                         </div>
                         <div className="p-6">
                             <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-green-600">
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             </div>
-                            <h3 className="font-bold text-xl text-gray-900 mb-2">Direct Connection</h3>
-                            <p className="text-gray-500">Connect, chat, and negotiate directly with the farmer. No commission agents.</p>
+                            <h3 className="font-bold text-xl text-gray-900 mb-2">{t("trust.directConn")}</h3>
+                            <p className="text-gray-500">{t("trust.directConnDesc")}</p>
                         </div>
                     </div>
                 </div>

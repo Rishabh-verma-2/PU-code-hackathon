@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { useLanguage } from "@/context/LanguageContext";
 
 // Data for the commodities
 const COMMODITIES = [
@@ -30,15 +31,17 @@ const COMMODITIES = [
 ];
 
 const PopularCommodities = () => {
+    const { t } = useLanguage();
+
     return (
         <section className="py-4 bg-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Section Header */}
             <div className="mb-10 text-center sm:text-left">
                 <h2 className="text-3xl font-extrabold text-green-950 mb-2">
-                    Popular Commodities Today
+                    {t("pop.title")}
                 </h2>
                 <p className="text-gray-600 font-medium text-lg">
-                    Explore price trends for commonly traded crops
+                    {t("pop.subtitle")}
                 </p>
             </div>
 
@@ -53,7 +56,7 @@ const PopularCommodities = () => {
                                 {category.category}
                             </h3>
                             <Link href={`/market-prices?category=${category.category.toLowerCase()}`} className="text-green-600 font-bold text-sm hover:underline flex items-center gap-1 transition-all hover:translate-x-1">
-                                View All <span className="text-lg">→</span>
+                                {t("hero.viewAll")} <span className="text-lg">→</span>
                             </Link>
                         </div>
 
@@ -62,7 +65,7 @@ const PopularCommodities = () => {
                             {category.items.map((item, itemIndex) => (
                                 <div
                                     key={itemIndex}
-                                    className="min-w-[200px] w-[200px] sm:w-auto snap-start bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group flex-shrink-0"
+                                    className="min-w-[200px] w-[200px] sm:w-auto snap-start bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group shrink-0"
                                     onClick={() => console.log(`Clicked on ${item.name}`)}
                                 >
                                     <div className={`h-28 ${item.color} rounded-t-2xl relative overflow-hidden group-hover:opacity-90 transition-opacity`}>
@@ -96,7 +99,7 @@ const PopularCommodities = () => {
                                             )}
                                         </div>
 
-                                        <p className="text-gray-500 text-sm font-medium mb-1">Avg. Price</p>
+                                        <p className="text-gray-500 text-sm font-medium mb-1">{t("pop.avgPrice")}</p>
                                         <p className="text-gray-900 font-extrabold text-lg">
                                             {item.price}
                                         </p>

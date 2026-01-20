@@ -22,7 +22,7 @@ export default function WeatherModal({ isOpen, onClose }: WeatherModalProps) {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
             <div className="bg-white w-full max-w-[320px] rounded-3xl overflow-hidden shadow-2xl scale-100 animate-in zoom-in-95 duration-200">
                 {/* Header */}
-                <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-4 text-white relative">
+                <div className="bg-linear-to-br from-blue-500 to-blue-600 p-4 text-white relative">
                     <button
                         onClick={onClose}
                         className="absolute top-3 right-3 p-1.5 bg-white/20 hover:bg-white/30 rounded-full transition-colors"

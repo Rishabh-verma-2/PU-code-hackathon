@@ -1,38 +1,42 @@
+"use client";
 
 import { UserPlus, Sprout, Handshake, IndianRupee, Truck, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function HowItWorks() {
+    const { t } = useLanguage();
+
     const steps = [
         {
             icon: <UserPlus className="w-8 h-8 text-green-600" />,
-            title: "1. Create Account",
-            description: "Sign up as a Farmer or Buyer. Verify your identity securely with OTP and start your journey."
+            title: t("hiw.step1.title"),
+            description: t("hiw.step1.desc")
         },
         {
             icon: <Sprout className="w-8 h-8 text-green-600" />,
-            title: "2. List or Browse Crops",
-            description: "Farmers list their harvest with photos & prices. Buyers browse listings filtered by location & quality."
+            title: t("hiw.step2.title"),
+            description: t("hiw.step2.desc")
         },
         {
             icon: <Handshake className="w-8 h-8 text-green-600" />,
-            title: "3. Negotiate & Deal",
-            description: "Connect directly. Use our secure chat and automated negotiation tools to agree on a fair price."
+            title: t("hiw.step3.title"),
+            description: t("hiw.step3.desc")
         },
         {
             icon: <ShieldCheck className="w-8 h-8 text-green-600" />,
-            title: "4. Secure Payment",
-            description: "Payments are held in Escrow until the deal is verified. Total safety for both parties."
+            title: t("hiw.step4.title"),
+            description: t("hiw.step4.desc")
         },
         {
             icon: <Truck className="w-8 h-8 text-green-600" />,
-            title: "5. Logistics & Delivery",
-            description: "Book transport directly through our platform. Track your shipment in real-time until delivery."
+            title: t("hiw.step5.title"),
+            description: t("hiw.step5.desc")
         },
         {
             icon: <IndianRupee className="w-8 h-8 text-green-600" />,
-            title: "6. Get Paid",
-            description: "Funds are released correctly to the farmer's wallet instantly after successful delivery verification."
+            title: t("hiw.step6.title"),
+            description: t("hiw.step6.desc")
         }
     ];
 
@@ -41,9 +45,9 @@ export default function HowItWorks() {
             <div className="max-w-4xl mx-auto space-y-12 text-center">
                 {/* Header */}
                 <div className="space-y-4">
-                    <h1 className="text-4xl md:text-5xl font-black text-green-900">How SmartFasal Works</h1>
+                    <h1 className="text-4xl md:text-5xl font-black text-green-900">{t("hiw.title")}</h1>
                     <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                        We bridge the gap between farmers and buyers, ensuring fair prices, transparency, and seamless execution.
+                        {t("hiw.subtitle")}
                     </p>
                 </div>
 
@@ -63,12 +67,12 @@ export default function HowItWorks() {
                 {/* CTA */}
                 <div className="bg-green-900 text-white p-12 rounded-3xl mt-16 shadow-xl relative overflow-hidden">
                     <div className="relative z-10">
-                        <h2 className="text-3xl font-bold mb-4">Ready to get started?</h2>
+                        <h2 className="text-3xl font-bold mb-4">{t("hiw.cta.title")}</h2>
                         <p className="text-green-100 mb-8 max-w-xl mx-auto">
-                            Join thousands of Indian farmers and buyers revolutionizing agriculture trading today.
+                            {t("hiw.cta.subtitle")}
                         </p>
                         <Link href="/signup" className="inline-block bg-white text-green-900 px-8 py-3.5 rounded-full font-bold hover:bg-green-50 transition-colors shadow-lg">
-                            Join SmartFasal Now
+                            {t("hiw.cta.button")}
                         </Link>
                     </div>
                     {/* Decorative */}

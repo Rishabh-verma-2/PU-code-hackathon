@@ -97,13 +97,13 @@ export default function BuyerSidebar({ isOpen, onClose }: SidebarProps) {
         <>
             {/* Backdrop */}
             <div
-                className={`fixed inset-0 bg-black/50 z-[60] transition-opacity duration-300 md:hidden ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+                className={`fixed inset-0 bg-black/50 z-60 transition-opacity duration-300 md:hidden ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                 onClick={onClose}
             />
 
             {/* Sidebar Drawer Container - Fixed on Desktop, Slide-over on Mobile */}
             <div
-                className={`fixed inset-y-0 left-0 w-72 bg-white z-[70] transform transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none md:translate-x-0 md:static md:z-0 flex flex-col border-r border-gray-100 ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
+                className={`fixed inset-y-0 left-0 w-72 bg-white z-70 transform transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none md:translate-x-0 md:static md:z-0 flex flex-col border-r border-gray-100 ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
             >
                 {/* Header */}
                 <div className="h-20 flex items-center justify-between px-6 border-b border-gray-100">
@@ -111,7 +111,7 @@ export default function BuyerSidebar({ isOpen, onClose }: SidebarProps) {
                         <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
                             <Sprout className="w-5 h-5" />
                         </div>
-                        <span className="text-xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-800">
+                        <span className="text-xl font-black tracking-tight text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-blue-800">
                             SmartFasal
                         </span>
                     </div>

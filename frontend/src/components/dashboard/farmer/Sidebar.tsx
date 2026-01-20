@@ -18,12 +18,15 @@ import {
     X
 } from "lucide-react";
 
+import { useLanguage } from "@/context/LanguageContext";
+
 interface SidebarProps {
     isOpen: boolean;
     onClose: () => void;
 }
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+    const { t } = useLanguage();
     const pathname = usePathname();
     const router = useRouter();
 
@@ -42,18 +45,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     }, [isOpen]);
 
     const menuItems = [
-        { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
-        { label: "Market Prices", icon: TrendingUp, path: "/dashboard/prices" },
-        { label: "My Listings", icon: Sprout, path: "/dashboard/listings" },
-        { label: "Orders", icon: Package, path: "/dashboard/orders" },
-        { label: "Transport", icon: Truck, path: "/dashboard/transport" },
-        { label: "Payments & Earnings", icon: Wallet, path: "/dashboard/payments" },
+        { label: t("dash.nav.dashboard"), icon: LayoutDashboard, path: "/dashboard" },
+        { label: t("dash.nav.marketPrices"), icon: TrendingUp, path: "/dashboard/prices" },
+        { label: t("dash.nav.myListings"), icon: Sprout, path: "/dashboard/listings" },
+        { label: t("dash.nav.orders"), icon: Package, path: "/dashboard/orders" },
+        { label: t("dash.nav.transport"), icon: Truck, path: "/dashboard/transport" },
+        { label: t("dash.nav.payments"), icon: Wallet, path: "/dashboard/payments" },
     ];
 
     const bottomItems = [
-        { label: "Settings", icon: Settings, path: "/dashboard/settings" },
-        { label: "Profile", icon: User, path: "/dashboard/profile" },
-        { label: "Help & Support", icon: HelpCircle, path: "/dashboard/support" },
+        { label: t("dash.nav.settings"), icon: Settings, path: "/dashboard/settings" },
+        { label: t("dash.nav.profile"), icon: User, path: "/dashboard/profile" },
+        { label: t("dash.nav.support"), icon: HelpCircle, path: "/dashboard/support" },
     ];
 
     const isActive = (path: string) => {
@@ -68,14 +71,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <>
             {/* Backdrop */}
             <div
-                className={`fixed inset-0 bg-black/50 z-[60] transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+                className={`fixed inset-0 bg-black/50 z-60 transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                     }`}
                 onClick={onClose}
             />
 
             {/* Sidebar Drawer */}
             <div
-                className={`fixed inset-y-0 left-0 w-72 bg-white z-[70] transform transition-transform duration-300 ease-in-out shadow-2xl flex flex-col ${isOpen ? "translate-x-0" : "-translate-x-full"
+                className={`fixed inset-y-0 left-0 w-72 bg-white z-70 transform transition-transform duration-300 ease-in-out shadow-2xl flex flex-col ${isOpen ? "translate-x-0" : "-translate-x-full"
                     }`}
             >
                 {/* Header */}
@@ -84,7 +87,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center text-green-600">
                             <Sprout className="w-5 h-5" />
                         </div>
-                        <span className="text-xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-green-800">
+                        <span className="text-xl font-black tracking-tight text-transparent bg-clip-text bg-linear-to-r from-green-600 to-green-800">
                             SmartFasal
                         </span>
                     </div>
@@ -100,7 +103,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <div className="flex-1 overflow-y-auto py-6 px-4 space-y-8">
                     {/* Main Menu */}
                     <div className="space-y-1">
-                        <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Menu</p>
+                        <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{t("dash.nav.menu")}</p>
                         {menuItems.map((item) => {
                             const active = isActive(item.path);
                             const Icon = item.icon;
@@ -123,7 +126,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
                     {/* Bottom Menu */}
                     <div className="space-y-1">
-                        <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">General</p>
+                        <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{t("dash.nav.general")}</p>
                         {bottomItems.map((item) => {
                             const active = isActive(item.path);
                             const Icon = item.icon;
@@ -160,7 +163,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 font-bold transition-colors"
                     >
                         <LogOut className="w-5 h-5" />
-                        <span>Logout</span>
+                        <span>{t("dash.nav.logout")}</span>
                     </button>
                 </div>
             </div>
