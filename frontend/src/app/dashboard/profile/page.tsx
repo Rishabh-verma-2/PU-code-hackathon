@@ -25,12 +25,16 @@ import {
     ArrowLeft
 } from "lucide-react";
 
+import { listingService } from "@/services/listingService";
+
 export default function ProfilePage() {
     const router = useRouter();
     const { t } = useLanguage();
     const [isListingsModalOpen, setIsListingsModalOpen] = useState(false);
     const [isEarningsModalOpen, setIsEarningsModalOpen] = useState(false);
     const [user, setUser] = useState<any>(null);
+    const [activeListings, setActiveListings] = useState<any[]>([]);
+    const [isLoadingListings, setIsLoadingListings] = useState(true);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -41,15 +45,24 @@ export default function ProfilePage() {
                 if (stored) setUser(JSON.parse(stored));
             }
         };
-        fetchUser();
-    }, []);
 
-    // Mock Active Listings Data
-    const activeListings = [
-        { id: 1, crop: "Wheat (Sharbati)", price: "₹2,400/qtl", date: "Listed 2 days ago", image: "🌾" },
-        { id: 2, crop: "Basmati Rice", price: "₹3,800/qtl", date: "Listed 5 days ago", image: "🍚" },
-        { id: 3, crop: "Fresh Tomatoes", price: "₹1,200/qtl", date: "Listed 1 week ago", image: "🍅" },
-    ];
+        const fetchListings = async () => {
+            try {
+                const response = await listingService.getMyListings();
+                if (response.success && Array.isArray(response.data)) {
+                    const active = response.data.filter((l: any) => l.status === 'available');
+                    setActiveListings(active);
+                }
+            } catch (error) {
+                console.error("Failed to fetch listings", error);
+            } finally {
+                setIsLoadingListings(false);
+            }
+        };
+
+        fetchUser();
+        fetchListings();
+    }, []);
 
     if (!user) return <div className="p-10 text-center">{t("profile.loading")}</div>;
 
@@ -75,11 +88,19 @@ export default function ProfilePage() {
                                 user.name?.charAt(0).toUpperCase() || "F"
                             )}
                         </div>
+<<<<<<< HEAD
                         <div className="absolute -bottom-2 -right-2 bg-white p-1.5 rounded-full shadow-lg">
                             <div className="bg-linear-to-br from-green-500 to-emerald-600 text-white p-1.5 rounded-full">
                                 <Check className="w-4 h-4 stroke-4" />
+=======
+                        {user.isVerified && user.kycDetails?.aadharNumber && user.bankDetails?.accountNumber && (
+                            <div className="absolute -bottom-2 -right-2 bg-white p-1.5 rounded-full shadow-lg">
+                                <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-1.5 rounded-full">
+                                    <Check className="w-4 h-4 stroke-[4]" />
+                                </div>
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     <div className="flex-1 text-center md:text-left space-y-2">
@@ -155,8 +176,13 @@ export default function ProfilePage() {
                     >
                         <div className="relative z-10 flex items-center justify-between">
                             <div>
+<<<<<<< HEAD
                                 <h3 className="text-2xl font-black mb-1">{t("profile.activeListings")}</h3>
                                 <p className="text-green-100 font-medium">{t("profile.activeListingsDesc", { count: 3 })}</p>
+=======
+                                <h3 className="text-2xl font-black mb-1">My Active Listings</h3>
+                                <p className="text-green-100 font-medium">Currently selling {activeListings.length} crops on the marketplace</p>
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                             </div>
                             <div className="p-4 bg-white/20 backdrop-blur-sm rounded-full group-hover:bg-white group-hover:text-green-600 transition-colors">
                                 <ArrowRight className="w-6 h-6" />
@@ -286,20 +312,30 @@ export default function ProfilePage() {
                         </div>
 
                         <div className="grid sm:grid-cols-2 gap-4">
-                            {activeListings.map((item) => (
-                                <div key={item.id} className="p-4 border border-gray-200 rounded-2xl flex items-center gap-4 hover:border-green-300 hover:bg-green-50/50 transition-all cursor-pointer group">
-                                    <div className="w-16 h-16 bg-white rounded-xl shadow-sm text-3xl flex items-center justify-center border border-gray-100 group-hover:scale-110 transition-transform">
-                                        {item.image}
+                            {isLoadingListings ? (
+                                <div className="col-span-2 text-center py-8 text-gray-500">Loading listings...</div>
+                            ) : activeListings.length === 0 ? (
+                                <div className="col-span-2 text-center py-8 text-gray-500">No active listings found.</div>
+                            ) : (
+                                activeListings.map((item) => (
+                                    <div key={item._id} className="p-4 border border-gray-200 rounded-2xl flex items-center gap-4 hover:border-green-300 hover:bg-green-50/50 transition-all cursor-pointer group">
+                                        <div className="w-16 h-16 bg-white rounded-xl shadow-sm text-3xl flex items-center justify-center border border-gray-100 overflow-hidden group-hover:scale-110 transition-transform">
+                                            {item.images && item.images.length > 0 ? (
+                                                <img src={item.images[0]} alt={item.commodity} className="w-full h-full object-cover" />
+                                            ) : (
+                                                <span>🌾</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-gray-900">{item.commodity} <span className="text-xs font-normal text-gray-500">({item.variety})</span></h4>
+                                            <p className="text-green-600 font-black">₹{item.pricePerUnit}/{item.unit}</p>
+                                            <p className="text-xs text-gray-400 font-bold mt-1 flex items-center gap-1">
+                                                <Clock className="w-3 h-3" /> {new Date(item.createdAt).toLocaleDateString()}
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <h4 className="font-bold text-gray-900">{item.crop}</h4>
-                                        <p className="text-green-600 font-black">{item.price}</p>
-                                        <p className="text-xs text-gray-400 font-bold mt-1 flex items-center gap-1">
-                                            <Clock className="w-3 h-3" /> {item.date}
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
+                                ))
+                            )}
                         </div>
 
                         <div className="mt-8 flex justify-end">

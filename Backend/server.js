@@ -24,7 +24,11 @@ app.use("/api/mandi", require("./routes/mandiRoutes"));
 app.use("/api/listings", require("./routes/farmer/listingRoutes"));
 app.use("/api/orders", require("./routes/farmer/orderRoutes"));
 app.use("/api/weather", require("./routes/weatherRoutes"));
+<<<<<<< HEAD
 app.use("/api/ai", require("./routes/aiRoutes"));
+=======
+app.use("/api/commodities", require("./routes/commodityRoutes"));
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
 
 // Cron Job for Auto-Updates (Every 1 Hour)
 const cron = require("node-cron");

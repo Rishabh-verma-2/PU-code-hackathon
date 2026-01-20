@@ -69,7 +69,7 @@ export default function PriceTicker() {
     if (commodities.length === 0) return null; // Don't show empty ticker
 
     return (
-        <div className="w-full bg-green-950 border-b border-green-800/30 overflow-hidden py-1 flex items-center relative select-none">
+        <div className="w-full bg-green-950 border-b border-green-800/30 overflow-hidden h-10 flex items-center relative select-none">
             {/* Glossy overlay effect */}
             <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/5 to-transparent pointer-events-none"></div>
 

@@ -9,10 +9,11 @@ const listingSchema = new mongoose.Schema(
         },
 
         // Crop Details
+        // Crop Details
         commodity: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "Commodity",
-            required: true
+            type: String, // Storing name directly from Mandi DB
+            required: true,
+            trim: true
         },
 
         // e.g. "Sharbati", "Basmati", "Lokwan"

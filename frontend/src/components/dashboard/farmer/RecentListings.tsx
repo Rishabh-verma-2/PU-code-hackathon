@@ -7,11 +7,7 @@ import axios from "axios";
 
 interface Listing {
     _id: string;
-    commodity: {
-        _id: string;
-        name: string;
-        image: string;
-    };
+    commodity: string; // Changed to string
     variety: string;
     pricePerUnit: number;
     unit: string;
@@ -19,6 +15,7 @@ interface Listing {
     status: string;
     location: string;
     createdAt: string;
+    images: string[];
 }
 
 export default function RecentListings() {
@@ -31,7 +28,7 @@ export default function RecentListings() {
                 const token = localStorage.getItem("token");
                 if (!token) return;
 
-                const response = await axios.get("http://127.0.0.1:5000/api/listings/my-listings", {
+                const response = await axios.get("http://localhost:5000/api/listings/my-listings", {
                     headers: { Authorization: `Bearer ${token}` }
                 });
 
@@ -83,11 +80,11 @@ export default function RecentListings() {
                     </div>
                 ) : (
                     listings.slice(0, 5).map((item) => (
-                        <div key={item._id} className="min-w-[calc(50%_-_0.5rem)] max-w-[calc(50%_-_0.5rem)] md:min-w-[320px] md:max-w-none flex-none snap-start bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
+                        <Link href={`/dashboard/listings/${item._id}`} key={item._id} className="min-w-[calc(50%_-_0.5rem)] max-w-[calc(50%_-_0.5rem)] md:min-w-[320px] md:max-w-none flex-none snap-start bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group block">
                             {/* Image Section */}
                             <div className="relative aspect-[4/3] w-full bg-gray-100">
-                                {item.commodity?.image ? (
-                                    <img src={item.commodity.image} alt={item.commodity.name} className="w-full h-full object-cover" />
+                                {item.images && item.images.length > 0 ? (
+                                    <img src={item.images[0]} alt={item.variety} className="w-full h-full object-cover" />
                                 ) : (
                                     <div className="w-full h-full bg-green-50 flex items-center justify-center text-4xl">
                                         🌾
@@ -119,7 +116,7 @@ export default function RecentListings() {
 
                                 {/* Title */}
                                 <h3 className="text-sm font-bold text-gray-800 line-clamp-2 min-h-[40px] leading-tight">
-                                    {item.variety} {item.commodity?.name || 'Crop'}
+                                    {item.variety} {item.commodity}
                                 </h3>
 
                                 {/* Price */}
@@ -133,7 +130,7 @@ export default function RecentListings() {
                                     <span className="text-[10px] line-clamp-1">{item.location}</span>
                                 </div>
                             </div>
-                        </div>
+                        </Link>
                     ))
                 )}
             </div>

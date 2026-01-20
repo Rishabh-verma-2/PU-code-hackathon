@@ -1,41 +1,96 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, MapPin, Star, ShieldCheck, Truck, Scale, Calendar, Award, ShoppingCart, TrendingUp, Zap, Clock } from "lucide-react";
-import { ALL_LISTINGS } from "@/lib/mockData";
+import { listingService } from "@/services/listingService";
+import { formatDistanceToNow } from "date-fns";
 import PriceTrendModal from "@/components/dashboard/buyer/PriceTrendModal";
 import { useCart } from "@/context/CartContext";
 
-export default function ListingDetailsPage({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = use(params);
+export default function ListingDetailsPage() {
+    const params = useParams();
+    const id = params?.id as string;
     const router = useRouter();
     const [isTrendModalOpen, setIsTrendModalOpen] = useState(false);
     const { addToCart } = useCart();
+    const [listing, setListing] = useState<any>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const listingId = parseInt(id);
-    const listing = ALL_LISTINGS.find((l) => l.id === listingId);
+    useEffect(() => {
+        const fetchListing = async () => {
+            try {
+                const response = await listingService.getListingById(id);
+                // Check multiple possible response structures to be safe
+                const listingData = response.data || response.listing || response;
+
+                if (listingData) {
+                    setListing({
+                        id: listingData._id,
+                        name: listingData.commodity,
+                        variety: listingData.variety,
+                        price: listingData.pricePerUnit,
+                        unit: listingData.unit,
+                        quantity: listingData.quantity,
+                        seller: listingData.farmer?.name || "Verified Farmer",
+                        location: listingData.location || "Location not specified",
+                        state: listingData.farmer?.location?.state || "India", // Fallback state
+                        category: listingData.category || "Vegetables",
+                        image: listingData.images?.[0] || "/placeholder-crop.jpg",
+                        description: listingData.description || "No description available.",
+                        harvestDate: listingData.harvestDate ? new Date(listingData.harvestDate).toLocaleDateString() : "Not specified",
+                        shelfLife: listingData.shelfLife ? `${listingData.shelfLife} Days` : "Not specified",
+                        postedAt: listingData.createdAt ? formatDistanceToNow(new Date(listingData.createdAt), { addSuffix: true }) : "Recently",
+                        status: "Active", // Default
+                        rating: "4.8", // Mock rating for now as it might not be in the Listing object
+                        distance: "12", // Mock distance
+                        verified: listingData.farmer?.isVerified || false
+                    });
+                }
+            } catch (error) {
+                console.error("Failed to load listing details", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        if (id) {
+            fetchListing();
+        }
+    }, [id]);
+
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center h-screen pb-20">
+                <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+        );
+    }
 
     if (!listing) {
         return (
-            <div className="p-6 text-center">
+            <div className="p-6 text-center pt-20">
                 <h1 className="text-2xl font-bold text-gray-800">Listing Not Found</h1>
-                <Link href="/dashboard/buyer/listings" className="text-blue-600 hover:underline mt-4 block">
+                <p className="text-gray-500 mt-2">The listing you are looking for does not exist or has been removed.</p>
+                <Link href="/dashboard/buyer/listings" className="text-blue-600 hover:underline mt-6 inline-block font-medium">
                     ← Back to Listings
                 </Link>
             </div>
         );
     }
 
-    // Mock trend data for modal
+    // Mock trend data for modal (using real price)
     const trendData = {
         name: `${listing.variety} ${listing.name}`,
-        price: listing.price,
+        price: String(listing.price || 0),
         unit: listing.unit,
         trend: 'up' as const,
-        updatedAt: 'Just now'
+        updatedAt: 'Just now',
+        location: listing.location,
+        state: listing.state,
+        category: listing.category
     };
 
     return (
@@ -48,7 +103,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Left Column: Images */}
                 <div className="space-y-4">
-                    <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                    <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-gray-50">
                         <Image
                             src={listing.image}
                             alt={listing.name}
@@ -76,7 +131,7 @@ export default function ListingDetailsPage({ params }: { params: Promise<{ id: s
                                 <p className="text-gray-500 mt-1 flex items-center gap-1">
                                     <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide">{listing.category}</span>
                                     <span>•</span>
-                                    <span>Posted on {listing.postedAt}</span>
+                                    <span>Posted {listing.postedAt}</span>
                                 </p>
                             </div>
                         </div>

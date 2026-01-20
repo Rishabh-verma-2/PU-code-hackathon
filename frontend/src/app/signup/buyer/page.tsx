@@ -50,11 +50,13 @@ export default function BuyerSignupPage() {
 
                 const data = await mandiService.getFilterOptions(filters);
                 if (data && data.filters) {
-                    setFilterOptions({
-                        states: data.filters.states.filter(s => s !== "All"),
-                        districts: data.filters.districts.filter(d => d !== "All"),
+                    setFilterOptions(prev => ({
+                        states: (prev.states.length > 0 && selectedState)
+                            ? prev.states
+                            : data.filters.states.filter((s: string) => s !== "All"),
+                        districts: data.filters.districts.filter((d: string) => d !== "All"),
                         mandis: data.filters.mandis // Not used but kept for type safety
-                    });
+                    }));
                 }
             } catch (err) {
                 console.error("Failed to load location filters", err);
@@ -145,7 +147,7 @@ export default function BuyerSignupPage() {
 
             // Redirect to dashboard
             setTimeout(() => {
-                router.push("/dashboard");
+                router.push("/dashboard/buyer");
             }, 1000);
 
         } catch (error: any) {
@@ -299,19 +301,22 @@ export default function BuyerSignupPage() {
 
                         {/* Buyer Details */}
                         <div>
+<<<<<<< HEAD
                             <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.buyerType")}</label>
                             <select
+=======
+                            <div className="mb-1.5 ml-1">
+                                {/* Label handled by CustomSelect or outer div if needed, but CustomSelect has its own label prop */}
+                            </div>
+                            <CustomSelect
+                                label="Buyer Type"
+                                placeholder="Select Buyer Type"
+                                options={["Trader", "Wholesaler", "Retailer", "Processor"]}
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                                 value={buyerType}
-                                onChange={(e) => setBuyerType(e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium"
-                                required
-                            >
-                                <option value="" disabled>Select Buyer Type</option>
-                                <option value="Trader">Trader</option>
-                                <option value="Wholesaler">Wholesaler</option>
-                                <option value="Retailer">Retailer</option>
-                                <option value="Processor">Processor</option>
-                            </select>
+                                onChange={(val) => setBuyerType(val)}
+                                color="blue"
+                            />
                         </div>
 
                         {/* Location */}

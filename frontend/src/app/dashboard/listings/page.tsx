@@ -1,144 +1,93 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+<<<<<<< HEAD
 import { useLanguage } from "@/context/LanguageContext";
+=======
+import { useRouter } from "next/navigation";
+import { listingService } from "@/services/listingService";
+import { authService } from "@/services/authService";
+import { mandiService } from "@/services/mandiService";
+import axios from "axios";
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
 
 // Types
 interface Listing {
-    id: number;
-    name: string;
+    _id: string;
+    farmer: string;
+    commodity: string; // Changed to string
     variety: string;
-    price: string;
-    unit: string;
     quantity: number;
-    status: 'Active' | 'Low Stock' | 'Sold Out';
-    imageColor: string;
-    icon: string;
+    pricePerUnit: number;
+    unit: string;
+    location: string;
     description?: string;
-    harvestDate?: string;
-    image?: string;
-    listedDate?: string;
+    qualityGrade: string;
+    images: string[];
+    status: 'available' | 'matched' | 'sold';
+    isActive: boolean;
+    createdAt: string;
 }
 
-// Mock Initial Data
-const INITIAL_LISTINGS: Listing[] = [
-    {
-        id: 1,
-        name: "Sharbati Wheat",
-        variety: "Premium Grade A",
-        price: "2,450",
-        unit: "quintal",
-        quantity: 50,
-        status: "Active",
-        imageColor: "bg-amber-100 text-amber-700",
-        icon: "🌾",
-        description: "High quality Sharbati wheat, golden grain, freshly harvested. Best for chapati making.",
-        harvestDate: "2025-01-10",
-        image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&q=80&w=400",
-        listedDate: "12 Jan 2025"
-    },
-    {
-        id: 2,
-        name: "Basmati Rice",
-        variety: "1121 Steam",
-        price: "3,800",
-        unit: "quintal",
-        quantity: 12,
-        status: "Low Stock",
-        imageColor: "bg-emerald-100 text-emerald-700",
-        icon: "🍚",
-        description: "Long grain 1121 steam rice. Aged for 1 year for best aroma and taste.",
-        harvestDate: "2024-11-20",
-        image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=400",
-        listedDate: "10 Jan 2025"
-    },
-    {
-        id: 3,
-        name: "Red Onion",
-        variety: "Nashik Red",
-        price: "2,200",
-        unit: "quintal",
-        quantity: 85,
-        status: "Active",
-        imageColor: "bg-purple-100 text-purple-700",
-        icon: "🧅",
-        description: "Fresh Nashik Red Onions, medium size, dry and cured. Long shelf life.",
-        harvestDate: "2025-01-08",
-        image: "https://images.unsplash.com/photo-1620574387735-3624d75b2dbc?auto=format&fit=crop&q=80&w=400",
-        listedDate: "08 Jan 2025"
-    }
-];
-
 export default function ManageListingsPage() {
+<<<<<<< HEAD
     const { t } = useLanguage();
     const [listings, setListings] = useState<Listing[]>(INITIAL_LISTINGS);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingListing, setEditingListing] = useState<Listing | null>(null);
+=======
+    const router = useRouter();
+    const [listings, setListings] = useState<Listing[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState("All");
 
-    const [deleteConfirmation, setDeleteConfirmation] = useState<number | null>(null);
+    const [deleteConfirmation, setDeleteConfirmation] = useState<string | null>(null);
 
-    // Form State (could be separate component, but keeping here for simplicity)
-    const [formData, setFormData] = useState<Partial<Listing>>({});
+    // Initial Fetch
+    useEffect(() => {
+        fetchData();
+        // Commodity fetching is now handled inside the modal
+    }, []);
+
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const data = await listingService.getMyListings();
+            if (data.success) {
+                setListings(data.data);
+            }
+        } catch (err: any) {
+            setError(err.message || "Failed to load listings");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     // Handlers
-    const handleAddNew = () => {
-        setEditingListing(null);
-        setFormData({
-            name: "",
-            variety: "",
-            price: "",
-            unit: "quintal",
-            quantity: 0,
-            status: "Active",
-            imageColor: "bg-green-100 text-green-700",
-            icon: "🌾",
-            description: "",
-            harvestDate: ""
-        });
-        setIsModalOpen(true);
-    };
-
-    const handleEdit = (listing: Listing) => {
-        setEditingListing(listing);
-        setFormData({ ...listing });
-        setIsModalOpen(true);
-    };
-
-    const handleDelete = (id: number) => {
+    const handleDelete = (id: string) => {
         setDeleteConfirmation(id);
     };
 
-    const confirmDelete = () => {
-        if (deleteConfirmation) {
-            setListings(listings.filter(l => l.id !== deleteConfirmation));
+    const confirmDelete = async () => {
+        if (!deleteConfirmation) return;
+        try {
+            await listingService.deleteListing(deleteConfirmation);
+            setListings(listings.filter(l => l._id !== deleteConfirmation));
             setDeleteConfirmation(null);
+        } catch (err: any) {
+            alert(err.message || "Failed to delete");
         }
-    };
-
-    const handleSave = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (editingListing) {
-            // Update existing
-            setListings(listings.map(l => l.id === editingListing.id ? { ...l, ...formData } as Listing : l));
-        } else {
-            // Add new
-            const newListing = {
-                ...formData,
-                id: Date.now(), // simple ID generation
-            } as Listing;
-            setListings([newListing, ...listings]);
-        }
-        setIsModalOpen(false);
     };
 
     const filteredListings = listings.filter(l => {
-        const matchesSearch = l.name.toLowerCase().includes(searchQuery.toLowerCase()) || l.variety.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesStatus = statusFilter === "All" || l.status === statusFilter;
-        return matchesSearch && matchesStatus;
+        const varietyMatch = l.variety?.toLowerCase().includes(searchQuery.toLowerCase());
+        const commodityMatch = l.commodity?.toLowerCase().includes(searchQuery.toLowerCase()); // String check
+        return varietyMatch || commodityMatch;
     });
 
     const getStatusLabel = (status: string) => {
@@ -164,11 +113,12 @@ export default function ManageListingsPage() {
                     </div>
                 </div>
 
-                <button
-                    onClick={handleAddNew}
+                <Link
+                    href="/dashboard/listings/add"
                     className="bg-[#00b207] hover:bg-[#009906] text-white px-6 py-2.5 rounded-lg font-bold flex items-center gap-2 transition-all shadow-sm hover:shadow-md"
                 >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
+<<<<<<< HEAD
                     {t("listings.addNew")}
                 </button>
             </div>
@@ -369,9 +319,86 @@ export default function ManageListingsPage() {
                                                 <p className="text-sm text-gray-500">{t("listings.form.uploadDesc")}</p>
                                                 <p className="text-xs text-gray-400 mt-1">{t("listings.form.uploadHint")}</p>
                                             </>
+=======
+                    Add New Listing
+                </Link>
+            </div>
+
+            {/* Content */}
+            {loading ? (
+                <div className="flex justify-center py-20">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
+                </div>
+            ) : error ? (
+                <div className="text-center py-10 text-red-500">{error}</div>
+            ) : (
+                <>
+                    {/* Listings Grid */}
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                        {filteredListings.length > 0 ? (
+                            filteredListings.map(listing => (
+                                <div
+                                    key={listing._id}
+                                    onClick={() => router.push(`/dashboard/listings/${listing._id}`)}
+                                    className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group flex flex-col cursor-pointer"
+                                >
+                                    {/* Image Section */}
+                                    <div className="relative aspect-[4/3] w-full bg-gray-100 group">
+                                        {listing.images && listing.images.length > 0 ? (
+                                            <img src={listing.images[0]} alt={listing.variety} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className={`w-full h-full bg-green-50 flex items-center justify-center text-4xl`}>
+                                                🌱
+                                            </div>
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                                         )}
+
+                                        {/* Status Badge */}
+                                        <div className={`absolute bottom-2 left-2 px-2 py-0.5 text-white text-[10px] font-bold rounded shadow-sm ${listing.status === 'available' ? 'bg-[#00b207]' : 'bg-red-500'
+                                            }`}>
+                                            {listing.status === 'available' ? 'Active' : listing.status}
+                                        </div>
+
+                                        {/* Edit/Delete Overlay */}
+                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-[2px]">
+                                            <Link
+                                                href={`/dashboard/listings/edit/${listing._id}`}
+                                                className="p-2 bg-white text-gray-700 rounded-full hover:text-green-600 hover:scale-110 transition-all shadow-lg"
+                                                title="Edit Listing"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                            </Link>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDelete(listing._id);
+                                                }}
+                                                className="p-2 bg-white text-gray-700 rounded-full hover:text-red-500 hover:scale-110 transition-all shadow-lg"
+                                                title="Delete Listing"
+                                            >
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Content Section */}
+                                    <div className="p-4 flex-1 flex flex-col">
+                                        <h3 className="text-sm font-bold text-gray-800 line-clamp-2 min-h-[40px] leading-tight mb-1">
+                                            {listing.variety} {listing.commodity || 'Unknown Crop'}
+                                        </h3>
+
+                                        <div className="mt-auto mb-2">
+                                            <span className="text-lg font-bold text-gray-900">₹ {listing.pricePerUnit} /- <span className="text-xs font-normal text-gray-500">{listing.unit}</span></span>
+                                        </div>
+
+                                        <div className="flex items-center justify-between mt-1 text-xs text-gray-500">
+                                            <span>{listing.quantity} {listing.unit} Avl.</span>
+                                            <span>{new Date(listing.createdAt).toLocaleDateString()}</span>
+                                        </div>
                                     </div>
                                 </div>
+<<<<<<< HEAD
 
                                 <div className="col-span-2">
                                     <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.cropName")}</label>
@@ -492,9 +519,20 @@ export default function ManageListingsPage() {
                                 </button>
                             </div>
                         </form>
+=======
+                            ))
+                        ) : (
+                            <div className="col-span-full py-16 flex flex-col items-center justify-center text-gray-400 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+                                <span className="text-4xl mb-4 opacity-50">🌾</span>
+                                <p className="text-lg font-medium">No listings found</p>
+                                <p className="text-sm">Add your first crop listing to start selling.</p>
+                            </div>
+                        )}
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                     </div>
-                </div>
+                </>
             )}
+
             {/* Delete Confirmation Modal */}
             {deleteConfirmation && (
                 <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
@@ -502,20 +540,33 @@ export default function ManageListingsPage() {
                         <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
                             <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         </div>
+<<<<<<< HEAD
                         <h3 className="text-xl font-bold text-gray-900 mb-2">{t("listings.deleteModal.title")}</h3>
                         <p className="text-gray-500 mb-6">{t("listings.deleteModal.desc")}</p>
+=======
+                        <h3 className="text-xl font-bold text-gray-900 mb-2">Delete Listing?</h3>
+                        <p className="text-gray-500 mb-6">Are you sure you want to delete this listing?</p>
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                         <div className="flex gap-3">
                             <button
                                 onClick={() => setDeleteConfirmation(null)}
                                 className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors"
                             >
+<<<<<<< HEAD
                                 {t("listings.deleteModal.cancel")}
+=======
+                                Cancel
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                             </button>
                             <button
                                 onClick={confirmDelete}
                                 className="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 transition-colors shadow-lg shadow-red-500/30"
                             >
+<<<<<<< HEAD
                                 {t("listings.deleteModal.confirm")}
+=======
+                                Delete
+>>>>>>> e2d5dcd9781a692709aec993e3b12777fd15b8a4
                             </button>
                         </div>
                     </div>

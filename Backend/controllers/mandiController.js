@@ -156,3 +156,17 @@ exports.getFilterOptions = async (req, res) => {
         res.status(500).json({ success: false, error: error.message });
     }
 };
+// 5. GET ALL COMMODITIES (For Dropdowns)
+exports.getMandiCommodities = async (req, res) => {
+    try {
+        const commodities = await MandiPrice.distinct("commodity");
+        res.status(200).json({
+            success: true,
+            count: commodities.length,
+            data: commodities.sort()
+        });
+    } catch (error) {
+        console.error("Error fetching mandi commodities:", error);
+        res.status(500).json({ success: false, error: error.message });
+    }
+};
