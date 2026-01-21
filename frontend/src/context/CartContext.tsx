@@ -52,7 +52,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                     cartItemId: item._id, // Cart Item ID (New field)
                     name: `${item.listing.variety || ''} ${item.listing.commodity}`,
                     price: item.listing.pricePerUnit,
-                    quantity: item.quantity,
+                    quantity: item.quantity || 1, // Default to 1 if not present
                     image: item.listing.images?.[0] || '',
                     seller: item.listing.farmer?.name || '',
                     location: item.listing.location || ''
