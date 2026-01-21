@@ -31,10 +31,10 @@ exports.getCart = async (req, res) => {
 // Add Item to Cart
 exports.addToCart = async (req, res) => {
     try {
-        const { listingId, quantity } = req.body;
+        const { listingId } = req.body;
 
-        if (!listingId || !quantity) {
-            return res.status(400).json({ success: false, message: "Listing ID and quantity are required" });
+        if (!listingId) {
+            return res.status(400).json({ success: false, message: "Listing ID is required" });
         }
 
         let cart = await Cart.findOne({ user: req.user.id });
@@ -53,11 +53,10 @@ exports.addToCart = async (req, res) => {
         const itemIndex = cart.items.findIndex(item => item.listing.toString() === listingId);
 
         if (itemIndex > -1) {
-            // Update quantity
-            cart.items[itemIndex].quantity += Number(quantity);
+            return res.status(400).json({ success: false, message: "Item already in cart" });
         } else {
-            // Add new item
-            cart.items.push({ listing: listingId, quantity: Number(quantity) });
+            // Add new item (quantity removed as per schema)
+            cart.items.push({ listing: listingId });
         }
 
         await cart.save();

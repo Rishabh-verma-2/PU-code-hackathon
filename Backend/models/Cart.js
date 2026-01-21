@@ -14,11 +14,6 @@ const cartSchema = new mongoose.Schema({
                 ref: "Listing",
                 required: true
             },
-            quantity: {
-                type: Number,
-                required: true,
-                min: 1
-            },
             addedAt: {
                 type: Date,
                 default: Date.now

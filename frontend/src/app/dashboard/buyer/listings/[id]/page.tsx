@@ -8,6 +8,7 @@ import { ArrowLeft, MapPin, Star, ShieldCheck, Truck, Scale, Calendar, Award, Sh
 import { listingService } from "@/services/listingService";
 import { formatDistanceToNow } from "date-fns";
 import PriceTrendModal from "@/components/dashboard/buyer/PriceTrendModal";
+import SellerProfileModal from "@/components/dashboard/buyer/SellerProfileModal"; // Import Modal
 import { useCart } from "@/context/CartContext";
 
 export default function ListingDetailsPage() {
@@ -15,6 +16,7 @@ export default function ListingDetailsPage() {
     const id = params?.id as string;
     const router = useRouter();
     const [isTrendModalOpen, setIsTrendModalOpen] = useState(false);
+    const [isSellerModalOpen, setIsSellerModalOpen] = useState(false); // Modal State
     const { addToCart } = useCart();
     const [listing, setListing] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -47,9 +49,10 @@ export default function ListingDetailsPage() {
                         shelfLife: listingData.shelfLife ? `${listingData.shelfLife} Days` : "Not specified",
                         postedAt: listingData.createdAt ? formatDistanceToNow(new Date(listingData.createdAt), { addSuffix: true }) : "Recently",
                         status: "Active", // Default
-                        rating: "4.8", // Mock rating for now as it might not be in the Listing object
-                        distance: "12", // Mock distance
-                        verified: listingData.farmer?.isVerified || false
+                        rating: "4.8", // Mock
+                        distance: "12", // Mock
+                        verified: listingData.farmer?.isVerified || false,
+                        rawFarmer: listingData.farmer, // Store full object for modal
                     });
                     setSelectedImage(images[0]);
                 }
@@ -208,8 +211,11 @@ export default function ListingDetailsPage() {
                         </div>
                     </div>
 
-                    {/* Seller Card */}
-                    <Link href={`/dashboard/buyer/sellers/${encodeURIComponent(listing.seller)}`} className="block bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all group cursor-pointer">
+                    {/* Seller Card - Clickable to Open Modal */}
+                    <div
+                        onClick={() => setIsSellerModalOpen(true)}
+                        className="block bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all group cursor-pointer"
+                    >
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide group-hover:text-blue-600 transition-colors">Seller Information</h3>
                             <div className="flex items-center gap-1 text-green-600 bg-green-50 px-2 py-1 rounded-lg">
@@ -218,15 +224,24 @@ export default function ListingDetailsPage() {
                             </div>
                         </div>
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                                {listing.seller.charAt(0)}
+                            <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg group-hover:bg-blue-600 group-hover:text-white transition-colors relative overflow-hidden">
+                                {listing.rawFarmer?.profilePicture ? (
+                                    <Image
+                                        src={listing.rawFarmer.profilePicture}
+                                        alt={listing.seller}
+                                        fill
+                                        className="object-cover"
+                                    />
+                                ) : (
+                                    listing.seller.charAt(0)
+                                )}
                             </div>
                             <div>
                                 <p className="font-bold text-gray-900 group-hover:text-blue-700 transition-colors">{listing.seller}</p>
                                 <div className="flex items-center gap-3 text-sm text-gray-500 mt-0.5">
                                     <span className="flex items-center gap-1">
                                         <MapPin className="w-3.5 h-3.5" />
-                                        {listing.location} ({listing.distance} km)
+                                        {listing.location}
                                     </span>
                                     <span className="flex items-center gap-1 text-yellow-500">
                                         <Star className="w-3.5 h-3.5 fill-current" />
@@ -235,7 +250,7 @@ export default function ListingDetailsPage() {
                                 </div>
                             </div>
                         </div>
-                    </Link>
+                    </div>
 
                     {/* Delivery Options */}
                     <div>
@@ -361,6 +376,13 @@ export default function ListingDetailsPage() {
                 isOpen={isTrendModalOpen}
                 onClose={() => setIsTrendModalOpen(false)}
                 crop={trendData}
+            />
+
+            {/* Seller Profile Modal */}
+            <SellerProfileModal
+                isOpen={isSellerModalOpen}
+                onClose={() => setIsSellerModalOpen(false)}
+                seller={listing.rawFarmer}
             />
         </div>
     );

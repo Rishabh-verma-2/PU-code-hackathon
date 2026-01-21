@@ -103,7 +103,7 @@ exports.getListingById = async (req, res) => {
     try {
         console.log(`Fetching listing details for ID: ${req.params.id}`);
         const listing = await Listing.findById(req.params.id)
-            .populate('farmer', 'name location isVerified rating');
+            .populate('farmer', 'name location isVerified profilePicture mobileNumber farmSize farmType farmLocation crops bankDetails.isVerified kycDetails.isVerified createdAt');
 
         if (!listing) {
             return res.status(404).json({ success: false, message: "Listing not found" });

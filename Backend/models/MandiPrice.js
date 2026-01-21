@@ -16,4 +16,7 @@ const mandiPriceSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
+// Compound index to prevent duplicates and enable efficient upserts
+mandiPriceSchema.index({ market: 1, commodity: 1, variety: 1, arrival_date: 1 }, { unique: true });
+
 module.exports = mongoose.model("MandiPrice", mandiPriceSchema);

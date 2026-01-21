@@ -20,8 +20,8 @@ export default function AvailableListings() {
                     // Map API data to ListingCard format
                     const mappedListings = response.data.map((item: any) => ({
                         id: item._id,
-                        name: item.commodity,
-                        variety: item.variety,
+                        name: (item.commodity && item.commodity !== 'undefined') ? item.commodity : 'Crop',
+                        variety: (item.variety && item.variety !== 'undefined') ? item.variety : '',
                         price: item.pricePerUnit,
                         unit: item.unit,
                         quantity: item.quantity,

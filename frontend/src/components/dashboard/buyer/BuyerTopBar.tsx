@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Bell, User, X, Menu, ShoppingCart } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 
 interface BuyerTopBarProps {
     onMenuClick?: () => void;
@@ -12,6 +13,16 @@ interface BuyerTopBarProps {
 export default function BuyerTopBar({ onMenuClick }: BuyerTopBarProps) {
     const [showNotifications, setShowNotifications] = useState(false);
     const [user, setUser] = useState<any>(null);
+    const { cartCount } = useCart();
+    const [animateCart, setAnimateCart] = useState(false);
+
+    useEffect(() => {
+        if (cartCount > 0) {
+            setAnimateCart(true);
+            const timer = setTimeout(() => setAnimateCart(false), 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [cartCount]);
 
     const notifications = [
         {
@@ -145,11 +156,14 @@ export default function BuyerTopBar({ onMenuClick }: BuyerTopBarProps) {
 
                 <Link
                     href="/dashboard/buyer/cart"
-                    className="p-1 rounded-full text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors relative"
+                    className={`p-1 rounded-full text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors relative ${animateCart ? 'animate-bounce' : ''}`}
                 >
                     <ShoppingCart className="w-6 h-6" />
-                    {/* Optional badge code if needed later */}
-                    {/* <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span> */}
+                    {cartCount > 0 && (
+                        <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full px-1 ring-2 ring-white animate-in zoom-in duration-300">
+                            {cartCount}
+                        </span>
+                    )}
                 </Link>
             </div>
         </header>

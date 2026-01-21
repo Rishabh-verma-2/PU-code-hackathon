@@ -28,7 +28,7 @@ export default function RecentListings() {
                 const token = localStorage.getItem("token");
                 if (!token) return;
 
-                const response = await axios.get("http://localhost:5000/api/listings/my-listings", {
+                const response = await axios.get("http://localhost:5001/api/listings/my-listings", {
                     headers: { Authorization: `Bearer ${token}` }
                 });
 

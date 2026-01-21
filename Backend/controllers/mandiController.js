@@ -46,13 +46,23 @@ const updateMandiData = async () => {
         console.log(`Fetched ${records.length} records. Replacing old data in DB...`);
 
         if (records.length > 0) {
-            // Strategy: Clear old data to ensure we only have "Live" status, then insert new batch.
-            // This prevents stale data from accumulating.
-            await MandiPrice.deleteMany({});
-            console.log("Old records deleted.");
+            console.log(`Preparing to upsert ${records.length} records...`);
 
-            await MandiPrice.insertMany(records);
-            console.log("New records inserted.");
+            const ops = records.map(record => ({
+                updateOne: {
+                    filter: {
+                        market: record.market,
+                        commodity: record.commodity,
+                        variety: record.variety,
+                        arrival_date: record.arrival_date
+                    },
+                    update: { $set: record },
+                    upsert: true
+                }
+            }));
+
+            const result = await MandiPrice.bulkWrite(ops);
+            console.log(`Bulk write complete. Matched: ${result.matchedCount}, Modified: ${result.modifiedCount}, Upserted: ${result.upsertedCount}`);
         }
 
         return records.length;
