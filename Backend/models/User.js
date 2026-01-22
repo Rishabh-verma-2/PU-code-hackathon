@@ -62,6 +62,13 @@ const userSchema = new mongoose.Schema(
             default: "",
         },
 
+        savedSellers: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "User"
+            }
+        ],
+
         // Verification Details
         bankDetails: {
             accountHolderName: String,

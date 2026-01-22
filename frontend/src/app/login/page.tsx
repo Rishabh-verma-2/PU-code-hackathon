@@ -9,6 +9,7 @@ import { Tractor, ShoppingCart } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function LoginPage() {
+    // Force rebuild check
     const router = useRouter();
     const { t } = useLanguage();
     const [selectedRole, setSelectedRole] = useState<"farmer" | "buyer" | null>(null);

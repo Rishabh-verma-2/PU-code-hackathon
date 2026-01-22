@@ -213,7 +213,7 @@ export default function ListingDetailsPage() {
 
                     {/* Seller Card - Clickable to Open Modal */}
                     <div
-                        onClick={() => setIsSellerModalOpen(true)}
+                        onClick={() => router.push(`/dashboard/buyer/sellers/${listing.rawFarmer?._id || '#'}`)}
                         className="block bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all group cursor-pointer"
                     >
                         <div className="flex items-center justify-between mb-3">
@@ -351,12 +351,12 @@ export default function ListingDetailsPage() {
                             <button
                                 onClick={() => {
                                     const itemData = {
-                                        id: listing._id,
-                                        name: `${listing.variety || ''} ${listing.commodity}`,
-                                        price: listing.pricePerUnit,
+                                        id: listing.id, // Use listing.id from state
+                                        name: `${listing.variety || ''} ${listing.name}`, // Use listing.name (commodity)
+                                        price: listing.price, // Use listing.price (pricePerUnit)
                                         quantity: 1,
                                         image: listing.images?.[0] || '',
-                                        seller: listing.farmer?.name || 'Seller',
+                                        seller: listing.seller || 'Seller', // Use listing.seller
                                         location: listing.location
                                     };
                                     router.push(`/dashboard/buyer/checkout?item=${encodeURIComponent(JSON.stringify(itemData))}`);

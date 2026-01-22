@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, useEffect } from "react";
 import { CloudSun, TrendingUp, ListFilter, Package, Heart, X, Sun, Moon, Cloud, CloudRain, CloudLightning, Snowflake, Wind } from "lucide-react";
@@ -13,6 +12,7 @@ import RecommendedSection from "@/components/dashboard/buyer/RecommendedSection"
 import { mandiService, MandiRecord } from "@/services/mandiService";
 import { weatherService, WeatherIconType } from "@/services/weatherService";
 import { listingService } from "@/services/listingService";
+import { sellerService } from "@/services/sellerService";
 
 export default function BuyerDashboardPage() {
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
@@ -24,6 +24,7 @@ export default function BuyerDashboardPage() {
     const [user, setUser] = useState<any>(null);
     const [activeListingsCount, setActiveListingsCount] = useState(0);
     const [newListingsCount, setNewListingsCount] = useState(0);
+    const [savedSellersCount, setSavedSellersCount] = useState(0);
     const router = useRouter();
 
     // Helper to render weather icon
@@ -92,6 +93,16 @@ export default function BuyerDashboardPage() {
                 }
             } catch (error) {
                 console.error("Failed to fetch dashboard stats", error);
+            }
+
+            // Fetch Saved Sellers Count
+            try {
+                const savedResponse = await sellerService.getSavedSellers();
+                if (savedResponse.success) {
+                    setSavedSellersCount(savedResponse.sellers.length);
+                }
+            } catch (error) {
+                console.warn("Failed to fetch saved sellers count", error);
             }
         };
 
@@ -177,13 +188,12 @@ export default function BuyerDashboardPage() {
                         className="h-full cursor-pointer hover:shadow-md transition-shadow"
                     />
                 </Link>
-                <Link href="/dashboard/buyer/wishlist">
+                <Link href="/dashboard/buyer/saved-sellers">
                     <StatsCard
                         title="Saved Sellers"
-                        value="15"
+                        value={savedSellersCount.toString()}
                         icon={<Heart className="w-6 h-6" />}
-                        trend="2 active now"
-                        trendUp={true}
+                        // trend removed as requested
                         className="h-full cursor-pointer hover:shadow-md transition-shadow"
                     />
                 </Link>

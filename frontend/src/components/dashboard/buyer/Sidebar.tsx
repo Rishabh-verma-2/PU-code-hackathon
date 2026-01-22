@@ -46,6 +46,7 @@ export default function BuyerSidebar({ isOpen, onClose }: SidebarProps) {
         { label: "Market Prices", icon: TrendingUp, path: "/dashboard/prices?source=buyer" },
         { label: "Buy Crops", icon: ShoppingBag, path: "/dashboard/buyer/listings" },
         { label: "Nearby Sellers", icon: Users, path: "/dashboard/buyer/sellers" },
+        { label: "Saved Sellers", icon: Heart, path: "/dashboard/buyer/saved-sellers" }, // New Link
         { label: "Orders", icon: Package, path: "/dashboard/buyer/orders" },
         { label: "Wishlist", icon: Heart, path: "/dashboard/buyer/wishlist" },
     ];

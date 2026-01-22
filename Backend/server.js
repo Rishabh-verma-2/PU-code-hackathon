@@ -25,6 +25,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/mandi", require("./routes/mandiRoutes"));
 app.use("/api/listings", require("./routes/farmer/listingRoutes"));
 app.use("/api/cart", cartRoutes);
+app.use("/api/buyer", require("./routes/buyer/buyerRoutes")); // New Buyer Routes checking in
 app.use("/api/orders", require("./routes/farmer/orderRoutes"));
 app.use("/api/weather", require("./routes/weatherRoutes"));
 app.use("/api/ai", require("./routes/aiRoutes"));
