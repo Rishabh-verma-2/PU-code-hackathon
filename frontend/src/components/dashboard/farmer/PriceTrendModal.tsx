@@ -2,6 +2,7 @@
 
 
 import { MapPin, Calendar, Tag, Info } from "lucide-react";
+import PriceTrendCard from "@/components/PriceTrendCard";
 
 interface PriceTrendModalProps {
     isOpen: boolean;
@@ -95,6 +96,12 @@ export default function PriceTrendModal({ isOpen, onClose, crop }: PriceTrendMod
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    {/* AI Prediction Section */}
+                    <div className="mt-6">
+                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">AI Forecast</h4>
+                        <PriceTrendCard commodity={crop.name} />
                     </div>
 
                     {/* Footer / Disclaimer */}

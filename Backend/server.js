@@ -30,6 +30,7 @@ app.use("/api/orders", require("./routes/farmer/orderRoutes"));
 app.use("/api/weather", require("./routes/weatherRoutes"));
 app.use("/api/ai", require("./routes/aiRoutes"));
 app.use("/api/commodities", require("./routes/commodityRoutes"));
+app.use("/api/predictions", require("./routes/predictionRoutes"));
 
 // Cron Job for Auto-Updates (Every 1 Hour)
 const cron = require("node-cron");
@@ -43,6 +44,16 @@ cron.schedule('0 * * * *', async () => {
     } catch (error) {
         console.error(`[${new Date().toISOString()}] ❌ CRON: Failed to update market prices.`, error.message);
     }
+});
+
+// Run AI Prediction Model Daily at Midnight
+cron.schedule('0 0 * * *', () => {
+    console.log('Running Daily Price Prediction Model...');
+    const { exec } = require('child_process');
+    exec('python3 ../ML_Engine/forecast.py', (err, stdout, stderr) => {
+        if (err) console.error('Error running prediction model:', err);
+        else console.log('Prediction Model Output:', stdout);
+    });
 });
 
 
