@@ -13,6 +13,7 @@ import { mandiService, MandiRecord } from "@/services/mandiService";
 import { weatherService, WeatherIconType } from "@/services/weatherService";
 import { listingService } from "@/services/listingService";
 import { sellerService } from "@/services/sellerService";
+import { orderService } from "@/services/orderService";
 
 export default function BuyerDashboardPage() {
     const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
@@ -24,6 +25,8 @@ export default function BuyerDashboardPage() {
     const [user, setUser] = useState<any>(null);
     const [activeListingsCount, setActiveListingsCount] = useState(0);
     const [newListingsCount, setNewListingsCount] = useState(0);
+    const [activeOrdersCount, setActiveOrdersCount] = useState(0);
+    const [newOrdersCount, setNewOrdersCount] = useState(0);
     const [savedSellersCount, setSavedSellersCount] = useState(0);
     const router = useRouter();
 
@@ -83,6 +86,7 @@ export default function BuyerDashboardPage() {
 
         const fetchStats = async () => {
             try {
+                // Fetch Listings Stats
                 const response = await listingService.getAllListings();
                 if (response.success && Array.isArray(response.data)) {
                     setActiveListingsCount(response.data.length);
@@ -92,7 +96,27 @@ export default function BuyerDashboardPage() {
                     setNewListingsCount(newCount);
                 }
             } catch (error) {
-                console.error("Failed to fetch dashboard stats", error);
+                console.error("Failed to fetch listening stats", error);
+            }
+
+            // Fetch Orders Stats
+            try {
+                const ordersResponse = await orderService.getMyOrders();
+                if (ordersResponse.success && Array.isArray(ordersResponse.orders)) {
+                    const activeOrders = ordersResponse.orders.filter((order: any) =>
+                        ['New', 'Accepted', 'In Transit'].includes(order.status)
+                    );
+                    setActiveOrdersCount(activeOrders.length);
+
+                    // count orders updated in last 24h
+                    const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+                    const newOrders = ordersResponse.orders.filter((order: any) =>
+                        new Date(order.updatedAt).getTime() > oneDayAgo
+                    ).length;
+                    setNewOrdersCount(newOrders);
+                }
+            } catch (error) {
+                console.error("Failed to fetch order stats", error);
             }
 
             // Fetch Saved Sellers Count
@@ -180,10 +204,10 @@ export default function BuyerDashboardPage() {
                 <Link href="/dashboard/buyer/orders">
                     <StatsCard
                         title="Orders in Progress"
-                        value="4"
+                        value={activeOrdersCount.toString()}
                         icon={<Package className="w-6 h-6" />}
-                        trend="+1"
-                        trendUp={false} // Blue color since it's informational
+                        trend={newOrdersCount > 0 ? `+${newOrdersCount} updated` : "No updates"}
+                        trendUp={newOrdersCount > 0}
                         color="orange"
                         className="h-full cursor-pointer hover:shadow-md transition-shadow"
                     />
@@ -204,7 +228,7 @@ export default function BuyerDashboardPage() {
                 <div className="flex justify-center animate-in fade-in slide-in-from-top-2 duration-300">
                     <div className="bg-blue-50 border border-blue-100 px-4 py-1.5 rounded-full flex items-center gap-3 shadow-sm">
                         <span className="flex items-center gap-1.5 text-xs font-medium text-blue-700">
-                            🕒 Last price update: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            🕒 &nbsp;Last price update: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                         <button
                             onClick={() => setShowUpdateMessage(false)}

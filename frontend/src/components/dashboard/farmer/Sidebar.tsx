@@ -11,6 +11,7 @@ import {
     Package,
     Truck,
     Wallet,
+    Crown,
     Settings,
     User,
     HelpCircle,
@@ -51,6 +52,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         { label: t("dash.nav.orders"), icon: Package, path: "/dashboard/orders" },
         { label: t("dash.nav.transport"), icon: Truck, path: "/dashboard/transport" },
         { label: t("dash.nav.payments"), icon: Wallet, path: "/dashboard/payments" },
+        { label: "Subscriptions", icon: Crown, path: "/dashboard/subscriptions" },
     ];
 
     const bottomItems = [
@@ -106,19 +108,28 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">{t("dash.nav.menu")}</p>
                         {menuItems.map((item) => {
                             const active = isActive(item.path);
+                            const isSub = item.path === "/dashboard/subscriptions";
                             const Icon = item.icon;
                             return (
                                 <Link
                                     key={item.path}
                                     href={item.path}
                                     onClick={onClose}
-                                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${active
-                                        ? "bg-green-50 text-green-700 font-bold"
-                                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium"
+                                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative ${isSub
+                                            ? "bg-gradient-to-r from-amber-50 to-yellow-50 text-amber-900 font-bold border border-amber-200/50 shadow-sm hover:shadow-md"
+                                            : active
+                                                ? "bg-green-50 text-green-700 font-bold"
+                                                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium"
                                         }`}
                                 >
-                                    <Icon className={`w-5 h-5 ${active ? "text-green-600" : "text-gray-400 group-hover:text-gray-600"}`} strokeWidth={active ? 2.5 : 2} />
+                                    <Icon className={`w-5 h-5 ${isSub
+                                            ? "text-amber-600 fill-amber-100"
+                                            : active ? "text-green-600" : "text-gray-400 group-hover:text-gray-600"
+                                        }`} strokeWidth={active || isSub ? 2.5 : 2} />
                                     <span>{item.label}</span>
+                                    {isSub && (
+                                        <span className="absolute right-3 w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                    )}
                                 </Link>
                             );
                         })}

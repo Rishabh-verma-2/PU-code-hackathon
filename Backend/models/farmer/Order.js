@@ -38,6 +38,32 @@ const orderSchema = new mongoose.Schema(
             type: Number,
             required: true
         },
+        // Cost Breakdown
+        platformFee: {
+            type: Number,
+            default: 0
+        },
+        transportCost: {
+            type: Number,
+            default: 0
+        },
+        taxes: {
+            type: Number,
+            default: 0
+        },
+        payableAmount: { // Final amount user pays
+            type: Number,
+            required: true
+        },
+
+        // Locking Mechanism
+        isLocked: {
+            type: Boolean,
+            default: true
+        },
+        lockExpiresAt: {
+            type: Date
+        },
 
         // Order Status & Workflow
         status: {
@@ -59,9 +85,27 @@ const orderSchema = new mongoose.Schema(
             enum: ["Platform Transport", "Self Pickup", "Farmer Delivery"],
             default: "Platform Transport"
         },
+        transportOption: { // Explicit option selected by user
+            type: String,
+            enum: ["Platform Transport", "Self Pickup"],
+            default: "Platform Transport"
+        },
+        deliveryDate: {
+            type: Date
+        },
         deliveryAddress: {
             type: String,
             trim: true
+        },
+
+        // Detailed Logistics Info (Added for Farmer Dispatch)
+        logisticsDetails: {
+            driverName: String,
+            driverContact: String,
+            vehicleNumber: String,
+            vehicleType: String,
+            dispatchedAt: Date,
+            estimatedArrival: Date
         },
 
         // Payment Info
@@ -82,5 +126,10 @@ const orderSchema = new mongoose.Schema(
     },
     { timestamps: true }
 );
+
+// Add calculated fields or methods if necessary
+orderSchema.methods.isLockExpired = function () {
+    return this.isLocked && this.lockExpiresAt < Date.now();
+};
 
 module.exports = mongoose.model("Order", orderSchema);

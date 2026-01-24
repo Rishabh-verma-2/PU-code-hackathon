@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 
 import { listingService } from "@/services/listingService";
+import { subscriptionService } from "@/services/subscriptionService";
+import { Crown } from "lucide-react";
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -35,6 +37,7 @@ export default function ProfilePage() {
     const [user, setUser] = useState<any>(null);
     const [activeListings, setActiveListings] = useState<any[]>([]);
     const [isLoadingListings, setIsLoadingListings] = useState(true);
+    const [subscription, setSubscription] = useState<any>(null);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -43,6 +46,17 @@ export default function ProfilePage() {
             else {
                 const stored = localStorage.getItem('user');
                 if (stored) setUser(JSON.parse(stored));
+            }
+        };
+
+        const fetchSubscription = async () => {
+            try {
+                const data = await subscriptionService.getMySubscription();
+                if (data.success && data.subscription) {
+                    setSubscription(data.subscription);
+                }
+            } catch (error) {
+                console.error("Failed to fetch subscription");
             }
         };
 
@@ -61,6 +75,7 @@ export default function ProfilePage() {
         };
 
         fetchUser();
+        fetchSubscription();
         fetchListings();
     }, []);
 
@@ -99,7 +114,18 @@ export default function ProfilePage() {
 
                     <div className="flex-1 text-center md:text-left space-y-2">
                         <div className="flex flex-col md:flex-row items-center gap-3 mb-1">
-                            <h1 className="text-3xl font-black text-gray-900">{user.name}</h1>
+                            <h1 className="text-3xl font-black text-gray-900 flex items-center gap-2">
+                                {user.name}
+                                {subscription && subscription.plan !== "Saathi" && (
+                                    <span className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 border ${subscription.plan === 'Unnati'
+                                        ? 'bg-purple-100 text-purple-700 border-purple-200'
+                                        : 'bg-blue-100 text-blue-700 border-blue-200'
+                                        }`}>
+                                        <Crown className="w-3 h-3 fill-current" />
+                                        {subscription.plan} Member
+                                    </span>
+                                )}
+                            </h1>
                         </div>
                         <p className="flex items-center justify-center md:justify-start gap-2 text-gray-600 font-medium">
                             <MapPin className="w-4 h-4 text-gray-400" />

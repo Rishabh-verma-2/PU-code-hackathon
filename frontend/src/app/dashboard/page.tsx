@@ -18,6 +18,7 @@ import { mandiService, MandiRecord } from "@/services/mandiService";
 import { weatherService, WeatherIconType } from "@/services/weatherService";
 import { useLanguage } from "@/context/LanguageContext";
 import { listingService } from "@/services/listingService";
+import { farmerOrderService } from "@/services/farmerOrderService";
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -33,6 +34,9 @@ export default function DashboardPage() {
 
     // Stats State
     const [activeListingsCount, setActiveListingsCount] = useState<number | string>("-");
+    const [newOrdersCount, setNewOrdersCount] = useState<number | string>("-");
+    const [transportCount, setTransportCount] = useState<number | string>("-");
+    const [earnings, setEarnings] = useState<string>("-");
 
     // Helper to render weather icon
     const renderWeatherIcon = (iconType: WeatherIconType, className: string = "w-6 h-6") => {
@@ -101,11 +105,34 @@ export default function DashboardPage() {
 
         const fetchStats = async () => {
             try {
-                const response = await listingService.getMyListings();
-                if (response.success && Array.isArray(response.data)) {
-                    // Count listings where status is 'available'
-                    const activeCount = response.data.filter((l: any) => l.status === 'available').length;
+                // Fetch Listings Stats
+                const listingsResponse = await listingService.getMyListings();
+                if (listingsResponse.success && Array.isArray(listingsResponse.data)) {
+                    const activeCount = listingsResponse.data.filter((l: any) => l.status === 'available').length;
                     setActiveListingsCount(activeCount);
+                }
+
+                // Fetch Orders Stats
+                const ordersResponse = await farmerOrderService.getIncomingOrders();
+                if (ordersResponse.success && Array.isArray(ordersResponse.data)) {
+                    // Count 'New' orders
+                    const newCount = ordersResponse.data.filter((o: any) => o.status === 'New').length;
+                    setNewOrdersCount(newCount);
+
+                    // Count 'Accepted' orders (Transport Requests)
+                    const transportReqs = ordersResponse.data.filter((o: any) => o.status === 'Accepted').length;
+                    setTransportCount(transportReqs);
+
+                    // Calculate Earnings (Completed Orders)
+                    const totalEarnings = ordersResponse.data
+                        .filter((o: any) => o.status === 'Completed')
+                        .reduce((sum: number, o: any) => sum + (Number(o.payableAmount) || 0), 0);
+
+                    setEarnings(new Intl.NumberFormat('en-IN', {
+                        style: 'currency',
+                        currency: 'INR',
+                        maximumFractionDigits: 0
+                    }).format(totalEarnings));
                 }
             } catch (error) {
                 console.error("Failed to load dashboard stats", error);
@@ -191,39 +218,39 @@ export default function DashboardPage() {
                 <Link href="/dashboard/orders" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
                         title={t("dashboard.newOrders")}
-                        value="5"
+                        value={newOrdersCount.toString()}
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg shadow-blue-200 text-white">
                                 <Package className="w-5 h-5" />
                             </div>
                         }
-                        trend="Today"
+                        trend="Pending Action"
                         trendUp={true}
                     />
                 </Link>
                 <Link href="/dashboard/payments" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
                         title={t("dashboard.earnings")}
-                        value="₹ 45k"
+                        value={earnings}
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl shadow-lg shadow-orange-200 text-white">
                                 <IndianRupee className="w-5 h-5" />
                             </div>
                         }
-                        trend="+15% vs last month"
+                        trend="Lifetime Revenue"
                         trendUp={true}
                     />
                 </Link>
                 <Link href="/dashboard/transport" className="block transition-transform hover:scale-[1.02]">
                     <StatsCard
                         title={t("dashboard.transportReq")}
-                        value="2"
+                        value={transportCount.toString()}
                         icon={
                             <div className="p-2.5 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-xl shadow-lg shadow-purple-200 text-white">
                                 <Truck className="w-5 h-5" />
                             </div>
                         }
-                        trend="Pending"
+                        trend="Ready to dispatch"
                         trendUp={false}
                     />
                 </Link>

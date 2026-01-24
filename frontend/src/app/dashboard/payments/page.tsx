@@ -1,72 +1,28 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
     Wallet, CreditCard, ArrowUpRight, ArrowDownLeft,
     Download, Search, Filter, Sparkles, X, ArrowLeft,
-    TrendingUp, History, CheckCircle, ChevronRight
+    TrendingUp, History, CheckCircle, ChevronRight, Loader2
 } from "lucide-react";
 import TransactionDetailsModal from "@/components/dashboard/farmer/TransactionDetailsModal";
 import { useLanguage } from "@/context/LanguageContext";
+import { farmerOrderService } from "@/services/farmerOrderService";
+import toast from "react-hot-toast";
 
 interface Transaction {
     id: string;
     description: string;
     amount: string;
+    rawAmount: number;
     type: 'credit' | 'debit';
     status: 'Completed' | 'Pending' | 'Failed';
     date: string;
+    rawDate: Date;
     partyName: string;
 }
-
-const MOCK_TRANSACTIONS: Transaction[] = [
-    {
-        id: "TXN-1001",
-        description: "Payment for Order #ORD-1002",
-        amount: "₹ 45,600",
-        type: "credit",
-        status: "Completed",
-        date: "Today, 10:30 AM",
-        partyName: "Ramesh Gupta"
-    },
-    {
-        id: "TXN-1002",
-        description: "Platform Fee Deduction",
-        amount: "₹ 450",
-        type: "debit",
-        status: "Completed",
-        date: "Today, 10:30 AM",
-        partyName: "SmartFasal Platform"
-    },
-    {
-        id: "TXN-1003",
-        description: "Payment for Order #ORD-1004",
-        amount: "₹ 1,80,000",
-        type: "credit",
-        status: "Pending",
-        date: "Yesterday",
-        partyName: "Organo Foods"
-    },
-    {
-        id: "TXN-1004",
-        description: "Transport Advance Payment",
-        amount: "₹ 2,000",
-        type: "debit",
-        status: "Completed",
-        date: "10 Jan 2025",
-        partyName: "Logistics Partner"
-    },
-    {
-        id: "TXN-1005",
-        description: "Withdrawal to Bank Account",
-        amount: "₹ 50,000",
-        type: "debit",
-        status: "Completed",
-        date: "05 Jan 2025",
-        partyName: "HDFC Bank ****1234"
-    }
-];
 
 export default function PaymentsPage() {
     const { t } = useLanguage();
@@ -74,9 +30,77 @@ export default function PaymentsPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [isSmartFilterActive, setIsSmartFilterActive] = useState(false);
     const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+    const [transactions, setTransactions] = useState<Transaction[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    const [stats, setStats] = useState({
+        totalEarnings: 0,
+        pendingPayments: 0,
+        balance: 0
+    });
+
+    useEffect(() => {
+        fetchTransactions();
+    }, []);
+
+    const fetchTransactions = async () => {
+        setIsLoading(true);
+        try {
+            const response = await farmerOrderService.getIncomingOrders();
+            if (response.success) {
+                const orders = response.data;
+
+                // Map orders to transactions
+                const txns: Transaction[] = orders.map((order: any) => {
+                    const isCredit = true; // Assuming all orders are income for now
+                    const amt = Number(order.payableAmount) || 0;
+
+                    let status: Transaction['status'] = 'Pending';
+                    if (order.status === 'Completed') status = 'Completed';
+                    if (order.status === 'Cancelled' || order.status === 'Rejected') status = 'Failed';
+
+                    return {
+                        id: `TXN-${order._id.slice(-6).toUpperCase()}`,
+                        description: `Payment for Order #${order._id.slice(-6).toUpperCase()}`,
+                        amount: new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amt),
+                        rawAmount: amt,
+                        type: 'credit',
+                        status: status,
+                        date: new Date(order.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                        rawDate: new Date(order.createdAt),
+                        partyName: order.buyer?.name || "Unknown Buyer"
+                    };
+                });
+
+                // Sort by date desc
+                txns.sort((a, b) => b.rawDate.getTime() - a.rawDate.getTime());
+                setTransactions(txns);
+
+                // Calculate Stats
+                const earnings = orders
+                    .filter((o: any) => o.status === 'Completed')
+                    .reduce((sum: number, o: any) => sum + (Number(o.payableAmount) || 0), 0);
+
+                const pending = orders
+                    .filter((o: any) => ['New', 'Accepted', 'In Transit'].includes(o.status))
+                    .reduce((sum: number, o: any) => sum + (Number(o.payableAmount) || 0), 0);
+
+                setStats({
+                    totalEarnings: earnings,
+                    pendingPayments: pending,
+                    balance: earnings // Assuming simulated balance = total earnings for now
+                });
+            }
+        } catch (error) {
+            console.error("Failed to fetch transactions", error);
+            toast.error("Failed to load payments");
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     const filteredTransactions = useMemo(() => {
-        let result = MOCK_TRANSACTIONS;
+        let result = transactions;
 
         // 1. Text Search
         if (searchQuery) {
@@ -91,20 +115,24 @@ export default function PaymentsPage() {
         // 2. Smart Filter (High Value Credits > 10k)
         if (isSmartFilterActive) {
             result = result.filter(t =>
-                t.type === 'credit' &&
-                parseInt(t.amount.replace(/[₹, ]/g, '')) > 10000
+                t.type === 'credit' && t.rawAmount > 10000
             );
         } else {
-            // Only apply time filter if smart filter is OFF
+            // Time Filter
+            const now = new Date();
+            const startOfDay = new Date(now.setHours(0, 0, 0, 0));
+
             if (filter === 'Today') {
-                result = result.slice(0, 2);
+                result = result.filter(t => t.rawDate >= startOfDay);
             } else if (filter === 'Week') {
-                result = result.slice(0, 4);
+                const startOfWeek = new Date(now.setDate(now.getDate() - 7));
+                result = result.filter(t => t.rawDate >= startOfWeek);
             }
+            // Month shows all (or limit to 30 days) - let's show all for 'Month' as default
         }
 
         return result;
-    }, [searchQuery, isSmartFilterActive, filter]);
+    }, [transactions, searchQuery, isSmartFilterActive, filter]);
 
     const handleSmartFilterToggle = () => {
         setIsSmartFilterActive(!isSmartFilterActive);
@@ -120,6 +148,10 @@ export default function PaymentsPage() {
             case 'Failed': return t("payments.status.failed");
             default: return status;
         }
+    };
+
+    const formatCurrency = (amount: number) => {
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
     };
 
     return (
@@ -199,7 +231,7 @@ export default function PaymentsPage() {
                             <Wallet className="w-4 h-4" />
                             <p className="text-sm font-medium">{t("payments.totalBalance")}</p>
                         </div>
-                        <h2 className="text-4xl font-black mb-8 tracking-tight">₹ 45,150</h2>
+                        <h2 className="text-4xl font-black mb-8 tracking-tight">{formatCurrency(stats.balance)}</h2>
 
                         <div className="flex gap-3">
                             <button className="flex-1 bg-white text-green-900 py-2.5 rounded-lg font-bold text-sm hover:bg-green-50 transition-colors flex items-center justify-center gap-2">
@@ -224,10 +256,10 @@ export default function PaymentsPage() {
                             <CheckCircle className="w-6 h-6" />
                         </div>
                         <p className="text-gray-400 text-xs font-bold uppercase tracking-wider">{t("payments.completedEarnings")}</p>
-                        <h3 className="text-2xl font-black text-gray-900 mt-1">₹ 2,15,400</h3>
+                        <h3 className="text-2xl font-black text-gray-900 mt-1">{formatCurrency(stats.totalEarnings)}</h3>
                         <div className="flex items-center gap-1 text-xs text-green-600 mt-2 font-bold">
                             <TrendingUp className="w-3 h-3" />
-                            <span>{t("payments.vsLastMonth")}</span>
+                            <span>Lifetime Revenue</span>
                         </div>
                     </div>
                     <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
@@ -235,7 +267,7 @@ export default function PaymentsPage() {
                             <History className="w-6 h-6" />
                         </div>
                         <p className="text-gray-400 text-xs font-bold uppercase tracking-wider">{t("payments.pendingPayments")}</p>
-                        <h3 className="text-2xl font-black text-gray-900 mt-1">₹ 1,80,000</h3>
+                        <h3 className="text-2xl font-black text-gray-900 mt-1">{formatCurrency(stats.pendingPayments)}</h3>
                         <p className="text-xs text-amber-600 mt-2 font-bold">{t("payments.activeOrder")}</p>
                     </div>
                 </div>
@@ -248,7 +280,11 @@ export default function PaymentsPage() {
                     <button className="text-sm font-bold text-blue-600 hover:text-blue-700">{t("payments.download")}</button>
                 </div>
                 <div className="divide-y divide-gray-100">
-                    {filteredTransactions.length > 0 ? (
+                    {isLoading ? (
+                        <div className="py-12 flex justify-center text-green-600">
+                            <Loader2 className="w-8 h-8 animate-spin" />
+                        </div>
+                    ) : filteredTransactions.length > 0 ? (
                         filteredTransactions.map((txn) => (
                             <div
                                 key={txn.id}
@@ -291,10 +327,12 @@ export default function PaymentsPage() {
                 </div>
             </div>
             {/* Transaction Details Modal */}
-            <TransactionDetailsModal
-                transaction={selectedTransaction!}
-                onClose={() => setSelectedTransaction(null)}
-            />
+            {selectedTransaction && (
+                <TransactionDetailsModal
+                    transaction={selectedTransaction!}
+                    onClose={() => setSelectedTransaction(null)}
+                />
+            )}
         </div>
     );
 }

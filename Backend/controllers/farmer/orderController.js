@@ -1,5 +1,6 @@
 const Order = require("../../models/farmer/Order");
 const Listing = require("../../models/farmer/Listing");
+const { createNotification } = require("../../controllers/notificationController");
 
 // Get orders received by the farmer (Seller)
 exports.getIncomingOrders = async (req, res) => {
@@ -23,7 +24,7 @@ exports.getIncomingOrders = async (req, res) => {
 // Update Order Status (Accept, Reject, In Transit, etc.)
 exports.updateOrderStatus = async (req, res) => {
     try {
-        const { status } = req.body;
+        const { status, logisticsDetails } = req.body;
         const validStatuses = ["Accepted", "Rejected", "In Transit", "Completed"];
 
         if (!validStatuses.includes(status)) {
@@ -42,7 +43,42 @@ exports.updateOrderStatus = async (req, res) => {
         }
 
         order.status = status;
+
+        // Save logistics details if provided (for In Transit)
+        if (status === "In Transit" && logisticsDetails) {
+            order.logisticsDetails = {
+                driverName: logisticsDetails.driver,
+                driverContact: logisticsDetails.contact,
+                vehicleNumber: logisticsDetails.vehicle,
+                dispatchedAt: new Date()
+            };
+        }
+
         await order.save();
+
+        // Notify Buyer
+        let msg = `Your order for ${order.commodityName} has been ${status}`;
+        let type = "SYSTEM";
+        if (status === "Accepted") {
+            msg = `Your order for ${order.commodityName} is accepted and ready to ship`;
+            type = "ORDER_ACCEPTED";
+        } else if (status === "Rejected") {
+            msg = `Update: Your order for ${order.commodityName} was Rejected.`;
+            type = "ORDER_REJECTED";
+        } else if (status === "In Transit") {
+            msg = `Your order for ${order.commodityName} is now In Transit!`;
+            type = "ORDER_SHIPPED";
+        } else if (status === "Completed") {
+            msg = `Order Delivered! Your order for ${order.commodityName} is Completed.`;
+            type = "ORDER_COMPLETED";
+        }
+
+        await createNotification(
+            order.buyer,
+            type,
+            msg,
+            order._id
+        );
 
         // Potential: If order is completed, maybe update Listing status to 'sold' if it was a single item listing?
         // Or decrement quantity. This is future logic.

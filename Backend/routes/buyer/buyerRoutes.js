@@ -10,6 +10,7 @@ router.use("/cart", cartRoutes);
 
 // Order Routes
 router.post("/orders/create", protect, orderController.createOrder);
+router.post("/orders/:id/confirm", protect, orderController.confirmOrder);
 router.get("/orders", protect, orderController.getMyOrders);
 router.get("/orders/:id", protect, orderController.getOrderById);
 

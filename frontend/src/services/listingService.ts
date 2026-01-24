@@ -3,13 +3,16 @@ import axios from 'axios';
 const API_URL = 'http://localhost:5001/api/listings';
 
 export const listingService = {
-    // Get all active listings (for Buyers)
+    // Get all active listings (for Buyers - Public)
     getAllListings: async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get(`${API_URL}/`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const headers: any = {};
+            if (token) {
+                headers.Authorization = `Bearer ${token}`;
+            }
+
+            const response = await axios.get(`${API_URL}/`, { headers });
             return response.data;
         } catch (error: any) {
             console.error("Error fetching all listings:", error);
@@ -35,9 +38,10 @@ export const listingService = {
     getListingById: async (id: string) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get(`${API_URL}/${id}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const headers: any = {};
+            if (token) headers.Authorization = `Bearer ${token}`;
+
+            const response = await axios.get(`${API_URL}/${id}`, { headers });
             return response.data;
         } catch (error: any) {
             console.error("Error fetching listing:", error);

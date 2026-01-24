@@ -10,6 +10,7 @@ import BuyerSidebar from "@/components/dashboard/buyer/Sidebar";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Toaster } from "react-hot-toast";
 import { CartProvider } from "@/context/CartContext";
+import { NotificationProvider } from "@/context/NotificationContext";
 import { Suspense } from "react";
 
 function DashboardContent({ children }: { children: React.ReactNode }) {
@@ -23,30 +24,32 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
     return (
         <CartProvider>
-            <div className="min-h-screen bg-gray-50 flex flex-col">
-                {isBuyerDashboard ? <BuyerTopBar onMenuClick={() => setSidebarOpen(true)} /> : <TopBar />}
+            <NotificationProvider>
+                <div className="min-h-screen bg-gray-50 flex flex-col">
+                    {isBuyerDashboard ? <BuyerTopBar onMenuClick={() => setSidebarOpen(true)} /> : <TopBar />}
 
-                <div className="flex flex-1 overflow-hidden relative">
-                    {isBuyerDashboard && (
-                        <BuyerSidebar
-                            isOpen={isSidebarOpen}
-                            onClose={() => setSidebarOpen(false)}
-                        />
-                    )}
+                    <div className="flex flex-1 overflow-hidden relative">
+                        {isBuyerDashboard && (
+                            <BuyerSidebar
+                                isOpen={isSidebarOpen}
+                                onClose={() => setSidebarOpen(false)}
+                            />
+                        )}
 
-                    <div className="flex-1 overflow-y-auto pb-20 md:pb-0 h-[calc(100vh-64px)]">
-                        {children}
+                        <div className="flex-1 overflow-y-auto pb-20 md:pb-0 h-[calc(100vh-64px)]">
+                            {children}
+                        </div>
                     </div>
-                </div>
 
-                {isBuyerDashboard ? (!isListingDetail && <BuyerBottomBar />) : (!isAddOrEditListing && <MobileBottomBar />)}
-                <Toaster
-                    position="top-center"
-                    containerStyle={{
-                        top: 80
-                    }}
-                />
-            </div>
+                    {isBuyerDashboard ? (!isListingDetail && <BuyerBottomBar />) : (!isAddOrEditListing && <MobileBottomBar />)}
+                    <Toaster
+                        position="top-center"
+                        containerStyle={{
+                            top: 80
+                        }}
+                    />
+                </div>
+            </NotificationProvider>
         </CartProvider>
     );
 }

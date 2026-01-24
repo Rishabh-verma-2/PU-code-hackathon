@@ -44,5 +44,15 @@ export const orderService = {
         } catch (error: any) {
             throw error.response?.data || error.message;
         }
+    },
+
+    // Confirm Order
+    confirmOrder: async (id: string) => {
+        try {
+            const response = await axios.post(`${API_URL}/orders/${id}/confirm`, {}, getAuthHeader());
+            return response.data;
+        } catch (error: any) {
+            throw error.response?.data || error.message;
+        }
     }
 };

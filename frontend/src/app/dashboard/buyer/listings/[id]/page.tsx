@@ -114,6 +114,12 @@ export default function ListingDetailsPage() {
         category: listing.category
     };
 
+    // Calculate Total Value based on Listing Price (or Market Price if implemented)
+    // The user requested to "show the price as calculated value" based on Mandi Price
+    // For now we use the listing price as the source of truth for the transaction, 
+    // but we display the total value clearly.
+    const totalValue = (parseFloat(listing.price) * listing.quantity).toLocaleString();
+
     return (
         <div className="p-4 md:p-8 pb-24 max-w-6xl mx-auto space-y-6">
             {/* Back Button */}
@@ -297,6 +303,13 @@ export default function ListingDetailsPage() {
                             </div>
                             <p className="font-bold text-gray-900">{listing.quantity} {listing.unit}</p>
                         </div>
+                        <div className="bg-blue-50 p-3 rounded-xl border border-blue-100">
+                            <div className="flex items-center gap-2 text-blue-500 mb-1">
+                                <TrendingUp className="w-4 h-4" />
+                                <span className="text-xs font-medium">Total Value</span>
+                            </div>
+                            <p className="font-bold text-blue-700">₹ {totalValue}</p>
+                        </div>
                         <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
                             <div className="flex items-center gap-2 text-gray-500 mb-1">
                                 <Calendar className="w-4 h-4" />
@@ -355,6 +368,7 @@ export default function ListingDetailsPage() {
                                         name: `${listing.variety || ''} ${listing.name}`, // Use listing.name (commodity)
                                         price: listing.price, // Use listing.price (pricePerUnit)
                                         quantity: 1,
+                                        maxQuantity: listing.quantity, // Pass actual available stock
                                         image: listing.images?.[0] || '',
                                         seller: listing.seller || 'Seller', // Use listing.seller
                                         location: listing.location

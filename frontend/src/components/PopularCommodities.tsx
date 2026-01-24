@@ -1,37 +1,79 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from "@/context/LanguageContext";
+import { mandiService } from '@/services/mandiService';
 
-// Data for the commodities
-const COMMODITIES = [
+// Initial Data Structure
+const INITIAL_COMMODITIES = [
     {
         category: "Cereals",
         items: [
-            { name: "Wheat", price: "₹2,450/q", trend: "up", color: "bg-amber-100" },
-            { name: "Rice", price: "₹3,100/q", trend: "stable", color: "bg-orange-50" },
-            { name: "Maize", price: "₹2,200/q", trend: "down", color: "bg-yellow-100" },
+            { name: "Wheat", price: "Loading...", trend: "stable", color: "bg-amber-100" },
+            { name: "Rice", price: "Loading...", trend: "stable", color: "bg-orange-50" },
+            { name: "Maize", price: "Loading...", trend: "stable", color: "bg-yellow-100" },
         ]
     },
     {
         category: "Vegetables",
         items: [
-            { name: "Onion", price: "₹1,980/q", trend: "down", color: "bg-red-50" },
-            { name: "Potato", price: "₹1,400/q", trend: "up", color: "bg-yellow-50" },
-            { name: "Tomato", price: "₹2,800/q", trend: "up", color: "bg-red-100" },
-        ]
-    },
-    {
-        category: "Oilseeds",
-        items: [
-            { name: "Soybean", price: "₹5,200/q", trend: "up", color: "bg-green-100" },
-            { name: "Groundnut", price: "₹6,100/q", trend: "stable", color: "bg-orange-100" },
-            { name: "Mustard", price: "₹5,450/q", trend: "up", color: "bg-yellow-200" },
+            { name: "Onion", price: "Loading...", trend: "stable", color: "bg-red-50" },
+            { name: "Potato", price: "Loading...", trend: "stable", color: "bg-yellow-50" },
+            { name: "Tomato", price: "Loading...", trend: "stable", color: "bg-red-100" },
         ]
     }
 ];
 
 const PopularCommodities = () => {
     const { t } = useLanguage();
+    const [categories, setCategories] = useState(INITIAL_COMMODITIES);
+
+    useEffect(() => {
+        const fetchRealPrices = async () => {
+            try {
+                // Fetch a large batch to increase finding odds
+                const response = await mandiService.getPrices(200);
+
+                if (response.success && response.records) {
+                    const updatedCategories = INITIAL_COMMODITIES.map(category => ({
+                        ...category,
+                        items: category.items.map(item => {
+                            // Find matching record (Case insensitive partial match)
+                            // e.g. "Wheat" matches "Wheat", "Local Wheat", etc.
+                            // e.g. "Rice" matches "Paddy(Dhan)" (Special handling maybe?)
+
+                            let match = response.records.find((r: any) =>
+                                r.commodity.toLowerCase().includes(item.name.toLowerCase())
+                            );
+
+                            // Fallback for Rice -> Paddy
+                            if (!match && item.name === "Rice") {
+                                match = response.records.find((r: any) =>
+                                    r.commodity.toLowerCase().includes("paddy") || r.commodity.toLowerCase().includes("dhan")
+                                );
+                            }
+
+                            if (match) {
+                                return {
+                                    ...item,
+                                    price: `₹${match.modal_price}/q`,
+                                    trend: 'stable', // We'd need historical data for real trend
+                                    location: match.market // Optional: could show market source
+                                };
+                            }
+
+                            // Keep default/mock if not found, or show N/A
+                            return { ...item, price: "N/A" };
+                        })
+                    }));
+                    setCategories(updatedCategories);
+                }
+            } catch (error) {
+                console.error("Failed to fetch popular commodity prices", error);
+            }
+        };
+
+        fetchRealPrices();
+    }, []);
 
     return (
         <section className="py-4 bg-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -46,7 +88,7 @@ const PopularCommodities = () => {
             </div>
 
             <div className="space-y-12">
-                {COMMODITIES.map((category, catIndex) => (
+                {categories.map((category, catIndex) => (
                     <div key={catIndex} className="space-y-6">
 
                         {/* Category Header */}
@@ -62,14 +104,13 @@ const PopularCommodities = () => {
 
                         {/* Cards Container - Horizontal Scroll on Mobile, Grid on Desktop */}
                         <div className="flex overflow-x-auto pb-6 sm:pb-0 gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4 snap-x snap-mandatory scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
-                            {category.items.map((item, itemIndex) => (
+                            {category.items.map((item: any, itemIndex: number) => (
                                 <div
                                     key={itemIndex}
                                     className="min-w-[200px] w-[200px] sm:w-auto snap-start bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group shrink-0"
-                                    onClick={() => console.log(`Clicked on ${item.name}`)}
                                 >
                                     <div className={`h-28 ${item.color} rounded-t-2xl relative overflow-hidden group-hover:opacity-90 transition-opacity`}>
-                                        {/* Placeholder Pattern/Icon since we don't have images yet */}
+                                        {/* Placeholder Pattern/Icon */}
                                         <div className="absolute inset-0 flex items-center justify-center opacity-20">
                                             <svg className="w-16 h-16 text-gray-900" fill="currentColor" viewBox="0 0 24 24">
                                                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
@@ -82,27 +123,27 @@ const PopularCommodities = () => {
                                             <h4 className="font-bold text-lg text-gray-900 group-hover:text-green-700 transition-colors">
                                                 {item.name}
                                             </h4>
-                                            {item.trend === 'up' && (
-                                                <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">
-                                                    ↑
-                                                </span>
-                                            )}
-                                            {item.trend === 'down' && (
-                                                <span className="bg-red-100 text-red-700 text-xs px-2 py-1 rounded-full font-bold">
-                                                    ↓
-                                                </span>
-                                            )}
-                                            {item.trend === 'stable' && (
-                                                <span className="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full font-bold">
-                                                    =
-                                                </span>
-                                            )}
+                                            {/* Static trends for now as API lacks history */}
+                                            {item.trend === 'up' && <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">↑</span>}
+                                            {item.trend === 'down' && <span className="bg-red-100 text-red-700 text-xs px-2 py-1 rounded-full font-bold">↓</span>}
+                                            {item.trend === 'stable' && <span className="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full font-bold">=</span>}
                                         </div>
 
                                         <p className="text-gray-500 text-sm font-medium mb-1">{t("pop.avgPrice")}</p>
-                                        <p className="text-gray-900 font-extrabold text-lg">
-                                            {item.price}
-                                        </p>
+                                        <div className="flex flex-col">
+                                            <p className="text-gray-900 font-extrabold text-lg">
+                                                {item.price}
+                                            </p>
+                                            {/* Show matched market name if available */}
+                                            {/* @ts-ignore */}
+                                            {item.location && (
+                                                /* @ts-ignore */
+                                                <p className="text-[10px] text-gray-400 mt-0.5 truncate max-w-full">
+                                                    {/* @ts-ignore */}
+                                                    Source: {item.location}
+                                                </p>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             ))}
