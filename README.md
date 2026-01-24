@@ -1,216 +1,121 @@
 # 🌾 Farmer Copilot (SmartFasal) [Hackathon Project]
 
-**Farmer Copilot (SmartFasal)** is a platform designed to empower farmers with real-time price visibility and market insights, reducing dependency on middlemen.
+**Farmer Copilot (SmartFasal)** is an AI-powered platform designed to empower farmers with real-time price visibility, market insights, and predictive analytics, reducing dependency on middlemen.
+
+---
+
+## 🚀 Key Innovations
+
+### 🧠 AI Price Prediction Engine
+- **Custom ML Models**: Uses historical data to forecast crop prices for the next 7-30 days.
+- **Smart Fallback System**: Automatically switches between trained XGBoost/RandomForest models and a robust market simulation engine ensures users always get a price estimate, even for rare crops or new locations.
+- **Trend Analysis**: Visualizes price trends (Up/Down/Stable) to help farmers decide when to sell.
+
+### 🌦️ Smart Weather System
+- **Hyper-Local Forecasting**: Integrates with OpenMeteo API to provide precise weather data.
+- **Intelligent Geocoding**: Features a custom location resolver that handles ambiguous inputs (e.g., differentiating "Odisha, India" from places in Europe) and gracefully falls back to regional defaults if GPS data is missing.
+- **Crop Advisory**: Weather-based recommendations for irrigation and harvesting.
 
 ---
 
 ## 📂 Project Structure
 
-The project is divided into two main directories:
-
--   **`frontend/`**: The Next.js based user interface.
--   **`Backend/`**: The Node.js/Express backend API.
+- **`frontend/`**: Next.js (App Router) User Interface.
+- **`Backend/`**: Node.js/Express API Gateway & Logic.
+- **`ML_Engine/`**: Python-based Machine Learning service for price forecasting.
 
 ---
 
 ## 🛠 Tech Stack
 
 ### Frontend
--   **Framework**: Next.js (App Router)
--   **Language**: TypeScript
--   **Styling**: Tailwind CSS
+- **Framework**: Next.js 14 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS + Lucide Icons
+- **State**: React Context & Hooks
 
 ### Backend
--   **Runtime**: Node.js
--   **Framework**: Express.js
--   **Database**: MongoDB (Mongoose)
--   **Authentication**: JWT & OTP (Twilio/Mock), bcryptjs
+- **Runtime**: Node.js
+- **Framework**: Express.js
+- **Database**: MongoDB (Mongoose)
+- **Auth**: JWT, OTP (2Factor/Mock), bcryptjs
+
+### AI & Machine Learning
+- **Languages**: Python 3.9+
+- **Libraries**: Pandas, Scikit-learn, XGBoost, NumPy
+- **Integration**: Child Process spawning from Node.js for on-demand predictions.
 
 ---
 
 ## ⚙️ Prerequisites
 
-Ensure you have the following installed:
--   Node.js (v18+)
--   npm
--   Git
--   MongoDB (Local or Atlas URI)
+- Node.js (v18+)
+- Python 3.9+ (with pip)
+- MongoDB (Local or Atlas)
 
 ---
 
 ## 🚀 Getting Started
 
 ### 1️⃣ Clone the Repository
-
 ```bash
 git clone https://github.com/Rishabh-verma-2/PU-code-hackathon.git
 cd PU-code-hackathon
 ```
 
-### 2️⃣ Backend Setup
-
-Navigate to the backend directory:
+### 2️⃣ Backend & ML Setup
 ```bash
 cd Backend
-```
-
-Install dependencies:
-```bash
 npm install
-```
 
-**Environment Variables**:
-Create a `.env` file in `Backend/` with the following:
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-```
+# Create .env file
+echo "PORT=5001
+MONGO_URI=mongodb://localhost:27017/smartfasal
+JWT_SECRET=supersecretkey
+SKIP_OTP_SMS=true" > .env
 
-Start the backend server:
+# Install Python Dependencies
+cd ../ML_Engine
+pip install -r requirements.txt
+```
+Start the server:
 ```bash
+# From Backend directory
 npm run dev
 ```
-The server will run on `http://localhost:5000`.
 
 ### 3️⃣ Frontend Setup
-
-Open a new terminal and navigate to the frontend directory:
 ```bash
-cd frontend
-```
-
-Install dependencies:
-```bash
+cd ../frontend
 npm install
-```
-
-Start the frontend development server:
-```bash
 npm run dev
 ```
-The application will run on `http://localhost:3000`.
+Access the app at `http://localhost:3000`.
 
 ---
 
-## 🌿 Git Workflow & Collaboration
-
-### Branching Strategy
--   **`main`**: Stable, production-ready code. **Do not push directly to main.**
--   **Feature Branches**: Create a new branch for every feature or fix.
-
-### How to Contribute
-
-1.  **Checkout to your feature branch**:
-    ```bash
-    git checkout -b feature-name
-    # Example: git checkout -b authentication-flow
-    ```
-
-2.  **Make your changes**.
-
-3.  **Commit your changes**:
-    ```bash
-    git add .
-    git commit -m "Description of changes"
-    ```
-
-4.  **Push to GitHub**:
-    ```bash
-    git push origin feature-name
-    ```
-
-5.  **Create a Pull Request (PR)** on GitHub to merge your changes into the base branch (e.g., `main` or a development branch).
+## 🌿 Git Workflow
+- **`main`**: Production-ready code.
+- **`working-application`**: Active development branch.
 
 ---
 
-## 🔐 Authentication Features
-
-The backend supports:
--   **OTP Login**: `POST /api/auth/send-otp` & `/api/auth/verify-otp`
--   **Registration**: `POST /api/auth/register` (Buyer/Farmer)
--   **Password Login**: `POST /api/auth/login`
-
----
-
-## 📌 Features
+## 📌 Features Overview
 
 ### 👨‍🌾 Farmer Dashboard
-- **Crop Listings Management**: Create, edit, and delete crop listings with detailed information
-- **Market Price Tracking**: Real-time price trends with interactive charts and historical data
-- **Order Management**: Track and manage incoming orders from buyers
-- **Profile Management**: Update farmer profile, contact details, and farm information
-- **Analytics**: View sales statistics and performance metrics
+- **Smart Listing Creation**: dedicated page for adding crops with photo uploads.
+- **Price Intelligence**: "Check Price" feature to see market rates before listing.
+- **Order Management**: Accept/Reject incoming orders.
 
 ### 🛒 Buyer Dashboard
-- **Browse Listings**: Search and filter available crops by category, location, and price
-- **Seller Profiles**: View detailed seller information with ratings and reviews
-- **Interactive Map**: Nearby seller map view with location-based search
-- **Shopping Cart**: Add multiple items to cart with quantity management
-- **Checkout Flow**: Complete purchase with address selection and payment options
-- **Order Tracking**: Monitor order status from placement to delivery
-- **Wishlist**: Save favorite listings for later
-- **Notifications**: Real-time updates on orders, prices, and new listings
-- **Settings**: Manage account preferences, payment methods, and privacy settings
-
-### 🔐 Authentication
-- **OTP Login**: Secure phone-based authentication
-- **Registration**: Separate flows for Buyers and Farmers
-- **Password Login**: Traditional email/password authentication
-- **Role-based Access**: Different dashboards for Farmers and Buyers
-
-### 🎨 UI/UX Features
-- **Responsive Design**: Optimized for mobile, tablet, and desktop
-- **Dark Mode Support**: Eye-friendly interface options
-- **Interactive Components**: Smooth animations and transitions
-- **Toast Notifications**: Real-time feedback for user actions
-- **Modal Dialogs**: Price trends, confirmations, and detailed views
+- **AI-Powered Discovery**: "Get AI Advice" to find the best value crops.
+- **Location-Aware Weather**: Auto-detected weather widget for logistics planning.
+- **Cross-Market Search**: Find sellers across districts.
 
 ---
 
-## 📱 Pages & Routes
-
-### Public Pages
-- `/` - Landing page with features and pricing
-- `/login` - Authentication page
-- `/register` - User registration
-
-### Farmer Routes (`/dashboard/farmer/`)
-- `/dashboard/farmer` - Main dashboard with overview
-- `/dashboard/farmer/listings` - Manage crop listings
-- `/dashboard/farmer/orders` - View and manage orders
-- `/dashboard/farmer/prices` - Market price trends
-- `/dashboard/farmer/profile` - Farmer profile
-- `/dashboard/farmer/settings` - Account settings
-
-### Buyer Routes (`/dashboard/buyer/`)
-- `/dashboard/buyer` - Main dashboard
-- `/dashboard/buyer/listings` - Browse available crops
-- `/dashboard/buyer/listings/[id]` - Crop detail page
-- `/dashboard/buyer/sellers` - Nearby sellers with map view
-- `/dashboard/buyer/sellers/[name]` - Seller profile page
-- `/dashboard/buyer/cart` - Shopping cart
-- `/dashboard/buyer/checkout` - Checkout process
-- `/dashboard/buyer/orders` - Order history and tracking
-- `/dashboard/buyer/orders/confirmation` - Order confirmation
-- `/dashboard/buyer/wishlist` - Saved items
-- `/dashboard/buyer/notifications` - Notification center
-- `/dashboard/buyer/profile` - Buyer profile
-- `/dashboard/buyer/settings` - Account settings
-- `/dashboard/buyer/support` - Help and support
-
----
-
-## 🛠 Development Status
-- ✅ Frontend Structure Initialized
-- ✅ Backend Structure Initialized
-- ✅ Authentication Implemented
-- ✅ Farmer Dashboard Complete
-- ✅ Buyer Dashboard Complete
-- ✅ Shopping Cart & Checkout Flow
-- ✅ Order Management System
-- ✅ Responsive UI Components
-- 🚧 Payment Gateway Integration
-- 🚧 Real-time Notifications (WebSocket)
-- 🚧 Advanced Analytics Dashboard
-
+## 🛠 Status
+- ✅ **Core Platform**: Auth, Dashboards, Listings, Orders.
+- ✅ **AI Integration**: Price Prediction & Fallback logic active.
+- ✅ **Stability**: 400/500 Error handlers & Hydration fixes implemented.
+- 🚧 **Advanced**: WebSocket Notifications (In Progress).
