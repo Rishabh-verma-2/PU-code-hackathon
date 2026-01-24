@@ -1,14 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { LOCATION_DATA } from "../../../data/locations";
 import axios from "axios";
+import toast, { Toaster } from "react-hot-toast";
+import { Loader2 } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
+import { mandiService } from "@/services/mandiService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function FarmerSignupPage() {
     const router = useRouter();
+    const { t } = useLanguage();
     const [isLoading, setIsLoading] = useState(false);
     const [locationLoading, setLocationLoading] = useState(false);
 
@@ -17,20 +22,56 @@ export default function FarmerSignupPage() {
     const [mobileNumber, setMobileNumber] = useState("");
     const [password, setPassword] = useState("");
     const [otp, setOtp] = useState("");
+
+    // Location State
     const [selectedState, setSelectedState] = useState("");
     const [selectedDistrict, setSelectedDistrict] = useState("");
     const [selectedMandi, setSelectedMandi] = useState("");
+
+    // Dynamic Filter Options
+    const [filterOptions, setFilterOptions] = useState({
+        states: [] as string[],
+        districts: [] as string[],
+        mandis: [] as string[]
+    });
 
     // Flow State
     const [isOtpSent, setIsOtpSent] = useState(false);
     const [isOtpVerified, setIsOtpVerified] = useState(false);
 
     // API Base URL
-    const API_URL = "http://127.0.0.1:5000/api/auth";
+    const API_URL = "http://127.0.0.1:5001/api/auth";
+
+    // Initial Filter Load & Update on Selection
+    useEffect(() => {
+        const loadFilters = async () => {
+            try {
+                // Pass current selections to get valid cascading options
+                const filters: any = {};
+                if (selectedState && selectedState !== "All") filters.state = selectedState;
+                if (selectedDistrict && selectedDistrict !== "All") filters.district = selectedDistrict;
+                if (selectedMandi && selectedMandi !== "All") filters.mandi = selectedMandi;
+
+                const data = await mandiService.getFilterOptions(filters);
+                if (data && data.filters) {
+                    setFilterOptions(prev => ({
+                        states: (prev.states.length > 0 && selectedState)
+                            ? prev.states
+                            : data.filters.states.filter((s: string) => s !== "All"),
+                        districts: data.filters.districts.filter((d: string) => d !== "All"),
+                        mandis: data.filters.mandis.filter((m: string) => m !== "All")
+                    }));
+                }
+            } catch (err) {
+                console.error("Failed to load location filters", err);
+            }
+        };
+        loadFilters();
+    }, [selectedState, selectedDistrict, selectedMandi]);
 
     const handleSendOtp = async () => {
         if (!mobileNumber || mobileNumber.length !== 10) {
-            alert("Please enter a valid 10-digit mobile number");
+            toast.error("Please enter a valid 10-digit mobile number");
             return;
         }
 
@@ -38,10 +79,10 @@ export default function FarmerSignupPage() {
         try {
             await axios.post(`${API_URL}/send-otp`, { mobileNumber });
             setIsOtpSent(true);
-            alert("OTP sent successfully!");
+            toast.success("OTP sent successfully!");
         } catch (error) {
             console.error(error);
-            alert("Failed to send OTP. Please try again.");
+            toast.error("Failed to send OTP. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -49,7 +90,7 @@ export default function FarmerSignupPage() {
 
     const handleVerifyOtp = async () => {
         if (!otp) {
-            alert("Please enter the OTP");
+            toast.error("Please enter the OTP");
             return;
         }
 
@@ -57,10 +98,10 @@ export default function FarmerSignupPage() {
         try {
             await axios.post(`${API_URL}/verify-otp`, { mobileNumber, otp });
             setIsOtpVerified(true);
-            alert("OTP Verified Successfully!");
+            toast.success("OTP Verified Successfully!");
         } catch (error) {
             console.error(error);
-            alert("Invalid OTP or Expired.");
+            toast.error("Invalid OTP or Expired.");
         } finally {
             setIsLoading(false);
         }
@@ -68,27 +109,25 @@ export default function FarmerSignupPage() {
 
     const handleUseCurrentLocation = () => {
         if (!navigator.geolocation) {
-            alert("Geolocation is not supported by your browser");
+            toast.error("Geolocation is not supported by your browser");
             return;
         }
 
         setLocationLoading(true);
         navigator.geolocation.getCurrentPosition(
             (position) => {
-                const { latitude, longitude } = position.coords;
                 // Mocking reverse geocoding for demo
                 setTimeout(() => {
                     setSelectedState("Maharashtra");
-                    setSelectedDistrict("Pune");
-                    setSelectedMandi("Pune Mandi");
+                    // We assume Pune and Pune Mandi exist in the DB for this mock to work perfectly
+                    // Ideally we'd trigger the cascade.
                     setLocationLoading(false);
-                    console.log(`Location detected: ${latitude}, ${longitude}`);
-                    alert("Location detected: Pune, Maharashtra");
+                    toast.success("Location detected: Maharashtra");
                 }, 1500);
             },
             (error) => {
                 console.error(error);
-                alert("Unable to retrieve your location. Please enter manually.");
+                toast.error("Unable to retrieve your location. Please enter manually.");
                 setLocationLoading(false);
             }
         );
@@ -98,12 +137,12 @@ export default function FarmerSignupPage() {
         e.preventDefault();
 
         if (!isOtpVerified) {
-            alert("Please verify your mobile number first.");
+            toast.error("Please verify your mobile number first.");
             return;
         }
 
         if (!name || !password || !selectedState || !selectedDistrict || !selectedMandi) {
-            alert("Please fill all required fields.");
+            toast.error("Please fill all required fields.");
             return;
         }
 
@@ -118,41 +157,33 @@ export default function FarmerSignupPage() {
             location: {
                 state: selectedState,
                 district: selectedDistrict,
-                mandi: selectedMandi // Assuming backend might store structured loc later
+                mandi: selectedMandi
             },
-            crops: [] // To be added later
+            crops: []
         };
 
         try {
             const response = await axios.post(`${API_URL}/register`, payload);
             console.log("Registration Success:", response.data);
 
-            // Store token if needed
             if (response.data.token) {
                 localStorage.setItem("token", response.data.token);
                 localStorage.setItem("user", JSON.stringify(response.data.user));
             }
 
-            alert("Registration Successful!");
+            toast.success("Registration Successful!");
             router.push("/dashboard");
         } catch (error: any) {
             console.error("Registration Error:", error);
-            alert(error.response?.data?.message || "Registration failed. Please try again.");
+            toast.error(error.response?.data?.message || "Registration failed. Please try again.");
         } finally {
             setIsLoading(false);
         }
     };
 
-    // Helper for location lists
-    const getDistricts = (state: string) => state ? Object.keys(LOCATION_DATA[state] || {}) : [];
-    const getMandis = (state: string, district: string) => (state && district) ? (LOCATION_DATA[state]?.[district] || []) : [];
-
-    // Calculated lists
-    const farmerDistricts = getDistricts(selectedState);
-    const farmerMandis = getMandis(selectedState, selectedDistrict);
-
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-24 font-sans text-gray-900">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-20 font-sans text-gray-900">
+            <Toaster position="top-center" reverseOrder={false} />
             {/* Background Decor */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-green-200/20 rounded-full blur-[100px]" />
@@ -182,8 +213,8 @@ export default function FarmerSignupPage() {
                             />
                         </div>
                     </Link>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Farmer Registration</h1>
-                    <p className="text-gray-500 text-sm">Join SmartFasal to sell better</p>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-1">{t("reg.farmerTitle")}</h1>
+                    <p className="text-gray-500 text-sm">{t("reg.joinSell")}</p>
                 </div>
 
                 <div className="px-8 pb-8">
@@ -191,7 +222,7 @@ export default function FarmerSignupPage() {
 
                         {/* 1. Personal Details */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Full Name</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.fullName")}</label>
                             <input
                                 type="text"
                                 value={name}
@@ -204,10 +235,10 @@ export default function FarmerSignupPage() {
 
                         {/* 2. Mobile & OTP Section */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Mobile Number</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("auth.mobileLabel")}</label>
                             <div className="relative flex items-center mb-2">
                                 <span className="absolute left-4 text-green-700 font-bold text-base">+91</span>
-                                <div className="absolute left-[3rem] h-5 w-px bg-gray-300"></div>
+                                <div className="absolute left-12 h-5 w-px bg-gray-300"></div>
                                 <input
                                     type="tel"
                                     value={mobileNumber}
@@ -229,7 +260,7 @@ export default function FarmerSignupPage() {
                                     disabled={isLoading || mobileNumber.length !== 10}
                                     className="w-full py-2 bg-green-100 text-green-700 font-bold rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                                 >
-                                    {isLoading ? "Sending..." : "Get OTP"}
+                                    {isLoading ? t("auth.processing") : t("auth.getOtp")}
                                 </button>
                             )}
                         </div>
@@ -237,7 +268,7 @@ export default function FarmerSignupPage() {
                         {/* OTP Input */}
                         {isOtpSent && !isOtpVerified && (
                             <div className="animate-fade-in">
-                                <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Enter OTP</label>
+                                <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("auth.enterOtp")}</label>
                                 <div className="flex gap-2">
                                     <input
                                         type="text"
@@ -252,7 +283,7 @@ export default function FarmerSignupPage() {
                                         disabled={isLoading}
                                         className="px-6 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-colors disabled:opacity-70 whitespace-nowrap"
                                     >
-                                        {isLoading ? "..." : "Verify"}
+                                        {isLoading ? "..." : t("reg.verify")}
                                     </button>
                                 </div>
                             </div>
@@ -261,13 +292,13 @@ export default function FarmerSignupPage() {
                         {isOtpVerified && (
                             <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 animate-fade-in">
                                 <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-                                Mobile Verified Successfully
+                                {t("reg.mobileVerified")}
                             </div>
                         )}
 
                         {/* 3. Password Field */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Create Password</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.createPass")}</label>
                             <input
                                 type="password"
                                 value={password}
@@ -280,7 +311,7 @@ export default function FarmerSignupPage() {
 
                         {/* 4. Location Section */}
                         <div className="pt-2">
-                            <label className="block text-sm font-bold text-gray-700 mb-2 ml-1">Your Farm Location</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-2 ml-1">{t("reg.farmLocation")}</label>
 
                             <div className="space-y-3">
                                 {/* Auto Detect */}
@@ -296,68 +327,65 @@ export default function FarmerSignupPage() {
                                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                             </svg>
-                                            Detecting Location...
+                                            {t("reg.detecting")}
                                         </>
                                     ) : (
                                         <>
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                            Use Current Location
+                                            {t("reg.useCurrent")}
                                         </>
                                     )}
                                 </button>
 
                                 <div className="relative flex items-center py-1">
-                                    <div className="flex-grow border-t border-gray-200"></div>
-                                    <span className="flex-shrink-0 mx-4 text-gray-400 text-xs font-semibold uppercase">Or Select Manually</span>
-                                    <div className="flex-grow border-t border-gray-200"></div>
+                                    <div className="grow border-t border-gray-200"></div>
+                                    <span className="shrink-0 mx-4 text-gray-400 text-xs font-semibold uppercase">{t("reg.orManual")}</span>
+                                    <div className="grow border-t border-gray-200"></div>
                                 </div>
 
-                                {/* Manual Dropdowns */}
+                                {/* Manual Dropdowns - CustomSelect */}
                                 <div className="grid grid-cols-2 gap-3">
-                                    <select
-                                        value={selectedState}
-                                        onChange={(e) => {
-                                            setSelectedState(e.target.value);
-                                            setSelectedDistrict("");
-                                            setSelectedMandi("");
-                                        }}
-                                        className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
-                                        required
-                                    >
-                                        <option value="" disabled>Select State</option>
-                                        {Object.keys(LOCATION_DATA).map((state) => (
-                                            <option key={state} value={state}>{state}</option>
-                                        ))}
-                                    </select>
+                                    <div className="col-span-2">
+                                        <CustomSelect
+                                            label={t("reg.state")}
+                                            placeholder="Select State"
+                                            options={filterOptions.states}
+                                            value={selectedState}
+                                            onChange={(val) => {
+                                                setSelectedState(val);
+                                                setSelectedDistrict("");
+                                                setSelectedMandi("");
+                                            }}
+                                            searchable
+                                            color="green"
+                                            modal={true}
+                                        />
+                                    </div>
 
-                                    <select
+                                    <CustomSelect
+                                        label={t("reg.district")}
+                                        placeholder="District"
+                                        options={filterOptions.districts}
                                         value={selectedDistrict}
-                                        onChange={(e) => {
-                                            setSelectedDistrict(e.target.value);
+                                        onChange={(val) => {
+                                            setSelectedDistrict(val);
                                             setSelectedMandi("");
                                         }}
-                                        disabled={!selectedState}
-                                        className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 disabled:bg-gray-100 disabled:text-gray-400"
-                                        required
-                                    >
-                                        <option value="" disabled>District</option>
-                                        {farmerDistricts.map((district) => (
-                                            <option key={district} value={district}>{district}</option>
-                                        ))}
-                                    </select>
+                                        searchable
+                                        color="green"
+                                        modal={true}
+                                    />
 
-                                    <select
+                                    <CustomSelect
+                                        label={t("reg.mandi")}
+                                        placeholder="Mandi"
+                                        options={filterOptions.mandis}
                                         value={selectedMandi}
-                                        onChange={(e) => setSelectedMandi(e.target.value)}
-                                        disabled={!selectedDistrict}
-                                        className="w-full col-span-2 px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 disabled:bg-gray-100 disabled:text-gray-400"
-                                        required
-                                    >
-                                        <option value="" disabled>Select Mandi</option>
-                                        {farmerMandis.map((mandi) => (
-                                            <option key={mandi} value={mandi}>{mandi}</option>
-                                        ))}
-                                    </select>
+                                        onChange={(val) => setSelectedMandi(val)}
+                                        searchable
+                                        color="green"
+                                        modal={true}
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -366,17 +394,17 @@ export default function FarmerSignupPage() {
                         <button
                             type="submit"
                             disabled={isLoading || !isOtpVerified}
-                            className="w-full py-3.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white font-bold text-lg rounded-xl shadow-lg shadow-green-200 transform transition-all active:scale-[0.98] mt-4 flex items-center justify-center disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed"
+                            className="w-full py-3.5 bg-linear-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white font-bold text-lg rounded-xl shadow-lg shadow-green-200 transform transition-all active:scale-[0.98] mt-4 flex items-center justify-center disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed"
                         >
-                            {isLoading ? "Creating Account..." : "Sign Up as Farmer"}
+                            {isLoading ? t("auth.processing") : t("reg.signUpFarmer")}
                         </button>
                     </form>
 
                     <div className="mt-6 text-center">
                         <p className="text-gray-500 font-medium text-sm">
-                            Already have an account?{" "}
+                            {t("auth.alreadyAccount")}{" "}
                             <Link href="/login" className="text-green-700 font-bold hover:underline transition-all">
-                                Log In
+                                {t("auth.logIn")}
                             </Link>
                         </p>
                     </div>

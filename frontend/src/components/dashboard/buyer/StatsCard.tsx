@@ -11,7 +11,7 @@ interface StatsCardProps {
     onClick?: () => void; // Optional click handler
 }
 
-export default function StatsCard({ title, value, icon, trend, trendUp, color = "blue", inlineTrend = false, onClick }: StatsCardProps) {
+export default function StatsCard({ title, value, icon, trend, trendUp, color = "blue", inlineTrend = false, onClick, className = "" }: StatsCardProps & { className?: string }) {
     // Determine color classes based on props or default to blue
     const bgClass = color === "green" ? "bg-green-50" : "bg-blue-50";
     const textClass = color === "green" ? "text-green-600" : "text-blue-600";
@@ -20,7 +20,7 @@ export default function StatsCard({ title, value, icon, trend, trendUp, color = 
     return (
         <div
             onClick={onClick}
-            className={`bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between ${onClick ? 'cursor-pointer hover:shadow-md transition-shadow' : ''}`}
+            className={`bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between ${onClick || className.includes('cursor-pointer') ? 'cursor-pointer hover:shadow-md transition-shadow' : ''} ${className}`}
         >
             <div>
                 <p className="text-gray-500 text-xs font-bold uppercase tracking-wide">{title}</p>

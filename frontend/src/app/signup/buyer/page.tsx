@@ -1,36 +1,76 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { LOCATION_DATA } from "../../../data/locations";
 import axios from "axios";
+import toast, { Toaster } from "react-hot-toast";
+import { Loader2 } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
+import { mandiService } from "@/services/mandiService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function BuyerSignupPage() {
     const router = useRouter();
+    const { t } = useLanguage();
     const [isLoading, setIsLoading] = useState(false);
 
-    // Form State
+    // Form inputs
     const [name, setName] = useState("");
     const [mobileNumber, setMobileNumber] = useState(""); // Used as identifier
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [otp, setOtp] = useState("");
     const [buyerType, setBuyerType] = useState("");
-    const [buyerState, setBuyerState] = useState("");
-    const [buyerDistrict, setBuyerDistrict] = useState("");
 
-    // Flow State
+    // Location State
+    const [selectedState, setSelectedState] = useState("");
+    const [selectedDistrict, setSelectedDistrict] = useState("");
+
+    // Dynamic Filter Options
+    const [filterOptions, setFilterOptions] = useState({
+        states: [] as string[],
+        districts: [] as string[],
+        mandis: [] as string[]
+    });
+
+    // Flow triggers
     const [isOtpSent, setIsOtpSent] = useState(false);
     const [isOtpVerified, setIsOtpVerified] = useState(false);
 
+    // Initial Filter Load & Update on Selection
+    useEffect(() => {
+        const loadFilters = async () => {
+            try {
+                // Pass current selections to get valid cascading options
+                const filters: any = {};
+                if (selectedState && selectedState !== "All") filters.state = selectedState;
+                if (selectedDistrict && selectedDistrict !== "All") filters.district = selectedDistrict;
+
+                const data = await mandiService.getFilterOptions(filters);
+                if (data && data.filters) {
+                    setFilterOptions(prev => ({
+                        states: (prev.states.length > 0 && selectedState)
+                            ? prev.states
+                            : data.filters.states.filter((s: string) => s !== "All"),
+                        districts: data.filters.districts.filter((d: string) => d !== "All"),
+                        mandis: data.filters.mandis // Not used but kept for type safety
+                    }));
+                }
+            } catch (err) {
+                console.error("Failed to load location filters", err);
+            }
+        };
+        loadFilters();
+    }, [selectedState, selectedDistrict]);
+
     // API Base URL
-    const API_URL = "http://127.0.0.1:5000/api/auth";
+    const API_URL = "http://127.0.0.1:5001/api/auth";
 
     const handleSendOtp = async () => {
         if (!mobileNumber || mobileNumber.length !== 10) {
-            alert("Please enter a valid 10-digit mobile number");
+            toast.error("Please enter a valid 10-digit mobile number");
             return;
         }
 
@@ -38,10 +78,10 @@ export default function BuyerSignupPage() {
         try {
             await axios.post(`${API_URL}/send-otp`, { mobileNumber });
             setIsOtpSent(true);
-            alert("OTP sent successfully!");
-        } catch (error) {
+            toast.success("OTP sent successfully!");
+        } catch (error: any) {
             console.error(error);
-            alert("Failed to send OTP. Please try again.");
+            toast.error(error.response?.data?.message || "Failed to send OTP. Try again.");
         } finally {
             setIsLoading(false);
         }
@@ -49,7 +89,7 @@ export default function BuyerSignupPage() {
 
     const handleVerifyOtp = async () => {
         if (!otp) {
-            alert("Please enter the OTP");
+            toast.error("Please enter the OTP");
             return;
         }
 
@@ -57,10 +97,10 @@ export default function BuyerSignupPage() {
         try {
             await axios.post(`${API_URL}/verify-otp`, { mobileNumber, otp });
             setIsOtpVerified(true);
-            alert("OTP Verified Successfully!");
-        } catch (error) {
+            toast.success("OTP Verified Successfully!");
+        } catch (error: any) {
             console.error(error);
-            alert("Invalid OTP or Expired.");
+            toast.error("Invalid OTP or Expired.");
         } finally {
             setIsLoading(false);
         }
@@ -70,12 +110,12 @@ export default function BuyerSignupPage() {
         e.preventDefault();
 
         if (!isOtpVerified) {
-            alert("Please verify your mobile number first.");
+            toast.error("Please verify your mobile number first.");
             return;
         }
 
-        if (!name || !password || !buyerType || !buyerState || !buyerDistrict) {
-            alert("Please fill all required fields.");
+        if (!name || !password || !buyerType || !selectedState || !selectedDistrict) {
+            toast.error("Please fill all required fields.");
             return;
         }
 
@@ -87,15 +127,11 @@ export default function BuyerSignupPage() {
             mobileNumber,
             email, // Optional, can be empty
             password,
-            companyName: buyerType, // Mapping buyer type to company field or keep separate if schema supports
+            companyName: buyerType, // Mapping buyer type to company field
             location: {
-                state: buyerState,
-                district: buyerDistrict
+                state: selectedState,
+                district: selectedDistrict
             },
-            // Sending buyer type as companyName for now as per schema or just sending it as extra field if allowed
-            // Ideally update schema for buyerType, but using companyName as proxy or adding it.
-            // Schema has 'companyName'. Let's use that for Buyer Type or just add it if schema is flexible.
-            // Based on schema `companyName` exists. I'll put buyerType there or just send it.
         };
 
         try {
@@ -107,22 +143,24 @@ export default function BuyerSignupPage() {
                 localStorage.setItem("user", JSON.stringify(response.data.user));
             }
 
-            alert("Registration Successful!");
-            router.push("/dashboard");
+            toast.success("Registration Successful!");
+
+            // Redirect to dashboard
+            setTimeout(() => {
+                router.push("/dashboard/buyer");
+            }, 1000);
+
         } catch (error: any) {
             console.error("Registration Error:", error);
-            alert(error.response?.data?.message || "Registration failed. Please try again.");
+            toast.error(error.response?.data?.message || "Registration failed. Please try again.");
         } finally {
             setIsLoading(false);
         }
     };
 
-    // Helper for location lists
-    const getDistricts = (state: string) => state ? Object.keys(LOCATION_DATA[state] || {}) : [];
-    const buyerDistricts = getDistricts(buyerState);
-
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-24 font-sans text-gray-900">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 pt-20 font-sans text-gray-900">
+            <Toaster position="top-center" reverseOrder={false} />
             {/* Background Decor */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-[10%] right-[10%] w-[500px] h-[500px] bg-blue-200/20 rounded-full blur-[100px]" />
@@ -152,8 +190,8 @@ export default function BuyerSignupPage() {
                             />
                         </div>
                     </Link>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Buyer Registration</h1>
-                    <p className="text-gray-500 text-sm">Buy fresh produce separately</p>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-1">{t("reg.buyerTitle")}</h1>
+                    <p className="text-gray-500 text-sm">{t("reg.joinBuy")}</p>
                 </div>
 
                 <div className="px-8 pb-8">
@@ -161,7 +199,7 @@ export default function BuyerSignupPage() {
 
                         {/* 1. Personal Details */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Full Name</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.fullName")}</label>
                             <input
                                 type="text"
                                 value={name}
@@ -174,10 +212,10 @@ export default function BuyerSignupPage() {
 
                         {/* Mobile & OTP Section */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Mobile Number</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("auth.mobileLabel")}</label>
                             <div className="relative flex items-center mb-2">
                                 <span className="absolute left-4 text-gray-700 font-bold text-base">+91</span>
-                                <div className="absolute left-[3rem] h-5 w-px bg-gray-300"></div>
+                                <div className="absolute left-12 h-5 w-px bg-gray-300"></div>
                                 <input
                                     type="tel"
                                     value={mobileNumber}
@@ -199,7 +237,7 @@ export default function BuyerSignupPage() {
                                     disabled={isLoading || mobileNumber.length !== 10}
                                     className="w-full py-2 bg-blue-50 text-blue-700 font-bold rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                                 >
-                                    {isLoading ? "Sending..." : "Get OTP"}
+                                    {isLoading ? t("auth.processing") : t("auth.getOtp")}
                                 </button>
                             )}
                         </div>
@@ -207,7 +245,7 @@ export default function BuyerSignupPage() {
                         {/* OTP Input */}
                         {isOtpSent && !isOtpVerified && (
                             <div className="animate-fade-in">
-                                <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Enter OTP</label>
+                                <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("auth.enterOtp")}</label>
                                 <div className="flex gap-2">
                                     <input
                                         type="text"
@@ -222,7 +260,7 @@ export default function BuyerSignupPage() {
                                         disabled={isLoading}
                                         className="px-6 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-70 whitespace-nowrap"
                                     >
-                                        {isLoading ? "..." : "Verify"}
+                                        {isLoading ? "..." : t("reg.verify")}
                                     </button>
                                 </div>
                             </div>
@@ -231,13 +269,13 @@ export default function BuyerSignupPage() {
                         {isOtpVerified && (
                             <div className="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 animate-fade-in">
                                 <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-                                Mobile Verified Successfully
+                                {t("reg.mobileVerified")}
                             </div>
                         )}
 
                         {/* Email (Optional) */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Email (Optional)</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("contact.email")} (Optional)</label>
                             <input
                                 type="email"
                                 value={email}
@@ -250,7 +288,7 @@ export default function BuyerSignupPage() {
 
                         {/* 3. Password Field */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Create Password</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.createPass")}</label>
                             <input
                                 type="password"
                                 value={password}
@@ -263,52 +301,50 @@ export default function BuyerSignupPage() {
 
                         {/* Buyer Details */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Buyer Type</label>
-                            <select
+                            <div className="mb-1.5 ml-1">
+                            </div>
+                            <CustomSelect
+                                label="Buyer Type"
+                                placeholder="Select Buyer Type"
+                                options={["Trader", "Wholesaler", "Retailer", "Processor"]}
                                 value={buyerType}
-                                onChange={(e) => setBuyerType(e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium"
-                                required
-                            >
-                                <option value="" disabled>Select Buyer Type</option>
-                                <option value="Trader">Trader</option>
-                                <option value="Wholesaler">Wholesaler</option>
-                                <option value="Retailer">Retailer</option>
-                                <option value="Processor">Processor</option>
-                            </select>
+                                onChange={(val) => setBuyerType(val)}
+                                color="blue"
+                            />
                         </div>
 
                         {/* Location */}
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">Location</label>
+                            <label className="block text-sm font-bold text-gray-700 mb-1.5 ml-1">{t("reg.location")}</label>
                             <div className="grid grid-cols-2 gap-3">
-                                <select
-                                    value={buyerState}
-                                    onChange={(e) => {
-                                        setBuyerState(e.target.value);
-                                        setBuyerDistrict("");
-                                    }}
-                                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
-                                    required
-                                >
-                                    <option value="" disabled>Select State</option>
-                                    {Object.keys(LOCATION_DATA).map((state) => (
-                                        <option key={state} value={state}>{state}</option>
-                                    ))}
-                                </select>
+                                <div className="col-span-2">
+                                    <CustomSelect
+                                        label={t("reg.state")}
+                                        placeholder="Select State"
+                                        options={filterOptions.states}
+                                        value={selectedState}
+                                        onChange={(val) => {
+                                            setSelectedState(val);
+                                            setSelectedDistrict("");
+                                        }}
+                                        searchable
+                                        color="blue"
+                                        modal={true}
+                                    />
+                                </div>
 
-                                <select
-                                    value={buyerDistrict}
-                                    onChange={(e) => setBuyerDistrict(e.target.value)}
-                                    disabled={!buyerState}
-                                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-gray-100 disabled:text-gray-400 transition-all"
-                                    required
-                                >
-                                    <option value="" disabled>City / District</option>
-                                    {buyerDistricts.map((district) => (
-                                        <option key={district} value={district}>{district}</option>
-                                    ))}
-                                </select>
+                                <div className="col-span-2">
+                                    <CustomSelect
+                                        label={t("reg.district") + " / City"}
+                                        placeholder="City / District"
+                                        options={filterOptions.districts}
+                                        value={selectedDistrict}
+                                        onChange={(val) => setSelectedDistrict(val)}
+                                        searchable
+                                        color="blue"
+                                        modal={true}
+                                    />
+                                </div>
                             </div>
                         </div>
 
@@ -316,17 +352,17 @@ export default function BuyerSignupPage() {
                         <button
                             type="submit"
                             disabled={isLoading || !isOtpVerified}
-                            className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold text-lg rounded-xl shadow-lg shadow-blue-200 transform transition-all active:scale-[0.98] mt-4 flex items-center justify-center disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed"
+                            className="w-full py-3.5 bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold text-lg rounded-xl shadow-lg shadow-blue-200 transform transition-all active:scale-[0.98] mt-4 flex items-center justify-center disabled:opacity-70 disabled:grayscale disabled:cursor-not-allowed"
                         >
-                            {isLoading ? "Creating Account..." : "Sign Up as Buyer"}
+                            {isLoading ? t("auth.processing") : t("reg.signUpBuyer")}
                         </button>
                     </form>
 
                     <div className="mt-6 text-center">
                         <p className="text-gray-500 font-medium text-sm">
-                            Already have an account?{" "}
+                            {t("auth.alreadyAccount")}{" "}
                             <Link href="/login" className="text-blue-700 font-bold hover:underline transition-all">
-                                Log In
+                                {t("auth.logIn")}
                             </Link>
                         </p>
                     </div>

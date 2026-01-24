@@ -21,25 +21,33 @@ export default function OrderDetailsModal({ isOpen, onClose, order }: OrderDetai
 
     const getStatusColor = (status: string) => {
         switch (status) {
+            case 'New': return 'bg-purple-100 text-purple-700';
+            case 'Accepted': return 'bg-blue-100 text-blue-700';
             case 'Processing': return 'bg-blue-100 text-blue-700';
             case 'Shipped': return 'bg-orange-100 text-orange-700';
+            case 'In Transit': return 'bg-yellow-100 text-yellow-800';
             case 'Delivered': return 'bg-green-100 text-green-700';
+            case 'Completed': return 'bg-green-100 text-green-700';
             case 'Cancelled': return 'bg-red-100 text-red-700';
+            case 'Rejected': return 'bg-red-100 text-red-700';
             default: return 'bg-gray-100 text-gray-700';
         }
     };
 
     const getStatusIcon = (status: string) => {
         switch (status) {
-            case 'Processing': return <Clock className="w-5 h-5" />;
+            case 'New': return <Clock className="w-5 h-5" />;
+            case 'Accepted': return <Package className="w-5 h-5" />;
+            case 'Processing': return <Package className="w-5 h-5" />;
             case 'Shipped': return <Truck className="w-5 h-5" />;
+            case 'In Transit': return <Truck className="w-5 h-5" />;
             case 'Delivered': return <CheckCircle className="w-5 h-5" />;
+            case 'Completed': return <CheckCircle className="w-5 h-5" />;
             case 'Cancelled': return <X className="w-5 h-5" />;
+            case 'Rejected': return <X className="w-5 h-5" />;
             default: return <Package className="w-5 h-5" />;
         }
     };
-
-
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
@@ -48,7 +56,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order }: OrderDetai
                 <div className="bg-white p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 z-10">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900">Order Details</h2>
-                        <p className="text-sm text-gray-500 font-medium">#{order.id}</p>
+                        <p className="text-sm text-gray-500 font-medium">#{order.displayId || order.id}</p>
                     </div>
                     <button
                         onClick={onClose}

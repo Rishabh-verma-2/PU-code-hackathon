@@ -1,83 +1,224 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import Footer from "@/components/Footer";
-
-const MANDI_DATA = [
-    { id: 1, commodity: "Wheat", variety: "Kanak", mandi: "Bhopal", state: "MP", price: 2450, arrival: "500 q", status: "up", change: "+2.4%", description: "High-quality sharbati wheat from the heart of Madhya Pradesh." },
-    { id: 2, commodity: "Onion", variety: "Red", mandi: "Nashik", state: "MH", price: 1980, arrival: "1200 q", status: "down", change: "-1.8%", description: "Fresh red onions from Nashik, known for long shelf life." },
-    { id: 3, commodity: "Rice", variety: "Basmati", mandi: "Karnal", state: "HR", price: 3200, arrival: "800 q", status: "up", change: "+3.1%", description: "Aromatic long-grain basmati rice from the fields of Haryana." },
-    { id: 4, commodity: "Soybean", variety: "Yellow", mandi: "Indore", state: "MP", price: 5200, arrival: "300 q", status: "up", change: "+4.2%", description: "Rich protein soybean, freshly harvested and graded." },
-    { id: 5, commodity: "Potato", variety: "Jyoti", mandi: "Agra", state: "UP", price: 850, arrival: "2500 q", status: "down", change: "-2.5%", description: "Premium Jyoti potatoes, perfect for household and industrial use." },
-    { id: 6, commodity: "Cotton", variety: "Long Staple", mandi: "Rajkot", state: "GJ", price: 7200, arrival: "150 q", status: "up", change: "+1.9%", description: "Long-staple cotton fibers, ideal for high-end textile production." },
-];
+import { mandiService, MandiRecord } from "@/services/mandiService";
+import { Filter, X, ChevronDown, Clock, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
+import { useLanguage } from "@/context/LanguageContext";
 
 function MandiContent() {
+    const { t } = useLanguage();
     const searchParams = useSearchParams();
     const [search, setSearch] = useState("");
     const [selectedProduct, setSelectedProduct] = useState<any>(null);
     const [activeTab, setActiveTab] = useState("All");
 
+    // Advanced Filters State
+    const [showFilters, setShowFilters] = useState(false);
+    const [selectedState, setSelectedState] = useState("All");
+    const [selectedDistrict, setSelectedDistrict] = useState("All");
+    const [selectedMandi, setSelectedMandi] = useState("All");
+    const [selectedCommodity, setSelectedCommodity] = useState("All");
+
+    // State Mapping for abbreviations
+    const stateMap: { [key: string]: string } = {
+        "Andhra Pradesh": "AP", "Arunachal Pradesh": "AR", "Assam": "AS", "Bihar": "BR",
+        "Chhattisgarh": "CG", "Goa": "GA", "Gujarat": "GJ", "Haryana": "HR",
+        "Himachal Pradesh": "HP", "Jharkhand": "JH", "Karnataka": "KA", "Kerala": "KL",
+        "Madhya Pradesh": "MP", "Maharashtra": "MH", "Manipur": "MN", "Meghalaya": "ML",
+        "Mizoram": "MZ", "Nagaland": "NL", "Odisha": "OD", "Punjab": "PB",
+        "Rajasthan": "RJ", "Sikkim": "SK", "Tamil Nadu": "TN", "Telangana": "TS",
+        "Tripura": "TR", "Uttar Pradesh": "UP", "Uttarakhand": "UK", "West Bengal": "WB"
+    };
+
+    // State for Filter Options (Server-side)
+    const [filterOptions, setFilterOptions] = useState({
+        states: ["All"],
+        districts: ["All"],
+        mandis: ["All"],
+        commodities: ["All"]
+    });
+
+    // Live Data State
+    const [prices, setPrices] = useState<MandiRecord[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [updatedTime, setUpdatedTime] = useState<string>("Just now");
+
+    // Pagination State
+    const [offset, setOffset] = useState(0);
+    const [totalCount, setTotalCount] = useState(0);
+    const [hasMoreRecords, setHasMoreRecords] = useState(true);
+
+    // Initial Filter Load & Update on Selection
+    useEffect(() => {
+        const loadFilters = async () => {
+            // Pass current selections to get valid cascading options
+            const filters = {
+                state: selectedState,
+                district: selectedDistrict,
+                mandi: selectedMandi,
+                commodity: selectedCommodity
+            };
+            const data = await mandiService.getFilterOptions(filters);
+            if (data && data.filters) {
+                setFilterOptions({
+                    states: data.filters.states,
+                    districts: data.filters.districts,
+                    mandis: data.filters.mandis,
+                    commodities: data.filters.commodities
+                });
+            }
+        };
+        loadFilters();
+    }, [selectedState, selectedDistrict, selectedMandi, selectedCommodity]);
+
+    // Data Fetching (Server-Side)
+    const fetchPrices = async (reset = false) => {
+        if (reset) {
+            setLoading(true);
+            setOffset(0);
+        }
+
+        try {
+            const currentOffset = reset ? 0 : offset;
+            const data = await mandiService.getPrices(20, currentOffset, {
+                state: selectedState,
+                district: selectedDistrict,
+                mandi: selectedMandi,
+                commodity: selectedCommodity,
+                search: search
+            });
+
+            if (data.success) {
+                if (reset) {
+                    setPrices(data.records);
+                } else {
+                    setPrices(prev => [...prev, ...data.records]);
+                }
+
+                setTotalCount(data.count);
+                // If we got fewer than requested, we reached the end
+                setHasMoreRecords(data.records.length === 20);
+                setOffset(currentOffset + 20);
+
+                if (data.updated) {
+                    setUpdatedTime(new Date(data.updated * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+                }
+            } else {
+                setError("Failed to load market prices.");
+            }
+        } catch (err) {
+            setError("Unable to connect to market service.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Debounce Search & Filter Changes
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            fetchPrices(true);
+        }, 300); // 300ms debounce
+        return () => clearTimeout(timer);
+    }, [search, selectedState, selectedDistrict, selectedMandi, selectedCommodity]);
+
+    const handleLoadMore = () => {
+        fetchPrices(false);
+    };
+
+    // Effect for URL params (Deep linking)
     useEffect(() => {
         const productQuery = searchParams.get("product");
-        if (productQuery) {
-            const found = MANDI_DATA.find(item =>
-                item.commodity.toLowerCase() === productQuery.toLowerCase()
-            );
-            if (found) {
-                setSelectedProduct(found);
-            }
-        }
+        if (productQuery) setSearch(productQuery);
     }, [searchParams]);
 
-    const filteredData = MANDI_DATA.filter(item =>
-        (activeTab === "All" || item.state === activeTab) &&
-        (item.commodity.toLowerCase().includes(search.toLowerCase()) ||
-            item.mandi.toLowerCase().includes(search.toLowerCase()))
-    );
+    // Mapped Data for UI
+    const filteredData = prices.map((record, index) => {
+        // Trend Logic: Simple Intraday comparison based on Min/Max vs Modal
+        const min = parseFloat(record.min_price);
+        const max = parseFloat(record.max_price);
+        const modal = parseFloat(record.modal_price);
+        let status = "stable";
+        let change = "Avg";
+
+        if (max > min) {
+            const range = max - min;
+            const position = (modal - min) / range;
+            if (position > 0.7) { status = "up"; change = "High"; }
+            else if (position < 0.3) { status = "down"; change = "Low"; }
+            else { status = "stable"; change = "Avg"; }
+        }
+
+        return {
+            id: index,
+            commodity: t(`comm.${record.commodity.toLowerCase()}`) !== `comm.${record.commodity.toLowerCase()}` ? t(`comm.${record.commodity.toLowerCase()}`) : record.commodity,
+            variety: record.variety || "Local",
+            mandi: record.market,
+            state: t(`state.${record.state.toLowerCase()}`) !== `state.${record.state.toLowerCase()}` ? t(`state.${record.state.toLowerCase()}`) : record.state,
+            stateCode: stateMap[record.state] || (record.state ? record.state.substring(0, 2).toUpperCase() : "IN"),
+            price: record.modal_price,
+            min_price: record.min_price,
+            max_price: record.max_price,
+            arrival_date: record.arrival_date,
+            arrival: "N/A",
+            status: status,
+            change: change,
+            description: `Live price for ${record.commodity} in ${record.market}, ${record.district}.`
+        };
+    });
 
     return (
-        <div className="min-h-screen bg-gray-50/50 pt-32 lg:pt-48 pb-20 relative">
+        <div className="min-h-screen bg-gray-50/50 pt-28 lg:pt-32 pb-20 relative">
 
             {/* BACKGROUND DECOR */}
             <div className="fixed top-0 left-0 w-full h-96 bg-linear-to-b from-green-50 to-transparent -z-10"></div>
 
+            {/* ERROR ALERT */}
+            {error && (
+                <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded" role="alert">
+                    <strong className="font-bold">Error: </strong>
+                    <span className="block sm:inline">{error}</span>
+                </div>
+            )}
+
             {/* OVERLAY CARD */}
             {selectedProduct && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
                     <div
                         className="absolute inset-x-0 inset-y-0 bg-black/20 backdrop-blur-sm animate-fade-in"
                         onClick={() => setSelectedProduct(null)}
                     ></div>
-                    <div className="bg-white rounded-[2rem] w-full max-w-lg overflow-hidden shadow-2xl relative z-10 animate-pop-in border border-white/50">
+                    <div className="bg-white rounded-4xl w-full max-w-lg overflow-hidden shadow-2xl relative z-10 animate-pop-in border border-white/50">
                         <div className="bg-green-600 p-6 md:p-8 text-white relative overflow-hidden">
                             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
                             <button
                                 onClick={() => setSelectedProduct(null)}
                                 className="absolute top-4 right-4 w-9 h-9 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-all backdrop-blur-md z-50 cursor-pointer"
                             >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                <X className="w-5 h-5 text-white" />
                             </button>
                             <div className="relative">
                                 <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest mb-4 border border-white/10">
-                                    Live Update
+                                    {t("market.liveUpdate")} • {updatedTime}
                                 </span>
                                 <h2 className="text-3xl md:text-4xl font-black mb-2 tracking-tight">{selectedProduct.commodity}</h2>
                                 <p className="opacity-90 font-medium flex items-center gap-2 text-sm md:text-base">
                                     <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse shadow-[0_0_10px_rgba(134,239,172,0.8)]"></span>
-                                    {selectedProduct.mandi} Mandi, {selectedProduct.state}
+                                    {selectedProduct.mandi} {t("reg.mandi")}, {selectedProduct.stateCode}
                                 </p>
                             </div>
                         </div>
                         <div className="p-6 md:p-8">
                             <div className="grid grid-cols-2 gap-4 mb-8">
                                 <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Price / Quintal</p>
+                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{t("market.priceQuintal")}</p>
                                     <p className="text-2xl font-black text-gray-900">₹{selectedProduct.price}</p>
                                 </div>
                                 <div className={`p-4 rounded-2xl border ${selectedProduct.status === 'up' ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}`}>
-                                    <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mb-1">Today's Trend</p>
+                                    <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mb-1">{t("market.todaysTrend")}</p>
                                     <p className={`text-2xl font-black ${selectedProduct.status === 'up' ? 'text-green-700' : 'text-red-700'}`}>
                                         {selectedProduct.status === 'up' ? '▲' : '▼'} {selectedProduct.change}
                                     </p>
@@ -85,11 +226,11 @@ function MandiContent() {
                             </div>
                             <div className="space-y-4 mb-8">
                                 <div className="flex justify-between items-center text-sm py-2 border-b border-dashed border-gray-200">
-                                    <span className="text-gray-500 font-medium">Variety</span>
+                                    <span className="text-gray-500 font-medium">{t("market.variety")}</span>
                                     <span className="text-gray-900 font-bold">{selectedProduct.variety}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-sm py-2 border-b border-dashed border-gray-200">
-                                    <span className="text-gray-500 font-medium">Arrival Volume</span>
+                                    <span className="text-gray-500 font-medium">{t("market.arrivalVolume")}</span>
                                     <span className="text-gray-900 font-bold">{selectedProduct.arrival}</span>
                                 </div>
                                 <p className="text-gray-600 text-sm leading-relaxed mt-4 bg-gray-50 p-4 rounded-xl border border-gray-100 italic">
@@ -98,10 +239,10 @@ function MandiContent() {
                             </div>
                             <div className="flex gap-3">
                                 <button className="flex-1 py-3.5 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 active:scale-95">
-                                    Contact Mandi
+                                    {t("market.contactMandi")}
                                 </button>
                                 <button className="px-5 py-3.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all active:scale-95">
-                                    Share
+                                    {t("market.share")}
                                 </button>
                             </div>
                         </div>
@@ -112,176 +253,179 @@ function MandiContent() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* HERO HEADER */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 lg:mb-12">
                     <div>
-                        <span className="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase tracking-wide mb-3">
-                            Market Intelligence
-                        </span>
                         <h1 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tight leading-tight">
-                            Live Mandi <span className="text-transparent bg-clip-text bg-linear-to-r from-green-600 to-emerald-600">Prices</span>
+                            {t("market.title")} <span className="text-green-600">{t("market.prices")}</span>
                         </h1>
-                        <p className="text-gray-500 mt-3 text-lg max-w-xl">
-                            Real-time pricing data from 2,500+ APMC mandis across India. Updated every 4 hours.
+                        <p className="text-gray-500 mt-2 text-sm md:text-base flex items-center gap-2">
+                            <Clock className="w-4 h-4" /> {t("market.updated")} {updatedTime} {t("market.today")}
                         </p>
-                    </div>
-
-                    {/* KEY STATS - TOP RIGHT (Desktop) */}
-                    <div className="hidden md:flex gap-4">
-                        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center text-green-600">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Top Gainer</p>
-                                <p className="text-sm font-black text-gray-900">Soybean <span className="text-green-600 text-xs">+4.2%</span></p>
-                            </div>
-                        </div>
-                        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center text-orange-600">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Last Update</p>
-                                <p className="text-sm font-black text-gray-900">10:45 AM Today</p>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
                 {/* CONTROLS BAR */}
-                <div className="sticky top-20 z-30 bg-white/80 backdrop-blur-xl p-2 rounded-[1.5rem] shadow-lg shadow-gray-200/50 border border-white/50 mb-8">
-                    <div className="flex flex-col md:flex-row gap-2">
+                <div className="sticky top-20 z-30 bg-white/80 backdrop-blur-xl p-3 rounded-3xl shadow-lg shadow-gray-200/50 border border-white/50 mb-8 space-y-3">
+                    <div className="flex gap-2">
                         <div className="relative flex-1">
-                            <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             <input
                                 type="text"
-                                placeholder="Search commodity or mandi..."
-                                className="w-full pl-12 pr-4 py-3 bg-gray-50/50 hover:bg-white focus:bg-white border border-transparent focus:border-green-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-green-500/10 transition-all font-medium text-gray-700"
+                                placeholder={t("market.searchPlaceholder")}
+                                className="w-full pl-4 pr-10 py-3 bg-gray-50 hover:bg-white focus:bg-white border border-transparent focus:border-green-200 rounded-2xl focus:outline-none transition-all font-medium text-gray-700"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
                         </div>
-                        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 md:pb-0 px-1 md:px-0">
-                            {['All', 'MP', 'MH', 'HR', 'UP', 'GJ'].map((tab) => (
-                                <button
-                                    key={tab}
-                                    onClick={() => setActiveTab(tab)}
-                                    className={`px-5 py-3 rounded-xl font-bold text-sm whitespace-nowrap transition-all ${activeTab === tab
-                                        ? 'bg-green-600 text-white shadow-lg shadow-green-600/20 transform scale-105'
-                                        : 'bg-gray-50 text-gray-600 hover:bg-gray-100 hover:text-green-700'
-                                        }`}
-                                >
-                                    {tab === 'All' ? 'All States' : tab}
-                                </button>
-                            ))}
-                        </div>
+                        <button
+                            onClick={() => setShowFilters(!showFilters)}
+                            className={`p-3 rounded-2xl border transition-all ${showFilters ? 'bg-green-100 border-green-200 text-green-700' : 'bg-gray-50 border-transparent text-gray-600'}`}
+                        >
+                            <Filter className="w-5 h-5" />
+                        </button>
                     </div>
-                </div>
 
-                {/* DATA TABLE (Desktop) */}
-                <div className="hidden md:block bg-white rounded-3xl shadow-xl shadow-gray-200/40 border border-gray-100 overflow-hidden">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-gray-50/50 border-b border-gray-100">
-                            <tr>
-                                <th className="px-8 py-5 font-bold uppercase tracking-wider text-xs text-gray-400">Commodity</th>
-                                <th className="px-8 py-5 font-bold uppercase tracking-wider text-xs text-gray-400">Mandi / State</th>
-                                <th className="px-8 py-5 font-bold uppercase tracking-wider text-xs text-gray-400">Variety</th>
-                                <th className="px-8 py-5 font-bold uppercase tracking-wider text-xs text-gray-400 text-right">Model Price</th>
-                                <th className="px-8 py-5 font-bold uppercase tracking-wider text-xs text-gray-400 text-right">Arrivals</th>
-                                <th className="px-8 py-5 font-bold uppercase tracking-wider text-xs text-gray-400 text-center">Trend 24h</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-50">
-                            {filteredData.map((item) => (
-                                <tr
-                                    key={item.id}
-                                    className="hover:bg-green-50/30 transition-all cursor-pointer group"
-                                    onClick={() => setSelectedProduct(item)}
-                                >
-                                    <td className="px-8 py-5">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-lg font-bold text-gray-400 group-hover:bg-white group-hover:text-green-600 group-hover:shadow-md transition-all">
-                                                {item.commodity[0]}
-                                            </div>
-                                            <span className="font-bold text-gray-900 text-base">{item.commodity}</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-8 py-5">
-                                        <div className="flex flex-col">
-                                            <span className="font-bold text-gray-700">{item.mandi}</span>
-                                            <span className="text-xs font-bold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded w-fit mt-0.5">{item.state}</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-8 py-5 font-medium text-gray-500">{item.variety}</td>
-                                    <td className="px-8 py-5 text-right">
-                                        <span className="font-mono font-bold text-gray-900 text-lg">₹{item.price}</span>
-                                        <span className="block text-[10px] text-gray-400 font-medium">per quintal</span>
-                                    </td>
-                                    <td className="px-8 py-5 text-right font-medium text-gray-600">{item.arrival}</td>
-                                    <td className="px-8 py-5">
-                                        <div className="flex justify-center">
-                                            <span className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 ${item.status === 'up' ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-700 border border-red-100'}`}>
-                                                {item.status === 'up' ?
-                                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg> :
-                                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
-                                                }
-                                                {item.change}
-                                            </span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    {filteredData.length === 0 && (
-                        <div className="p-12 text-center text-gray-400">
-                            <p>No commodities found matching your search.</p>
+                    {/* Advanced Filters Drawer */}
+                    {showFilters && (
+                        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 animate-slide-down">
+                            <CustomSelect
+                                label={t("market.commodity")}
+                                options={filterOptions.commodities}
+                                value={selectedCommodity}
+                                onChange={setSelectedCommodity}
+                                searchable
+                            />
+                            <CustomSelect
+                                label={t("reg.state")}
+                                options={filterOptions.states}
+                                value={selectedState}
+                                onChange={setSelectedState}
+                                searchable
+                            />
+                            <CustomSelect
+                                label={t("reg.district")}
+                                options={filterOptions.districts}
+                                value={selectedDistrict}
+                                onChange={setSelectedDistrict}
+                                searchable
+                            />
+                            <CustomSelect
+                                label={t("reg.mandi")}
+                                options={filterOptions.mandis}
+                                value={selectedMandi}
+                                onChange={setSelectedMandi}
+                                searchable
+                            />
                         </div>
                     )}
                 </div>
 
-                {/* MOBILE CARDS (Visible only on mobile) */}
-                <div className="md:hidden grid grid-cols-1 gap-4">
-                    {filteredData.map((item) => (
-                        <div
-                            key={item.id}
-                            onClick={() => setSelectedProduct(item)}
-                            className="bg-white rounded-[2rem] p-5 shadow-sm border border-gray-100 relative overflow-hidden group active:scale-95 transition-all"
-                        >
-                            {/* Decorative Background */}
-                            <div className={`absolute top-0 right-0 w-24 h-24 rounded-bl-[4rem] -mr-4 -mt-4 opacity-50 ${item.status === 'up' ? 'bg-green-50' : 'bg-red-50'}`}></div>
-
-                            <div className="relative z-10">
-                                {/* Header */}
-                                <div className="flex justify-between items-start mb-4">
-                                    <div>
-                                        <span className="inline-block px-2 py-0.5 bg-gray-100 text-gray-500 rounded-md text-[10px] font-bold uppercase tracking-wider mb-2">{item.variety}</span>
-                                        <h3 className="text-xl font-black text-gray-900 leading-none mb-1">{item.commodity}</h3>
-                                        <p className="text-sm font-medium text-gray-500 flex items-center gap-1">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                            {item.mandi}, {item.state}
-                                        </p>
+                {/* MOBILE CARDS */}
+                <div className="md:hidden grid grid-cols-1 gap-3">
+                    {loading ? (
+                        <div className="flex justify-center p-8"><div className="w-8 h-8 border-2 border-green-600 border-t-transparent rounded-full animate-spin"></div></div>
+                    ) : (
+                        filteredData.map((item) => (
+                            <div
+                                key={item.id}
+                                onClick={() => setSelectedProduct(item)}
+                                className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 active:scale-[0.98] transition-all relative overflow-hidden"
+                            >
+                                <div className="flex justify-between items-start">
+                                    <div className="max-w-[70%]">
+                                        <h3 className="text-lg font-black text-gray-900 leading-tight">{item.commodity}</h3>
+                                        <p className="text-xs text-gray-500 font-medium mt-1">{item.mandi}, {item.state}</p>
+                                        <span className="inline-block mt-2 px-2 py-0.5 bg-gray-100 text-[10px] font-bold text-gray-500 rounded-md uppercase tracking-wide">
+                                            {item.variety}
+                                        </span>
                                     </div>
-                                    <div className={`flex flex-col items-end ${item.status === 'up' ? 'text-green-600' : 'text-red-500'}`}>
-                                        <span className="text-xl font-black">{item.status === 'up' ? '↗' : '↘'}</span>
-                                        <span className="text-xs font-bold bg-white/50 backdrop-blur-sm px-1 rounded">{item.change}</span>
+                                    <div className="text-right">
+                                        <p className="text-lg font-black text-green-700">₹{item.price}</p>
+                                        <p className="text-[10px] text-gray-400 font-medium">/Quintal</p>
+
+                                        {/* Trend Indicator */}
+                                        <div className={`flex items-center justify-end gap-1 mt-1 text-xs font-bold ${item.status === 'up' ? 'text-orange-500' : item.status === 'down' ? 'text-blue-500' : 'text-gray-400'}`}>
+                                            {item.status === 'up' ? <TrendingUp className="w-3 h-3" /> : item.status === 'down' ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
+                                            {item.change}
+                                        </div>
                                     </div>
                                 </div>
-
-                                {/* Price Range Section */}
-                                <div className="pt-4 border-t border-dashed border-gray-100">
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Market Price Range</p>
-                                    <div className="flex items-baseline gap-2">
-                                        <span className="text-lg font-bold text-gray-400 decoration-gray-300">₹{item.price - 100}</span>
-                                        <span className="text-sm text-gray-300 font-medium">to</span>
-                                        <span className={`text-2xl font-black ${item.status === 'up' ? 'text-green-700' : 'text-gray-900'}`}>₹{item.price}</span>
-                                        <span className="text-xs font-medium text-gray-400 ml-auto">per quintal</span>
-                                    </div>
+                                <div className="mt-3 pt-3 border-t border-dashed border-gray-100 flex justify-between items-center text-xs text-gray-500">
+                                    <span>{t("market.minMax")}: ₹{item.min_price} - ₹{item.max_price}</span>
+                                    <span>{item.arrival_date}</span>
                                 </div>
                             </div>
-                        </div>
-                    ))}
+                        ))
+                    )}
+                    {!loading && filteredData.length === 0 && <p className="text-center text-gray-400 py-8">{t("market.noResults")}</p>}
                 </div>
+
+                {/* DESKTOP TABLE */}
+                <div className="hidden md:block bg-white rounded-3xl shadow-xl shadow-gray-200/40 border border-gray-100 overflow-hidden">
+                    {loading ? (
+                        <div className="flex justify-center p-12">
+                            <div className="w-12 h-12 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                    ) : (
+                        <table className="w-full text-left border-collapse">
+                            <thead className="bg-gray-50/50 border-b border-gray-100">
+                                <tr>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400">{t("market.commodity")}</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400">{t("reg.mandi")}</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-right">{t("market.minMax")}</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-right">{t("market.modalPrice")}</th>
+                                    <th className="px-6 py-4 font-bold uppercase text-xs text-gray-400 text-center">{t("market.trend")}</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-50">
+                                {filteredData.map((item) => (
+                                    <tr
+                                        key={item.id}
+                                        className="hover:bg-green-50/30 transition-all cursor-pointer group"
+                                        onClick={() => setSelectedProduct(item)}
+                                    >
+                                        <td className="px-6 py-4">
+                                            <span className="font-bold text-gray-900 block">{item.commodity}</span>
+                                            <span className="text-xs text-gray-400">{item.variety}</span>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className="font-bold text-gray-700 block">{item.mandi}</span>
+                                            <span className="text-xs font-bold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">{item.state}</span>
+                                        </td>
+                                        <td className="px-6 py-4 text-right font-mono text-xs text-gray-500">
+                                            {item.min_price} - {item.max_price}
+                                        </td>
+                                        <td className="px-6 py-4 text-right">
+                                            <span className="font-mono font-bold text-gray-900 text-base">₹{item.price}</span>
+                                        </td>
+                                        <td className="px-6 py-4 text-center">
+                                            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold uppercase ${item.status === 'up' ? 'bg-orange-50 text-orange-600' : item.status === 'down' ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
+                                                {item.change}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+                    {!loading && filteredData.length === 0 && (
+                        <div className="p-12 text-center text-gray-400">
+                            <p>{t("market.noResults")}</p>
+                        </div>
+                    )}
+                </div>
+
+                {/* LOAD MORE BUTTON */}
+                {hasMoreRecords && !loading && filteredData.length > 0 && (
+                    <div className="mt-8 mb-4 flex justify-center">
+                        <button
+                            onClick={handleLoadMore}
+                            className="px-6 py-3 bg-white border border-gray-200 text-gray-600 hover:text-green-600 hover:border-green-600 font-bold rounded-xl shadow-sm transition-all active:scale-95"
+                        >
+                            {t("market.loadMore")}
+                        </button>
+                    </div>
+                )}
+
 
             </div>
             <div className="mt-20">

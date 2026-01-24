@@ -1,95 +1,104 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, Filter, ArrowUpRight, Truck, Package, CheckCircle, Clock, AlertCircle, MoreVertical, FileText, ChevronLeft } from "lucide-react";
 import OrderDetailsModal from "@/components/dashboard/buyer/OrderDetailsModal";
-
-// Mock Data for Orders
-const ORDERS = [
-    {
-        id: "ORD-2025-001",
-        crop: "Sharbati Wheat",
-        seller: "Ramesh Kumar",
-        image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&q=80&w=200",
-        amount: "₹ 12,250",
-        quantity: "5 Quintal",
-        date: "15 Jan 2025",
-        status: "Processing",
-        deliveryDate: "20 Jan 2025"
-    },
-    {
-        id: "ORD-2025-002",
-        crop: "Nashik Red Onion",
-        seller: "Suresh Patil",
-        image: "https://images.unsplash.com/photo-1620574387735-3624d75b2dbc?auto=format&fit=crop&q=80&w=200",
-        amount: "₹ 8,800",
-        quantity: "4 Quintal",
-        date: "14 Jan 2025",
-        status: "Shipped",
-        deliveryDate: "18 Jan 2025"
-    },
-    {
-        id: "ORD-2024-089",
-        crop: "Basmati Rice",
-        seller: "Punjab Agro",
-        image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=200",
-        amount: "₹ 45,600",
-        quantity: "12 Quintal",
-        date: "20 Dec 2024",
-        status: "Delivered",
-        deliveryDate: "25 Dec 2024"
-    },
-    {
-        id: "ORD-2024-072",
-        crop: "Organic Soybean",
-        seller: "Natural Farms",
-        image: "https://plus.unsplash.com/premium_photo-1675237626068-78c4308ebf63?auto=format&fit=crop&q=80&w=200",
-        amount: "₹ 16,800",
-        quantity: "4 Quintal",
-        date: "10 Dec 2024",
-        status: "Cancelled",
-        deliveryDate: "-"
-    }
-];
+import { orderService } from "@/services/orderService";
+import { format } from "date-fns";
 
 export default function BuyerOrdersPage() {
     const [activeTab, setActiveTab] = useState<'Active' | 'Completed' | 'Cancelled'>('Active');
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedOrder, setSelectedOrder] = useState<any>(null);
+    const [orders, setOrders] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const filteredOrders = ORDERS.filter(order => {
+    useEffect(() => {
+        const fetchOrders = async () => {
+            try {
+                const response = await orderService.getMyOrders();
+                if (response.success) {
+                    // Map backend data to UI format
+                    const mappedOrders = response.orders.map((order: any) => ({
+                        id: order._id,
+                        displayId: `ORD-${order._id.slice(-6).toUpperCase()}`,
+                        crop: order.commodityName || "Crop",
+                        seller: order.seller?.name || "Farmer",
+                        image: order.listing?.images?.[0] || "/placeholder-crop.jpg",
+                        amount: `₹ ${order.payableAmount || order.totalAmount}`,
+                        quantity: `${order.quantity} Quintal`,
+                        // Format date if possible, else use raw
+                        date: order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : "Date",
+                        status: order.status || "New",
+                        deliveryDate: order.deliveryDate ? new Date(order.deliveryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : "Pending",
+                        fullOrder: order // Store full object for modal if needed
+                    }));
+                    setOrders(mappedOrders);
+                }
+            } catch (error) {
+                console.error("Failed to fetch orders", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchOrders();
+    }, []);
+
+    const filteredOrders = orders.filter(order => {
         // Filter by tab status
-        if (activeTab === 'Active' && !['Processing', 'Shipped'].includes(order.status)) return false;
-        if (activeTab === 'Completed' && order.status !== 'Delivered') return false;
-        if (activeTab === 'Cancelled' && order.status !== 'Cancelled') return false;
+        if (activeTab === 'Active' && !['New', 'Accepted', 'Processing', 'Shipped', 'In Transit'].includes(order.status)) return false;
+        if (activeTab === 'Completed' && !['Delivered', 'Completed'].includes(order.status)) return false;
+        if (activeTab === 'Cancelled' && !['Cancelled', 'Rejected'].includes(order.status)) return false;
 
         // Filter by search query
-        if (searchQuery && !order.crop.toLowerCase().includes(searchQuery.toLowerCase()) && !order.id.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+        if (searchQuery &&
+            !order.crop.toLowerCase().includes(searchQuery.toLowerCase()) &&
+            !order.displayId.toLowerCase().includes(searchQuery.toLowerCase())
+        ) return false;
 
         return true;
     });
 
     const getStatusColor = (status: string) => {
         switch (status) {
+            case 'New': return 'bg-purple-100 text-purple-700';
+            case 'Accepted': return 'bg-blue-100 text-blue-700';
             case 'Processing': return 'bg-blue-100 text-blue-700';
             case 'Shipped': return 'bg-orange-100 text-orange-700';
+            case 'In Transit': return 'bg-yellow-100 text-yellow-800';
             case 'Delivered': return 'bg-green-100 text-green-700';
+            case 'Completed': return 'bg-green-100 text-green-700';
             case 'Cancelled': return 'bg-red-100 text-red-700';
+            case 'Rejected': return 'bg-red-100 text-red-700';
             default: return 'bg-gray-100 text-gray-700';
         }
     };
 
     const getStatusIcon = (status: string) => {
         switch (status) {
-            case 'Processing': return <Clock className="w-4 h-4" />;
+            case 'New': return <Clock className="w-4 h-4" />;
+            case 'Accepted': return <Package className="w-4 h-4" />;
+            case 'Processing': return <Package className="w-4 h-4" />;
             case 'Shipped': return <Truck className="w-4 h-4" />;
+            case 'In Transit': return <Truck className="w-4 h-4" />;
             case 'Delivered': return <CheckCircle className="w-4 h-4" />;
+            case 'Completed': return <CheckCircle className="w-4 h-4" />;
             case 'Cancelled': return <AlertCircle className="w-4 h-4" />;
+            case 'Rejected': return <AlertCircle className="w-4 h-4" />;
             default: return <Package className="w-4 h-4" />;
         }
     };
+
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center h-screen pb-20">
+                <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto pb-24">
@@ -164,7 +173,7 @@ export default function BuyerOrdersPage() {
                                                     {getStatusIcon(order.status)}
                                                     {order.status}
                                                 </span>
-                                                <span className="text-xs text-gray-400 font-medium">#{order.id}</span>
+                                                <span className="text-xs text-gray-400 font-medium">#{order.displayId}</span>
                                             </div>
                                             <h3 className="text-lg font-bold text-gray-900">{order.crop}</h3>
                                             <p className="text-sm text-gray-500 font-medium">Sold by {order.seller}</p>

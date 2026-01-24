@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { House, Sprout, PlusCircle, Package, Wallet } from "lucide-react";
-import AddListingModal from "@/components/dashboard/farmer/AddListingModal";
+
+
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function MobileBottomBar() {
+    const { t } = useLanguage();
     const pathname = usePathname();
-    const [showAddModal, setShowAddModal] = useState(false);
 
     const isActive = (path: string) => {
         if (path === '/dashboard' && pathname === '/dashboard') return true;
@@ -18,29 +20,28 @@ export default function MobileBottomBar() {
 
     const navItems = [
         {
-            label: "Home",
+            label: t("dash.nav.home"),
             icon: House,
             path: "/dashboard"
         },
         {
-            label: "Listings",
+            label: t("dash.nav.listings"),
             icon: Sprout,
             path: "/dashboard/listings"
         },
         {
-            label: "Add",
+            label: t("dash.nav.add"),
             icon: PlusCircle,
-            path: null,
-            isSpecial: true,
-            action: () => setShowAddModal(true)
+            path: "/dashboard/listings/add",
+            isSpecial: true
         },
         {
-            label: "Orders",
+            label: t("dash.nav.orders"),
             icon: Package,
             path: "/dashboard/orders"
         },
         {
-            label: "Earnings",
+            label: t("dash.nav.earnings"),
             icon: Wallet,
             path: "/dashboard/payments"
         }
@@ -53,18 +54,18 @@ export default function MobileBottomBar() {
                     {navItems.map((item) => {
                         const Icon = item.icon;
 
-                        if (item.isSpecial) {
+                        if (item.label === 'Add') {
                             return (
-                                <button
+                                <Link
                                     key={item.label}
-                                    onClick={item.action}
+                                    href="/dashboard/listings/add"
                                     className="flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors relative"
                                 >
                                     <div className="bg-green-600 text-white p-3 rounded-full -mt-6 shadow-lg border-4 border-gray-50 active:scale-95 transition-transform">
                                         <Icon className="w-6 h-6" />
                                     </div>
                                     <span className="text-[10px] font-medium text-gray-500">{item.label}</span>
-                                </button>
+                                </Link>
                             );
                         }
 
@@ -84,10 +85,6 @@ export default function MobileBottomBar() {
                     })}
                 </div>
             </div>
-
-            {showAddModal && (
-                <AddListingModal onClose={() => setShowAddModal(false)} />
-            )}
         </>
     );
 }

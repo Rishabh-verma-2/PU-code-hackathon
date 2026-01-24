@@ -1,11 +1,12 @@
 "use client";
-
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { useCart } from "@/context/CartContext";
 
 interface ListingCardProps {
     listing: {
-        id: number;
+        id: number | string;
         name: string;
         variety: string;
         price: string;
@@ -22,6 +23,35 @@ interface ListingCardProps {
 }
 
 export default function ListingCard({ listing, className = "" }: ListingCardProps) {
+    const { addToCart, items } = useCart();
+    const [isAdded, setIsAdded] = useState(false);
+
+    // Check if item is already in cart
+    const isInCart = items.some(item => item.id === listing.id.toString());
+
+    const handleAddToCart = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (isInCart) {
+            const toast = require('react-hot-toast').default;
+            toast.error("This listing is already in your cart");
+            return;
+        }
+
+        addToCart({
+            id: listing.id.toString(),
+            name: `${(listing.variety && listing.variety !== 'undefined') ? listing.variety : ''} ${(listing.name && listing.name !== 'undefined') ? listing.name : 'Crop'}`.trim(),
+            price: listing.price,
+            quantity: 1,
+            image: listing.image,
+            seller: listing.seller,
+            location: listing.location
+        });
+
+        setIsAdded(true);
+        setTimeout(() => setIsAdded(false), 3000);
+    };
     return (
         <Link href={`/dashboard/buyer/listings/${listing.id}`} className={`block bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group ${className}`}>
             {/* Image Section */}
@@ -35,7 +65,7 @@ export default function ListingCard({ listing, className = "" }: ListingCardProp
                     unoptimized
                 />
 
-                {/* Status Badge (Bottom Left) */}
+                {/* Status Badge */}
                 <div className={`absolute bottom-2 left-2 px-2 py-0.5 text-white text-[10px] font-bold rounded shadow-sm ${listing.status === 'Featured' ? 'bg-[#00b207]' :
                     listing.status === 'Low Stock' ? 'bg-orange-500' :
                         'bg-blue-500'
@@ -43,10 +73,10 @@ export default function ListingCard({ listing, className = "" }: ListingCardProp
                     {listing.status || 'Active'}
                 </div>
 
-                {/* Wishlist Heart Icon (Bottom Right) */}
+                {/* Wishlist Heart Icon */}
                 <button
                     onClick={(e) => {
-                        e.preventDefault(); // Prevent navigating to details when clicking heart
+                        e.preventDefault();
                         // TODO: Add to wishlist logic
                     }}
                     className="absolute bottom-2 right-2 w-7 h-7 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors shadow-sm z-10"
@@ -86,8 +116,21 @@ export default function ListingCard({ listing, className = "" }: ListingCardProp
                     <span className="line-clamp-1">{listing.location}</span>
                 </div>
 
-                <button className="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-lg transition-colors">
-                    View Details
+                <button
+                    onClick={handleAddToCart}
+                    disabled={isAdded}
+                    className={`block w-full text-center text-xs font-bold py-2 rounded-lg transition-all duration-300 transform active:scale-95 ${isInCart ? 'bg-blue-600 hover:bg-blue-700 text-white' : // Kept look consistent
+                        isAdded
+                            ? 'bg-green-600 text-white hover:bg-green-700'
+                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                        }`}
+                >
+                    {isAdded ? (
+                        <span className="flex items-center justify-center gap-1">
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
+                            Added
+                        </span>
+                    ) : "Add to Cart"}
                 </button>
             </div>
         </Link>

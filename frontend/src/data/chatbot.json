@@ -18,5 +18,32 @@
   {
     "question": "How can I contact support?",
     "answer": "You can reach out to us via the 'Contact Us' form available in the footer or email us at support@smartfasal.com."
+  },
+  {
+    "question": "Can I sell directly to buyers?",
+    "answer": "Yes! SmartFasal connects you directly with verified retail buyers and businesses, allowing you to negotiate and sell your produce without any middlemen."
+  },
+  {
+    "question": "What if I face payment issues?",
+    "answer": "We have a dedicated dispute resolution team. All transactions are tracked, and we ensure secure payments through our platform escrow service."
+  },
+  {
+    "question": "How are price trends calculated?",
+    "answer": "Our price trends are based on historical data and real-time inputs from local Mandis. We use advanced analytics to predict whether prices will rise or fall."
+  },
+  {
+    "answer": "SmartFasal is free for farmers to list crops and check prices. We charge a small commission only on successful transactions with buyers."
+  },
+  {
+    "question": "What Government schemes can I benefit from?",
+    "answer": "You can explore schemes like PM-KISAN, Pradhan Mantri Fasal Bima Yojana (PMFBY), and Soil Health Card Scheme directly through our 'Government Schemes' section."
+  },
+  {
+    "question": "How do I apply for a Soil Health Card?",
+    "answer": "Soil Health Cards are issued by the Agriculture Department. On SmartFasal, you can find the nearest soil testing lab in your dashboard under 'Resources' to get started."
+  },
+  {
+    "question": "Do you provide crop loans?",
+    "answer": "We partner with banks to facilitate easy Kisan Credit Cards (KCC) and crop loans. Check the 'Financial Services' tab after logging in."
   }
 ]
