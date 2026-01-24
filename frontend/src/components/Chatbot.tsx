@@ -3,7 +3,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import chatbotData from "@/data/chatbot.json";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface Message {
   id: string;
@@ -12,17 +12,36 @@ interface Message {
 }
 
 export default function Chatbot() {
+  const { t, language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 'welcome',
-      type: 'bot',
-      text: "Namaste! 🙏 I'm your SmartFasal Assistant. How can I help you today?"
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const pathname = usePathname();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Initialize or update welcome message when language changes
+  useEffect(() => {
+    // Only reset if empty or language changed
+    setMessages(prev => {
+      if (prev.length === 0) {
+        return [{
+          id: 'welcome',
+          type: 'bot',
+          text: t("chatbot.welcome")
+        }];
+      }
+      return prev;
+    });
+  }, [language, t]);
+
+  // Force update initial message if it's the only one
+  useEffect(() => {
+    setMessages([{
+      id: 'welcome',
+      type: 'bot',
+      text: t("chatbot.welcome")
+    }]);
+  }, [language, t]);
 
   // Auto-scroll to bottom
   const scrollToBottom = () => {
@@ -37,6 +56,20 @@ export default function Chatbot() {
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/signup") || pathname.startsWith("/login")) {
     return null;
   }
+
+  // Define questions dynamically using translations
+  // We explicitly list the 9 keys we added to translations
+  const localizedQuestions = [
+    { q: t("chat.q1"), a: t("chat.a1") },
+    { q: t("chat.q2"), a: t("chat.a2") },
+    { q: t("chat.q3"), a: t("chat.a3") },
+    { q: t("chat.q4"), a: t("chat.a4") },
+    { q: t("chat.q5"), a: t("chat.a5") },
+    { q: t("chat.q6"), a: t("chat.a6") },
+    { q: t("chat.q7"), a: t("chat.a7") },
+    { q: t("chat.q8"), a: t("chat.a8") },
+    { q: t("chat.q9"), a: t("chat.a9") }
+  ];
 
   const handleQuestionClick = async (question: string, answer: string) => {
     // 1. Add User Message
@@ -86,10 +119,10 @@ export default function Chatbot() {
                 </svg>
               </div>
               <div>
-                <h3 className="font-bold text-sm tracking-wide">SmartFasal Assistant</h3>
+                <h3 className="font-bold text-sm tracking-wide">{t("chatbot.assistantName")}</h3>
                 <p className="text-[10px] text-blue-100 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
-                  Online
+                  {t("chatbot.online")}
                 </p>
               </div>
             </div>
@@ -150,15 +183,15 @@ export default function Chatbot() {
             {!isTyping && (
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
-                  {messages.length > 1 ? "Ask something else:" : "Suggested Questions:"}
+                  {messages.length > 1 ? t("chatbot.askElse") : t("chatbot.suggested")}
                 </p>
-                {chatbotData.map((item, index) => (
+                {localizedQuestions.map((item, index) => (
                   <button
                     key={index}
-                    onClick={() => handleQuestionClick(item.question, item.answer || "I'm not sure about that.")}
+                    onClick={() => handleQuestionClick(item.q, item.a)}
                     className="text-left px-3 py-2.5 bg-gray-50 hover:bg-blue-50 border border-gray-100 hover:border-blue-200 rounded-xl text-xs sm:text-sm text-gray-700 hover:text-blue-700 transition-all active:scale-[0.98]"
                   >
-                    {item.question}
+                    {item.q}
                   </button>
                 ))}
               </div>

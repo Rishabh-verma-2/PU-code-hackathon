@@ -154,10 +154,10 @@ function MandiContent() {
 
         return {
             id: index,
-            commodity: record.commodity,
+            commodity: t(`comm.${record.commodity.toLowerCase()}`) !== `comm.${record.commodity.toLowerCase()}` ? t(`comm.${record.commodity.toLowerCase()}`) : record.commodity,
             variety: record.variety || "Local",
             mandi: record.market,
-            state: record.state,
+            state: t(`state.${record.state.toLowerCase()}`) !== `state.${record.state.toLowerCase()}` ? t(`state.${record.state.toLowerCase()}`) : record.state,
             stateCode: stateMap[record.state] || (record.state ? record.state.substring(0, 2).toUpperCase() : "IN"),
             price: record.modal_price,
             min_price: record.min_price,
