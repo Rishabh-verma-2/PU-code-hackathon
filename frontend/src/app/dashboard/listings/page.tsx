@@ -37,9 +37,6 @@ export default function ManageListingsPage() {
     const [statusFilter, setStatusFilter] = useState("All");
 
     const [deleteConfirmation, setDeleteConfirmation] = useState<string | null>(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [editingListing, setEditingListing] = useState<Listing | null>(null);
-    const [formData, setFormData] = useState<any>({});
 
     // Initial Fetch
     useEffect(() => {
@@ -76,21 +73,7 @@ export default function ManageListingsPage() {
         }
     };
 
-    const handleEdit = (listing: Listing) => {
-        setEditingListing(listing);
-        setFormData({
-            ...listing,
-            price: listing.pricePerUnit // Map pricePerUnit to price for form
-        });
-        setIsModalOpen(true);
-    };
 
-    const handleSave = async (e: React.FormEvent) => {
-        e.preventDefault();
-        // Implement save logic here
-        // For now just close
-        setIsModalOpen(false);
-    };
 
 
     const filteredListings = listings.filter(l => {
@@ -124,11 +107,7 @@ export default function ManageListingsPage() {
 
                 <div className="flex gap-2">
                     <button
-                        onClick={() => {
-                            setEditingListing(null);
-                            setFormData({});
-                            setIsModalOpen(true);
-                        }}
+                        onClick={() => router.push('/dashboard/listings/add')}
                         className="bg-[#00b207] hover:bg-[#009906] text-white px-6 py-2.5 rounded-lg font-bold flex items-center gap-2 transition-all shadow-sm hover:shadow-md"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
@@ -250,176 +229,7 @@ export default function ManageListingsPage() {
             </div>
 
             {/* Modal */}
-            {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-                        <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                            <h2 className="text-xl font-bold text-gray-900">
-                                {editingListing ? t("listings.modal.editTitle") : t("listings.modal.addTitle")}
-                            </h2>
-                            <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            </button>
-                        </div>
 
-                        <form onSubmit={handleSave} className="p-6 space-y-4 overflow-y-auto">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="col-span-2">
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.upload")}</label>
-                                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer relative">
-                                        <input
-                                            type="file"
-                                            multiple
-                                            accept="image/*"
-                                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                            onChange={(e) => {
-                                                const files = e.target.files;
-                                                if (files && files.length > 0) {
-                                                    // Mock creating a URL for preview
-                                                    const url = URL.createObjectURL(files[0]);
-                                                    setFormData({ ...formData, image: url });
-                                                }
-                                            }}
-                                        />
-                                        {formData.image ? (
-                                            <div className="relative w-full h-32">
-                                                <img
-                                                    src={formData.image}
-                                                    alt="Preview"
-                                                    className="w-full h-full object-contain rounded-md"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.preventDefault();
-                                                        e.stopPropagation();
-                                                        setFormData({ ...formData, image: undefined });
-                                                    }}
-                                                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                                                >
-                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                                </button>
-                                            </div>
-                                        ) : (
-                                            <>
-                                                <svg className="w-10 h-10 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                                <p className="text-sm text-gray-500">{t("listings.form.uploadDesc")}</p>
-                                                <p className="text-xs text-gray-400 mt-1">{t("listings.form.uploadHint")}</p>
-                                            </>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="col-span-2">
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.cropName")}</label>
-                                    <select
-                                        required
-                                        value={formData.commodity || ''}
-                                        onChange={(e) => setFormData({ ...formData, commodity: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                                    >
-                                        <option value="">{t("listings.form.selectCrop")}</option>
-                                        <option value="Sharbati Wheat">Sharbati Wheat</option>
-                                        <option value="Basmati Rice">Basmati Rice</option>
-                                        <option value="Desi Chana">Desi Chana</option>
-                                        <option value="Yellow Maize">Yellow Maize</option>
-                                        <option value="Potato">Potato</option>
-                                        <option value="Red Onion">Red Onion</option>
-                                    </select>
-                                </div>
-
-                                <div className="col-span-2">
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.variety")}</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        placeholder={t("listings.form.varietyPlaceholder")}
-                                        value={formData.variety || ''}
-                                        onChange={e => setFormData({ ...formData, variety: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.price")}</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        placeholder={t("listings.form.pricePlaceholder")}
-                                        value={formData.price || ''}
-                                        onChange={e => setFormData({ ...formData, price: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.unit")}</label>
-                                    <select
-                                        value={formData.unit || 'quintal'}
-                                        onChange={e => setFormData({ ...formData, unit: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                                    >
-                                        <option value="quintal">{t("listings.form.unit.quintal")}</option>
-                                        <option value="kg">{t("listings.form.unit.kg")}</option>
-                                        <option value="ton">{t("listings.form.unit.ton")}</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.quantity")}</label>
-                                    <input
-                                        type="number"
-                                        required
-                                        value={formData.quantity || ''}
-                                        onChange={e => setFormData({ ...formData, quantity: parseInt(e.target.value) || 0 })}
-                                        className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.status")}</label>
-                                    <select
-                                        value={formData.status || 'Active'}
-                                        onChange={e => setFormData({ ...formData, status: e.target.value as any })}
-                                        className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
-                                    >
-                                        <option value="Active">{t("listings.filter.active")}</option>
-                                        <option value="Low Stock">{t("listings.filter.lowStock")}</option>
-                                        <option value="Sold Out">{t("listings.filter.soldOut")}</option>
-                                    </select>
-                                </div>
-
-                                <div className="col-span-2">
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">{t("listings.form.description")}</label>
-                                    <textarea
-                                        rows={3}
-                                        placeholder={t("listings.form.descPlaceholder")}
-                                        value={formData.description || ''}
-                                        onChange={e => setFormData({ ...formData, description: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500 resize-none"
-                                    ></textarea>
-                                </div>
-                            </div >
-
-                            <div className="pt-4 flex gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors"
-                                >
-                                    {t("listings.form.cancel")}
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="flex-1 py-3 rounded-xl bg-[#00b207] text-white font-bold hover:bg-[#009906] transition-colors shadow-lg shadow-green-500/30"
-                                >
-                                    {editingListing ? t("listings.form.save") : t("listings.form.create")}
-                                </button>
-                            </div>
-                        </form >
-                    </div >
-                </div>
-            )}
 
             {/* Delete Confirmation Modal */}
             {deleteConfirmation && (

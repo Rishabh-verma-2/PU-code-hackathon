@@ -29,6 +29,11 @@ export default function BuyerDashboardPage() {
     const [newOrdersCount, setNewOrdersCount] = useState(0);
     const [savedSellersCount, setSavedSellersCount] = useState(0);
     const router = useRouter();
+    const [currentTime, setCurrentTime] = useState<string>("");
+
+    useEffect(() => {
+        setCurrentTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    }, []);
 
     // Helper to render weather icon
     const renderWeatherIcon = (iconType: WeatherIconType, className: string = "w-6 h-6") => {
@@ -228,7 +233,7 @@ export default function BuyerDashboardPage() {
                 <div className="flex justify-center animate-in fade-in slide-in-from-top-2 duration-300">
                     <div className="bg-blue-50 border border-blue-100 px-4 py-1.5 rounded-full flex items-center gap-3 shadow-sm">
                         <span className="flex items-center gap-1.5 text-xs font-medium text-blue-700">
-                            🕒 &nbsp;Last price update: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            🕒 &nbsp;Last price update: {currentTime}
                         </span>
                         <button
                             onClick={() => setShowUpdateMessage(false)}
