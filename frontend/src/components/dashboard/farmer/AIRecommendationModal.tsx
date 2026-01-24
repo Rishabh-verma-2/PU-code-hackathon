@@ -318,7 +318,7 @@ export default function AIRecommendationModal({ isOpen, onClose }: AIRecommendat
                         </div>
                         <div>
                             <h2 className="text-xl font-bold">AI Price Predictor</h2>
-                            <p className="text-green-100 text-xs opacity-90">Powered by Real Mandi Data (XGBoost)</p>
+                            <p className="text-green-100 text-xs opacity-90">Powered by Real Mandi Data</p>
                         </div>
                     </div>
                     <button

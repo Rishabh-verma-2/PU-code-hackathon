@@ -129,7 +129,9 @@ export default function Home() {
                       livePrices.slice(0, 3).map((price, idx) => (
                         <div key={idx} className="bg-green-50 p-3 rounded-xl text-center border border-green-100 flex justify-between items-center px-4">
                           <div className="text-left">
-                            <span className="block text-sm font-semibold text-gray-800">{price.commodity}</span>
+                            <span className="block text-sm font-semibold text-gray-800">
+                              {t(`comm.${price.commodity.toLowerCase()}`) !== `comm.${price.commodity.toLowerCase()}` ? t(`comm.${price.commodity.toLowerCase()}`) : price.commodity}
+                            </span>
                             <span className="text-xs text-gray-500">{price.market}, {price.state}</span>
                           </div>
                           <span className="text-sm text-green-700 font-bold whitespace-nowrap">₹{price.modal_price}</span>

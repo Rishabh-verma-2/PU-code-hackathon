@@ -1,37 +1,37 @@
+
 import React from 'react';
 import Link from 'next/link';
 import { useLanguage } from "@/context/LanguageContext";
 
-// Data for the commodities
-const COMMODITIES = [
-    {
-        category: "Cereals",
-        items: [
-            { name: "Wheat", price: "₹2,450/q", trend: "up", color: "bg-amber-100" },
-            { name: "Rice", price: "₹3,100/q", trend: "stable", color: "bg-orange-50" },
-            { name: "Maize", price: "₹2,200/q", trend: "down", color: "bg-yellow-100" },
-        ]
-    },
-    {
-        category: "Vegetables",
-        items: [
-            { name: "Onion", price: "₹1,980/q", trend: "down", color: "bg-red-50" },
-            { name: "Potato", price: "₹1,400/q", trend: "up", color: "bg-yellow-50" },
-            { name: "Tomato", price: "₹2,800/q", trend: "up", color: "bg-red-100" },
-        ]
-    },
-    {
-        category: "Oilseeds",
-        items: [
-            { name: "Soybean", price: "₹5,200/q", trend: "up", color: "bg-green-100" },
-            { name: "Groundnut", price: "₹6,100/q", trend: "stable", color: "bg-orange-100" },
-            { name: "Mustard", price: "₹5,450/q", trend: "up", color: "bg-yellow-200" },
-        ]
-    }
-];
-
 const PopularCommodities = () => {
     const { t } = useLanguage();
+
+    const COMMODITIES = [
+        {
+            category: t("cat.cereals"),
+            items: [
+                { name: t("comm.wheat"), price: "₹2,450/q", trend: "up", color: "bg-amber-100" },
+                { name: t("comm.rice"), price: "₹3,100/q", trend: "stable", color: "bg-orange-50" },
+                { name: t("comm.maize"), price: "₹2,200/q", trend: "down", color: "bg-yellow-100" },
+            ]
+        },
+        {
+            category: t("cat.vegetables"),
+            items: [
+                { name: t("comm.onion"), price: "₹1,980/q", trend: "down", color: "bg-red-50" },
+                { name: t("comm.potato"), price: "₹1,400/q", trend: "up", color: "bg-yellow-50" },
+                { name: t("comm.tomato"), price: "₹2,800/q", trend: "up", color: "bg-red-100" },
+            ]
+        },
+        {
+            category: t("cat.oilseeds"),
+            items: [
+                { name: t("comm.soybean"), price: "₹5,200/q", trend: "up", color: "bg-green-100" },
+                { name: t("comm.groundnut"), price: "₹6,100/q", trend: "stable", color: "bg-orange-100" },
+                { name: t("comm.mustard"), price: "₹5,450/q", trend: "up", color: "bg-yellow-200" },
+            ]
+        }
+    ];
 
     return (
         <section className="py-4 bg-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
