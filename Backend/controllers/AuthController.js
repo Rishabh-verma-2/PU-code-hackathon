@@ -165,15 +165,23 @@ exports.verifyOtp = async (req, res) => {
 // Register User
 exports.register = async (req, res) => {
     try {
-        const { name, role, mobileNumber, email, password, farmLocation, crops, farmSize, farmType, companyName, location } = req.body;
+        let { name, role, mobileNumber, email, password, farmLocation, crops, farmSize, farmType, companyName, location } = req.body;
+
+        // Sanitize email: treat empty string as null
+        if (email === "") email = null;
 
         // Basic validation
         if (!name || !role || !mobileNumber || !password) {
             return res.status(400).json({ message: "Name, role, mobile number, and password are required" });
         }
 
-        // Check if user already exists
-        let existingUser = await User.findOne({ $or: [{ mobileNumber }, { email }] });
+        // Check if user already exists (Only check email if provided)
+        let queryConditions = [{ mobileNumber }];
+        if (email) {
+            queryConditions.push({ email });
+        }
+
+        let existingUser = await User.findOne({ $or: queryConditions });
         if (existingUser) {
             return res.status(400).json({ message: "User already exists with this mobile number or email" });
         }

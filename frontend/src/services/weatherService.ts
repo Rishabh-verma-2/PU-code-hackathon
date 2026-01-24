@@ -127,15 +127,15 @@ export const weatherService = {
 
         // 1. Specific Village
         if (specificVillage) {
-            queriesToTry.push({ q: specificVillage, name: specificVillage });
+            queriesToTry.push({ q: `${specificVillage}, India`, name: specificVillage });
         }
 
         // 2. Cleaned Outer Name
         if (cleanOuter) {
-            queriesToTry.push({ q: cleanOuter, name: cleanOuter });
+            queriesToTry.push({ q: `${cleanOuter}, India`, name: cleanOuter });
             // Special handling for Chikli -> Chikhli (common spelling var)
             if (cleanOuter.toLowerCase() === 'chikli') {
-                queriesToTry.push({ q: 'Chikhli', name: 'Chikhli' });
+                queriesToTry.push({ q: 'Chikhli, India', name: 'Chikhli' });
             }
         }
 
@@ -144,14 +144,20 @@ export const weatherService = {
             // Clean parentheses like Vadodara(Baroda) -> Vadodara
             const cleanDistrict = district.replace(/\(.*?\)/g, "").trim();
             const cleanState = state.replace(/\(.*?\)/g, "").trim();
-            const query = `${cleanDistrict}, ${cleanState}`;
-            queriesToTry.push({ q: query, name: query });
+            const query = `${cleanDistrict}, ${cleanState}, India`;
+            queriesToTry.push({ q: query, name: `${cleanDistrict}, ${cleanState}` });
         }
 
         // 4. District Only (Fallback)
         if (district) {
             const cleanDistrict = district.replace(/\(.*?\)/g, "").trim();
-            queriesToTry.push({ q: cleanDistrict, name: cleanDistrict });
+            queriesToTry.push({ q: `${cleanDistrict}, India`, name: cleanDistrict });
+        }
+
+        // 5. State Only (Last Resort specific search)
+        if (state) {
+            const cleanState = state.replace(/\(.*?\)/g, "").trim();
+            queriesToTry.push({ q: `${cleanState}, India`, name: cleanState });
         }
 
         // Execute searches
@@ -164,8 +170,11 @@ export const weatherService = {
 
                     // Filter logic: Find one that matches STATE
                     if (state) {
+                        // ... (existing filter logic) ...
+                        // Re-implement or keep?
+                        // I'll copy the existing logic for safety, but simplify if possible.
+
                         const normalize = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
-                        // Clean user inputs essentially removing (Any Content)
                         const cleanParams = (s: string) => s.replace(/\(.*?\)/g, "").trim();
 
                         const userState = normalize(cleanParams(state));
@@ -176,10 +185,8 @@ export const weatherService = {
                             bestMatch = results.find((r: any) => {
                                 const rState = normalize(r.admin1 || "");
                                 const rDistrict = normalize(r.admin2 || "");
-                                // Fuzzy match state
-                                const stateMatch = rState.includes(userState) || userState.includes(rState);
-                                const districtMatch = rDistrict.includes(userDistrict) || userDistrict.includes(rDistrict);
-                                return stateMatch && districtMatch;
+                                return (rState.includes(userState) || userState.includes(rState)) &&
+                                    (rDistrict.includes(userDistrict) || userDistrict.includes(rDistrict));
                             });
                         }
 
@@ -190,9 +197,9 @@ export const weatherService = {
                                 return rState.includes(userState) || userState.includes(rState);
                             });
                         }
-                    } else {
-                        // No state context? Just take the first result.
-                        // It's better to show something relevat than "Pune" default.
+                    }
+
+                    if (!bestMatch && !state) {
                         bestMatch = results[0];
                     }
 
@@ -200,17 +207,14 @@ export const weatherService = {
                     if (bestMatch) {
                         geoResult = bestMatch;
                         displayLocation = attempt.name;
-
-                        // Append admin1 (State) for context in display if available
-                        if (bestMatch.admin1) {
-                            displayLocation += `, ${bestMatch.admin1}`;
-                        }
-
+                        if (bestMatch.admin1) displayLocation += `, ${bestMatch.admin1}`;
                         break;
                     }
 
-                    // If we searched for the District specifically (fallback mechanism)
-                    if (!bestMatch && attempt.q === district) {
+                    // If searching for just State, accept the first result if it matches the state loosely
+                    const cleanStateCheck = state ? state.replace(/\(.*?\)/g, "").trim() : "";
+                    if (!bestMatch && state && attempt.name === cleanStateCheck) {
+                        console.log("WeatherService: Using State-only fallback match:", results[0].name);
                         geoResult = results[0];
                         displayLocation = attempt.name;
                         break;
@@ -221,17 +225,20 @@ export const weatherService = {
             }
         }
 
-        // Final Fallback
+        // Final Fallback (Relaxed condition)
         if (!geoResult) {
-            // Only fallback to Pune if we really had NO location data to start with
-            if (!state && !district && !farmLocation) {
-                const fallbackQ = "Pune";
-                const results = await getGeoData(fallbackQ);
-                if (results.length > 0) {
-                    geoResult = results[0];
-                    displayLocation = fallbackQ;
-                }
+            console.warn("WeatherService: Could not find location for user inputs. Falling back to default.");
+            const fallbackQ = "New Delhi";
+            const results = await getGeoData(fallbackQ);
+            if (results.length > 0) {
+                geoResult = results[0];
+                displayLocation = "India (Default)";
             }
+        }
+
+        if (!geoResult) {
+            // If even default fails
+            throw new Error(`Could not find location for: ${queriesToTry.map(a => a.name).join(' OR ')}`);
         }
 
         if (!geoResult) {
