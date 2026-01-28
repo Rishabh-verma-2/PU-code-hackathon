@@ -53,7 +53,7 @@ cron.schedule('0 * * * *', async () => {
 cron.schedule('0 0 * * *', () => {
     console.log('Running Daily Price Prediction Model...');
     const { exec } = require('child_process');
-    exec('python3 ../ML_Engine/forecast.py', (err, stdout, stderr) => {
+    exec('python ./ML_Engine/forecast.py', (err, stdout, stderr) => {
         if (err) console.error('Error running prediction model:', err);
         else console.log('Prediction Model Output:', stdout);
     });

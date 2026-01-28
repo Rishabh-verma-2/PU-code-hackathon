@@ -8,7 +8,7 @@ const { uploadOnCloudinary } = require("../../utils/cloudinary");
 exports.getAllListings = async (req, res) => {
     try {
         const listings = await Listing.find({ isActive: true })
-            .populate('farmer', 'name location isVerified') // Minimal farmer details
+            .populate('farmer', 'name location isVerified profilePicture') // Minimal farmer details
             .sort({ createdAt: -1 });
 
         res.status(200).json({

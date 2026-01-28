@@ -38,7 +38,13 @@ export default function SellersPage() {
         // Map listing fields to search/filter
         const crop = item.commodity || "";
         const name = item.farmer?.name || "Farmer";
-        const location = item.farmer?.location || "";
+
+        let location = "";
+        if (typeof item.farmer?.location === 'string') {
+            location = item.farmer.location;
+        } else if (item.farmer?.location?.state || item.farmer?.location?.district) {
+            location = `${item.farmer.location.district || ''}, ${item.farmer.location.state || ''}`;
+        }
 
         const matchesFilter = activeFilter === "All" || crop.toLowerCase().includes(activeFilter.toLowerCase());
         const matchesSearch = crop.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -133,8 +139,17 @@ export default function SellersPage() {
                                 {/* Card Header */}
                                 <div className="flex items-start justify-between mb-6">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-14 h-14 rounded-full bg-linear-to-br from-green-100 to-emerald-50 flex items-center justify-center text-green-700 font-bold text-xl border-2 border-white shadow-sm shrink-0">
-                                            {seller.farmer?.name?.[0] || "F"}
+                                        <div className="w-14 h-14 rounded-full bg-linear-to-br from-green-100 to-emerald-50 flex items-center justify-center text-green-700 font-bold text-xl border-2 border-white shadow-sm shrink-0 overflow-hidden relative">
+                                            {seller.farmer?.profilePicture ? (
+                                                <Image
+                                                    src={seller.farmer.profilePicture}
+                                                    alt={seller.farmer.name || "Farmer"}
+                                                    fill
+                                                    className="object-cover"
+                                                />
+                                            ) : (
+                                                seller.farmer?.name?.[0] || "F"
+                                            )}
                                         </div>
                                         <div>
                                             <div className="flex items-center gap-2">
@@ -147,7 +162,9 @@ export default function SellersPage() {
                                                 )}
                                             </div>
                                             <p className="text-gray-400 text-xs font-medium flex items-center gap-1 mt-0.5 line-clamp-1">
-                                                {seller.farmer?.location || "Location Hidden"}
+                                                {typeof seller.farmer?.location === 'object'
+                                                    ? `${seller.farmer.location.district || ''}, ${seller.farmer.location.state || ''}`
+                                                    : seller.farmer?.location || "Location Hidden"}
                                             </p>
                                         </div>
                                     </div>

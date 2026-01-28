@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { X, TrendingUp, ChevronDown, Search, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, TrendingUp, ChevronDown, Search, Calendar, ChevronLeft, ChevronRight, Brain, Sparkles } from 'lucide-react';
 
 interface AIRecommendationModalProps {
     isOpen: boolean;
@@ -331,7 +331,7 @@ export default function AIRecommendationModal({ isOpen, onClose }: AIRecommendat
 
                 {/* Content */}
                 <div className="p-6 md:p-8 overflow-y-auto custom-scrollbar grow">
-                    <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+                    <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 relative">
                         <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2 text-sm">
                             Select details to get an instant forecast
                         </h3>
@@ -374,6 +374,21 @@ export default function AIRecommendationModal({ isOpen, onClose }: AIRecommendat
                                     <span className="text-3xl font-extrabold text-green-700">₹{Math.round(calcResult.predicted_price)}</span>
                                     <span className="text-xs font-bold text-gray-400 block">/ quintal</span>
                                 </div>
+                            </div>
+                        )}
+
+                        {/* AI Loading Overlay */}
+                        {calcLoading && (
+                            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/95 backdrop-blur-sm rounded-2xl animate-in fade-in duration-300">
+                                <div className="relative mb-6">
+                                    <div className="absolute inset-0 bg-green-400/30 rounded-full animate-ping"></div>
+                                    <div className="relative bg-white p-4 rounded-full shadow-xl border border-green-100 flex items-center justify-center">
+                                        <Brain className="w-10 h-10 text-green-600 animate-pulse" />
+                                    </div>
+                                    <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-yellow-500 animate-bounce" />
+                                </div>
+                                <h3 className="text-lg font-bold text-gray-900 mb-1">AI is Analyzing</h3>
+                                <p className="text-sm text-gray-500 font-medium animate-pulse">Calculating market trends...</p>
                             </div>
                         )}
                     </div>

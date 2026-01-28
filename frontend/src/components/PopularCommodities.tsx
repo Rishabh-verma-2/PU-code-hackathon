@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from "@/context/LanguageContext";
 import { mandiService } from '@/services/mandiService';
@@ -8,17 +9,17 @@ const INITIAL_COMMODITIES = [
     {
         category: "Cereals",
         items: [
-            { name: "Wheat", price: "Loading...", trend: "stable", color: "bg-amber-100" },
-            { name: "Rice", price: "Loading...", trend: "stable", color: "bg-orange-50" },
-            { name: "Maize", price: "Loading...", trend: "stable", color: "bg-yellow-100" },
+            { name: "Wheat", price: "Loading...", trend: "stable", color: "bg-amber-100", image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=400" },
+            { name: "Rice", price: "Loading...", trend: "stable", color: "bg-orange-50", image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400" },
+            { name: "Maize", price: "Loading...", trend: "stable", color: "bg-yellow-100", image: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=400" },
         ]
     },
     {
         category: "Vegetables",
         items: [
-            { name: "Onion", price: "Loading...", trend: "stable", color: "bg-red-50" },
-            { name: "Potato", price: "Loading...", trend: "stable", color: "bg-yellow-50" },
-            { name: "Tomato", price: "Loading...", trend: "stable", color: "bg-red-100" },
+            { name: "Onion", price: "Loading...", trend: "stable", color: "bg-red-50", image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=400" },
+            { name: "Potato", price: "Loading...", trend: "stable", color: "bg-yellow-50", image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400" },
+            { name: "Tomato", price: "Loading...", trend: "stable", color: "bg-red-100", image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400" },
         ]
     }
 ];
@@ -137,12 +138,23 @@ const PopularCommodities = () => {
                                     className="min-w-[200px] w-[200px] sm:w-auto snap-start bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group shrink-0"
                                 >
                                     <div className={`h-28 ${item.color} rounded-t-2xl relative overflow-hidden group-hover:opacity-90 transition-opacity`}>
-                                        {/* Placeholder Pattern/Icon */}
-                                        <div className="absolute inset-0 flex items-center justify-center opacity-20">
-                                            <svg className="w-16 h-16 text-gray-900" fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
-                                            </svg>
-                                        </div>
+                                        {/* Real Image */}
+                                        {item.image && (
+                                            <Image
+                                                src={item.image}
+                                                alt={item.name}
+                                                fill
+                                                className="object-cover transition-transform duration-500 group-hover:scale-110"
+                                            />
+                                        )}
+                                        {/* Placeholder Pattern/Icon Fallback if specific styling or no image */}
+                                        {!item.image && (
+                                            <div className="absolute inset-0 flex items-center justify-center opacity-20">
+                                                <svg className="w-16 h-16 text-gray-900" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                                                </svg>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="p-4">
