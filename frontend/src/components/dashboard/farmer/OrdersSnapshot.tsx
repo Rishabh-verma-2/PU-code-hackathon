@@ -24,7 +24,7 @@ export default function OrdersSnapshot() {
             try {
                 const response = await farmerOrderService.getIncomingOrders();
                 if (response.success && Array.isArray(response.data)) {
-                    const mappedOrders = response.data.map((order: any) => ({
+                    const mappedOrders: Order[] = response.data.map((order: any) => ({
                         id: order._id,
                         buyerName: order.buyer?.name || "Unknown Buyer",
                         cropName: order.commodityName || order.listing?.commodity || "Crop",
