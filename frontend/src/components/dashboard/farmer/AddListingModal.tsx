@@ -94,7 +94,7 @@ export default function AddListingModal({ onClose, onSuccess, listingToEdit }: A
     const fetchCommodities = async () => {
         try {
             // New Endpoint
-            const response = await axios.get("http://localhost:5001/api/mandi/commodities");
+            const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/mandi/commodities`);
             if (response.data.success) {
                 setCommodities(response.data.data);
             }

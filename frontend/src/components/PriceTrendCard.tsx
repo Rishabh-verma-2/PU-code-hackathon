@@ -24,7 +24,7 @@ const PriceTrendCard = ({ commodity }: { commodity: string }) => {
             try {
                 setLoading(true);
                 // Ensure this URL matches your backend
-                const response = await axios.get(`http://localhost:5001/api/predictions/${commodity}`);
+                const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/predictions/${commodity}`);
                 setData(response.data);
                 setError(null);
             } catch (err) {

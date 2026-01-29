@@ -8,8 +8,10 @@ router.post('/run-model', async (req, res) => {
     try {
         console.log("Triggering Python ML Engine...");
         // Assuming running from root
+        // Determine python command based on OS
+        const pythonCommand = process.platform === "win32" ? "python" : "python3";
         const scriptPath = path.join(__dirname, '../ML_Engine/forecast.py');
-        exec(`python "${scriptPath}"`, (error, stdout, stderr) => {
+        exec(`${pythonCommand} "${scriptPath}"`, (error, stdout, stderr) => {
             if (error) {
                 console.error(`exec error: ${error}`);
                 return res.status(500).json({ error: error.message });
@@ -33,8 +35,9 @@ router.post('/calculate', async (req, res) => {
 
     try {
         const scriptPath = path.join(__dirname, '../ML_Engine/predict_on_demand.py');
+        const pythonCommand = process.platform === "win32" ? "python" : "python3";
         // Sanitize inputs to prevent command injection is important in prod, but simple here
-        const command = `python "${scriptPath}" "${commodity}" "${state}" "${district}" "${date}"`;
+        const command = `${pythonCommand} "${scriptPath}" "${commodity}" "${state}" "${district}" "${date}"`;
 
         exec(command, (error, stdout, stderr) => {
             if (error) {

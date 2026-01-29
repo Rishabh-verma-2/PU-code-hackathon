@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://127.0.0.1:5001/api/auth';
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/auth`;
 
 // Helper to get token
 const getAuthHeader = () => {
@@ -98,7 +98,7 @@ export const authService = {
     // Get Weather
     getWeather: async (location: string) => {
         try {
-            const response = await axios.get(`http://127.0.0.1:5001/api/weather`, {
+            const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/weather`, {
                 params: { location },
                 headers: getAuthHeader()
             });

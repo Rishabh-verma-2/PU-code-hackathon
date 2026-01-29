@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://127.0.0.1:5001/api/subscriptions";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/subscriptions`;
 
 const getAuthHeader = () => {
     if (typeof window !== "undefined") {

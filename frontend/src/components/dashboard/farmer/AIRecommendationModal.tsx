@@ -215,7 +215,7 @@ export default function AIRecommendationModal({ isOpen, onClose }: AIRecommendat
     const fetchInitialOptions = async () => {
         setLoadingOptions(true);
         try {
-            const response = await fetch('http://localhost:5001/api/mandi/filters');
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/mandi/filters`);
             const data = await response.json();
             if (data.success && data.filters) {
                 setStateOptions(data.filters.states.filter((s: string) => s !== 'All'));
@@ -235,8 +235,8 @@ export default function AIRecommendationModal({ isOpen, onClose }: AIRecommendat
 
         try {
             const url = newState
-                ? `http://localhost:5001/api/mandi/filters?state=${encodeURIComponent(newState)}`
-                : 'http://localhost:5001/api/mandi/filters';
+                ? `${process.env.NEXT_PUBLIC_API_URL}/mandi/filters?state=${encodeURIComponent(newState)}`
+                : `${process.env.NEXT_PUBLIC_API_URL}/mandi/filters`;
 
             const response = await fetch(url);
             const data = await response.json();
@@ -254,8 +254,8 @@ export default function AIRecommendationModal({ isOpen, onClose }: AIRecommendat
 
         try {
             const url = newDistrict
-                ? `http://localhost:5001/api/mandi/filters?district=${encodeURIComponent(newDistrict)}`
-                : 'http://localhost:5001/api/mandi/filters';
+                ? `${process.env.NEXT_PUBLIC_API_URL}/mandi/filters?district=${encodeURIComponent(newDistrict)}`
+                : `${process.env.NEXT_PUBLIC_API_URL}/mandi/filters`;
 
             const response = await fetch(url);
             const data = await response.json();
@@ -275,7 +275,7 @@ export default function AIRecommendationModal({ isOpen, onClose }: AIRecommendat
         if (!date || !commodity || !state || !district) return;
         setCalcLoading(true);
         try {
-            const response = await fetch('http://localhost:5001/api/predictions/calculate', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/predictions/calculate`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ commodity, state, district, date })

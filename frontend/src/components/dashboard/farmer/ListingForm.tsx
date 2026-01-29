@@ -95,7 +95,7 @@ export default function ListingForm({ listingToEdit, onSuccess, onCancel }: List
 
     const fetchCommodities = async () => {
         try {
-            const response = await axios.get("http://localhost:5001/api/mandi/commodities");
+            const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/mandi/commodities`);
             if (response.data.success) {
                 setCommodities(response.data.data);
             }

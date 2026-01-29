@@ -17,7 +17,7 @@ export interface MandiResponse {
     records: MandiRecord[];
 }
 
-const API_Base_URL = "http://localhost:5001/api/mandi";
+const API_Base_URL = `${process.env.NEXT_PUBLIC_API_URL}/mandi`;
 
 export const mandiService = {
     getPrices: async (

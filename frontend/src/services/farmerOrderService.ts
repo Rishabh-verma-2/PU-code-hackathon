@@ -13,7 +13,7 @@ const getAuthHeader = () => {
     return {};
 };
 
-const API_URL = "http://127.0.0.1:5001/api/orders";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/orders`;
 
 export const farmerOrderService = {
     // Get incoming orders

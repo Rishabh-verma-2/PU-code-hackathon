@@ -1,7 +1,7 @@
 import axios from "axios";
 import { authService } from "./authService";
 
-const API_URL = "http://localhost:5001/api/cart";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/cart`;
 
 const getAuthHeader = () => {
     const token = authService.getToken();
